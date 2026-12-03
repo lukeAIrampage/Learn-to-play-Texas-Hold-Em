@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <circle cx="32" cy="34.5" r="29" fill="#1b4f99"/>
+  <circle cx="32" cy="32" r="29" fill="#2f7de1"/>
+  <rect x="29" y="2" width="6" height="11" rx="1.5" fill="#ffffff" transform="rotate(0 32 32)"/><rect x="29" y="2" width="6" height="11" rx="1.5" fill="#ffffff" transform="rotate(45 32 32)"/><rect x="29" y="2" width="6" height="11" rx="1.5" fill="#ffffff" transform="rotate(90 32 32)"/><rect x="29" y="2" width="6" height="11" rx="1.5" fill="#ffffff" transform="rotate(135 32 32)"/><rect x="29" y="2" width="6" height="11" rx="1.5" fill="#ffffff" transform="rotate(180 32 32)"/><rect x="29" y="2" width="6" height="11" rx="1.5" fill="#ffffff" transform="rotate(225 32 32)"/><rect x="29" y="2" width="6" height="11" rx="1.5" fill="#ffffff" transform="rotate(270 32 32)"/><rect x="29" y="2" width="6" height="11" rx="1.5" fill="#ffffff" transform="rotate(315 32 32)"/>
+  <circle cx="32" cy="32" r="19" fill="#2f7de1" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="4 3"/>
+  <circle cx="32" cy="32" r="15" fill="#fff" opacity=".95"/>
+  <text x="32" y="37.5" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="900" font-size="15" fill="#1b4f99">SB</text>
+  <path d="M12 22 a22 22 0 0 1 14 -12" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".45"/>
+</svg>

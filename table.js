@@ -198,7 +198,7 @@ const Table = (function () {
   function winUncontested(w) {
     const amt = pot(); w.chips += amt; w.win = true; resetPot();
     G.phase = 'over';
-    if (w.human) { G.msg = `${App.cheer()} Wszyscy spasowali — zgarniasz ${amt} 🪙`; App.pet(true); setTimeout(confetti, 200); }
+    if (w.human) { G.msg = `${App.cheer()} Wszyscy spasowali — zgarniasz ${amt} <i class="coin"></i>`; App.pet(true); setTimeout(confetti, 200); }
     else G.msg = `${w.name} ${w.av} zgarnia ${amt} — reszta spasowała.`;
     render();
   }
@@ -247,8 +247,8 @@ const Table = (function () {
     const cls = ['opp', G.thinking === i ? 'turn' : '', p.folded ? 'folded' : '', p.win ? 'win' : ''].join(' ');
     return `<div class="${cls}">
       <div class="ohead"><span class="av">${p.av}</span><span class="nm">${p.name}</span>${G.thinking === i ? '<span class="think">💭</span>' : ''}</div>
-      <div class="cards">${cards}${i === G.dealer ? '<span class="dbtn">D</span>' : ''}</div>
-      <div class="ch">🪙 ${p.chips}</div>
+      <div class="cards">${cards}${roleChip(i)}</div>
+      <div class="ch"><i class="coin"></i> ${p.chips}</div>
       <div class="last">${G.reveal && !p.folded && p.desc ? `<b>${p.desc}</b>` : (p.last || '&nbsp;')}</div>
     </div>`;
   }
@@ -259,10 +259,10 @@ const Table = (function () {
     return `<div class="${cls}">
       <div class="mycards">${p.hand.map((c, k) => G.peeked || p.folded
         ? `<span class="cw ${G.anim && G.anim.peek ? 'flip-in' : ''}" style="animation-delay:${k * 0.18}s">${P.cardHTML(c)}</span>`
-        : `<span class="cw tapme ${G.anim && G.anim.deal ? 'deal-in' : ''}" style="animation-delay:${dealDelay(0, k)}s" onclick="Table.peek()">${P.cardHTML(null, { back: true })}</span>`).join('')}${G.dealer === 0 ? '<span class="dbtn">D</span>' : ''}</div>
+        : `<span class="cw tapme ${G.anim && G.anim.deal ? 'deal-in' : ''}" style="animation-delay:${dealDelay(0, k)}s" onclick="Table.peek()">${P.cardHTML(null, { back: true })}</span>`).join('')}${roleChip(0)}</div>
       <div class="myinfo">
         <div class="nm">💖 Dzidziunia</div>
-        <div class="ch">🪙 ${p.chips}</div>
+        <div class="ch"><i class="coin"></i> ${p.chips}</div>
         <div class="last">${G.reveal && !p.folded && p.desc ? `<b>${p.desc}</b>` : (p.last || '&nbsp;')}</div>
         <div class="tools"><button class="ico" onclick="Table.sheet()">📝 Ściąga</button><button class="ico" onclick="App.settings()" title="Wygląd kart">🎴</button><button class="ico" onclick="Table.reset()" title="Nowa gra">🔄</button></div>
       </div>
@@ -326,7 +326,7 @@ const Table = (function () {
           const isNew = G.anim && G.anim.board !== undefined && i >= G.anim.board;
           return `<span class="cw ${isNew ? 'flip-in' : ''}" style="animation-delay:${isNew ? (i - G.anim.board) * 0.45 : 0}s">${P.cardHTML(G.board[i])}</span>`;
         }).join('')}</div>
-        <div class="pot">Pula: <b>${pot()}</b> 🪙</div>
+        <div class="pot">Pula: <b>${pot()}</b> <i class="coin"></i></div>
         <div class="msg${G.anim && G.anim.msg ? ' pop' : ''}">${G.msg}</div>
       </div></div>
       ${meHTML()}
@@ -336,6 +336,11 @@ const Table = (function () {
     G.anim = null;
   }
 
+  function roleChip(seat) {
+    const sb = next(G.dealer), bb = next(sb);
+    const n = seat === G.dealer ? 'd' : seat === sb ? 'sb' : seat === bb ? 'bb' : '';
+    return n ? `<img class="rolechip" src="icons/chip-${n}.svg" alt="${n.toUpperCase()}">` : '';
+  }
   function dealDelay(seat, k) {
     const order = (seat - G.dealer - 1 + 8) % 4;
     return ((k * 4 + order) * 0.13).toFixed(2);
@@ -357,7 +362,7 @@ const Table = (function () {
     for (let k = 0; k < 28; k++) {
       const c = document.createElement('div');
       c.className = 'confetti';
-      c.textContent = P.pick(['💖', '✨', '🪙', '🎉', '💕', '⭐']);
+      c.textContent = P.pick(['💖', '✨', '💰', '🎉', '💕', '⭐']);
       c.style.left = Math.random() * 100 + 'vw';
       c.style.animationDelay = (Math.random() * 0.6) + 's';
       c.style.fontSize = (1 + Math.random() * 1.2) + 'rem';

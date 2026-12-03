@@ -3,13 +3,13 @@ const Bets = (function () {
   const P = Poker;
   const cs = s => P.parse(s);
   const WHO = { 0: ['Dzidziunia', '💖'], 1: ['Bambek', '😼'], 2: ['Kleszcz', '🐶'], 3: ['Suzie', '🐩'] };
-  const INTRO = 'Każdy ma <b>żetony</b> 🪙. Żeby <b>grać dalej</b> w rozdaniu, trzeba dorzucać żetony na środek, do <b>puli</b>. Kto wygra rozdanie, zgarnia całą pulę!';
+  const INTRO = 'Każdy ma <b>żetony</b> <i class="coin"></i>. Żeby <b>grać dalej</b> w rozdaniu, trzeba dorzucać żetony na środek, do <b>puli</b>. Kto wygra rozdanie, zgarnia całą pulę!';
 
   const POS = [
     {
-      id: 'dealer', title: '🎩 Dealer', dealer: 0, hero: 'Kh Qh', board: 'Qs 7d 2c',
+      id: 'dealer', title: 'Dealer', icon: 'chip-d', dealer: 0, hero: 'Kh Qh', board: 'Qs 7d 2c',
       steps: [
-        { text: 'Widzisz krążek <span class="dbtn inline">D</span>? To <b>przycisk dealera</b>. Teraz leży przy Tobie, więc <b>Ty jesteś dealerem</b>! 🎩<br>Dealer <b>nic nie płaci</b> na start. Ale ktoś musi…' },
+        { text: 'Widzisz krążek <img class="ichip" src="icons/chip-d.svg" alt="D">? To <b>przycisk dealera</b>. Teraz leży przy Tobie, więc <b>Ty jesteś dealerem</b>! 🎩<br>Dealer <b>nic nie płaci</b> na start. Ale ktoś musi…' },
         { do: [['post', 1, 10]], act: 1, text: 'Osoba po <b>lewej</b> od dealera jest na <b>small blindzie</b>. Bambek musi dorzucić <b>10</b>, jeszcze zanim zobaczy karty.' },
         { do: [['post', 2, 20]], act: 2, text: 'Następna osoba jest na <b>big blindzie</b>. Kleszcz dorzuca <b>20</b>.<br>Dzięki tym dwóm stawkom w puli od razu coś jest, i jest o co walczyć!' },
         { do: [['deal']], text: 'Rozdajemy karty! Masz <b>K♥ Q♥</b>, całkiem ładne 😊' },
@@ -21,7 +21,7 @@ const Bets = (function () {
             then: [['call', 0]] } },
         { do: [['call', 1]], act: 1, text: 'Bambek dał już 10 (small blind). Żeby grać dalej, <b>dopłaca tylko 10</b>, do 20.' },
         { do: [['check', 2]], act: 2, text: 'Kleszcz dał już 20 (big blind) i nikt nie podbił, więc <b>nic nie musi dopłacać</b>. Mówi <b>czekam</b> ✋' },
-        { do: [['collect']], text: 'Wszyscy dali po 20, więc runda zakładów się kończy. Żetony jadą na środek, do <b>puli</b> 🪙' },
+        { do: [['collect']], text: 'Wszyscy dali po 20, więc runda zakładów się kończy. Żetony jadą na środek, do <b>puli</b> <i class="coin"></i>' },
         { do: [['flop']], banner: 'FLOP!', text: 'Flop: <b>Q♠ 7♦ 2♣</b>. Masz <b>parę dam</b>! 👑<br>Po flopie zaczyna osoba po lewej od dealera: Bambek, potem Kleszcz, Suzie… a <b>Ty mówisz na końcu</b>, bo jesteś dealerem. Widzisz, co zrobili wszyscy!' },
         { do: [['check', 1], ['check', 2], ['check', 3]], text: 'Bambek czeka ✋, Kleszcz czeka ✋, Suzie czeka ✋. Nikt nic nie postawił!' },
         { act: 0, text: 'Twoja kolej. Wszyscy czekali, a Ty masz parę dam.',
@@ -34,9 +34,9 @@ const Bets = (function () {
       ]
     },
     {
-      id: 'sb', title: '🪙 Small blind', dealer: 3, hero: '9c 8c', board: 'Kd 5h 2s',
+      id: 'sb', title: 'Small blind', icon: 'chip-sb', dealer: 3, hero: '9c 8c', board: 'Kd 5h 2s',
       steps: [
-        { text: 'Przycisk dealera <span class="dbtn inline">D</span> leży przy Suzie. Ty siedzisz <b>zaraz po jej lewej</b>, więc jesteś na <b>small blindzie</b>.' },
+        { text: 'Przycisk dealera <img class="ichip" src="icons/chip-d.svg" alt="D"> leży przy Suzie. Ty siedzisz <b>zaraz po jej lewej</b>, więc jesteś na <b>small blindzie</b>.' },
         { act: 0, text: 'Small blind musi dorzucić żetony <b>przed zobaczeniem kart</b>. To obowiązkowe!',
           q: { prompt: 'Ile dorzucasz na small blindzie?', opts: ['10', '20', 'Nic'], a: 0,
             ok: 'Tak! <b>Small blind = 10</b>, a big blind = 20.', no: 'Small blind to <b>10</b> (big blind to 20).',
@@ -49,7 +49,7 @@ const Bets = (function () {
             ok: 'Dokładnie! Twoje 10 już leży, więc do 20 <b>dopłacasz tylko 10</b> 🧮', no: 'Pamiętaj, że Twoje 10 już leży na stole! Do 20 brakuje <b>tylko 10</b>.',
             then: [['call', 0]] } },
         { do: [['check', 1]], act: 1, text: 'Bambek (big blind) dał już 20, więc nic nie dopłaca: <b>czeka</b> ✋' },
-        { do: [['collect']], text: 'Wszyscy dali po 20. Żetony jadą do <b>puli</b> 🪙' },
+        { do: [['collect']], text: 'Wszyscy dali po 20. Żetony jadą do <b>puli</b> <i class="coin"></i>' },
         { do: [['flop']], banner: 'FLOP!', text: 'Flop: <b>K♦ 5♥ 2♠</b>. Nic nie trafiłaś 😕<br>Po flopie zaczyna osoba po lewej od dealera, czyli… <b>Ty!</b> Small blind mówi pierwszy. To trudne, bo nie wiesz jeszcze, co zrobią inni.' },
         { act: 0, text: 'Nikt jeszcze nic nie postawił.',
           q: { prompt: 'Nic nie masz. Co robisz?', opts: ['Czekam ✋', 'Pas 🏳️', 'Va banque 🔥'], a: 0,
@@ -64,9 +64,9 @@ const Bets = (function () {
       ]
     },
     {
-      id: 'bb', title: '💰 Big blind', dealer: 2, hero: 'Js 4d', board: 'Jd 9c 3h',
+      id: 'bb', title: 'Big blind', icon: 'chip-bb', dealer: 2, hero: 'Js 4d', board: 'Jd 9c 3h',
       steps: [
-        { text: 'Dealerem <span class="dbtn inline">D</span> jest Kleszcz. Suzie siedzi po jego lewej, więc jest na <b>small blindzie</b>. A Ty siedzisz zaraz za nią, więc jesteś na <b>big blindzie</b>!' },
+        { text: 'Dealerem <img class="ichip" src="icons/chip-d.svg" alt="D"> jest Kleszcz. Suzie siedzi po jego lewej, więc jest na <b>small blindzie</b>. A Ty siedzisz zaraz za nią, więc jesteś na <b>big blindzie</b>!' },
         { do: [['post', 3, 10]], act: 3, text: 'Suzie dorzuca <b>10</b> na small blindzie.' },
         { act: 0, text: 'Teraz Ty, jeszcze przed kartami!',
           q: { prompt: 'Ile dorzucasz na big blindzie?', opts: ['20', '10', 'Nic'], a: 0,
@@ -78,7 +78,7 @@ const Bets = (function () {
           q: { prompt: 'Musisz coś dopłacać?', opts: ['Nie, czekam ✋', 'Tak, dorzucam 20', 'Pasuję 🏳️'], a: 0,
             ok: 'Tak! Masz już 20, tyle co wszyscy. Możesz <b>czekać</b> i zobaczyć flop za darmo 🎉', no: 'Nic nie musisz dopłacać, bo Twoje 20 już leży, a nikt nie dał więcej. Możesz <b>czekać</b>! Pas teraz to szkoda, flop masz za darmo.',
             then: [['check', 0]] } },
-        { do: [['collect']], text: 'Wszyscy po 20. Do <b>puli</b>! 🪙' },
+        { do: [['collect']], text: 'Wszyscy po 20. Do <b>puli</b>! <i class="coin"></i>' },
         { do: [['flop']], banner: 'FLOP!', text: 'Flop: <b>J♦ 9♣ 3♥</b>. Masz <b>parę waletów</b>, najwyższą parę na stole! 💪<br>Po flopie zaczyna Suzie (po lewej od dealera), potem Ty.' },
         { do: [['check', 3]], act: 3, text: 'Suzie <b>czeka</b> ✋' },
         { act: 0, text: 'Twoja kolej. Nikt nic nie postawił, a Ty masz parę waletów.',
@@ -97,7 +97,7 @@ const Bets = (function () {
     {
       id: 'utg', title: '😌 Zwykłe miejsce', dealer: 1, hero: 'Ad Ac', board: '',
       steps: [
-        { text: 'Dealerem <span class="dbtn inline">D</span> jest Bambek. Kleszcz jest na <b>small blindzie</b>, Suzie na <b>big blindzie</b>.<br>A Ty? Nie masz <b>żadnej</b> specjalnej roli, więc na start nic nie płacisz 😌' },
+        { text: 'Dealerem <img class="ichip" src="icons/chip-d.svg" alt="D"> jest Bambek. Kleszcz jest na <b>small blindzie</b>, Suzie na <b>big blindzie</b>.<br>A Ty? Nie masz <b>żadnej</b> specjalnej roli, więc na start nic nie płacisz 😌' },
         { do: [['post', 2, 10], ['post', 3, 20]], text: 'Kleszcz dorzuca <b>10</b>, Suzie dorzuca <b>20</b>.' },
         { do: [['deal']], text: 'Rozdajemy karty! Masz… <b>dwa asy</b>!!! 🔥🔥' },
         { act: 0, text: 'Mówisz <b>pierwsza</b>, bo siedzisz zaraz po lewej od big blinda. Najwyższa stawka to <b>20</b>.',
@@ -115,17 +115,22 @@ const Bets = (function () {
 
   /* ---------- wstęp: żetony ---------- */
   const CHIPS_INTRO = {
-    id: 'intro', title: '🪙 Żetony: o co chodzi?', dealer: -1, hero: 'As Ks', board: '',
+    id: 'intro', title: '<i class="coin"></i> Żetony: o co chodzi?', dealer: -1, hero: 'As Ks', board: '',
     steps: [
-      { text: 'Zanim zaczniemy grać o coś, poznaj <b>żetony</b> 🪙<br>Żetony to takie <b>pieniądze do gry</b>. Każdy przy stole dostaje ich tyle samo. U nas każdy ma <b>1000</b>, zobacz pod imionami 👀', btn: 'Dalej →' },
+      { card: { img: 'monety', title: 'Żetony', cap: 'To Twoja <b>kasa w grze</b> 💰<br>Każdy przy stole zaczyna z <b>taką samą</b> liczbą żetonów. Stawiasz je, żeby grać dalej, a kto wygra rozdanie, <b>zgarnia wszystkie</b> postawione żetony!' } },
+      { card: { img: 'chip-d', title: 'Dealer', cap: 'Biały krążek z literą <b>D</b> pokazuje, kto jest <b>dealerem</b> w tym rozdaniu.<br>Dealer <b>nic nie płaci</b> na start, a po flopie mówi <b>ostatni</b>.<br>Po każdym rozdaniu krążek przechodzi do następnej osoby po lewej ↻' } },
+      { card: { img: 'chip-sb', title: 'Small blind', cap: '<b>Niebieski</b> żeton dostaje osoba <b>zaraz po lewej</b> od dealera.<br>Musi dać <b>10</b> jeszcze <b>przed</b> zobaczeniem kart. To obowiązkowe!' } },
+      { card: { img: 'chip-bb', title: 'Big blind', cap: '<b>Żółty</b> żeton dostaje <b>następna</b> osoba.<br>Daje <b>20</b>, czyli dwa razy więcej niż small blind.<br>Dzięki blindom w puli od razu coś jest, i jest o co grać!' } },
+      { card: { img: 'coin', title: 'A nominały?', cap: 'W prawdziwym kasynie żetony mają różne kolory i <b>nominały</b> (np. 5, 25, 100).<br>Tutaj <b>nie musisz ich liczyć</b>: wybierasz akcję, np. <b>Sprawdzam</b>, a gra <b>sama</b> wystawia odpowiednią kwotę ✨' }, btn: 'Zobaczmy to przy stole →' },
+      { text: 'Każdy ma na start <b>1000</b> <i class="coin"></i>, zobacz pod imionami 👀', btn: 'Dalej →' },
       { do: [['bet', 0, 50]], act: 0, text: 'Żetony stawiasz <b>przed sobą</b> na stole. Na przykład stawiasz <b>50</b>: żetony wyskakują przed Tobą, a Twoich 1000 robi się 950 👇' },
       { do: [['call', 1], ['call', 2], ['call', 3]], text: 'Inni, jeśli chcą <b>grać dalej</b>, muszą dać <b>tyle samo</b>, czyli też 50. To się nazywa <b>sprawdzanie</b>.' },
-      { do: [['collect']], text: 'Na koniec rundy wszystkie żetony jadą na środek stołu. Ta kupka to <b>pula</b>: 4 × 50 = 200 🪙' },
+      { do: [['collect']], text: 'Na koniec rundy wszystkie żetony jadą na środek stołu. Ta kupka to <b>pula</b>: 4 × 50 = 200 <i class="coin"></i>' },
       { do: [['win', 0]], text: 'Kto wygra rozdanie (bo ma najlepszy układ albo bo wszyscy inni spasowali), <b>zgarnia całą pulę</b>! 🎉 Masz teraz 1150!' },
       { text: '<b>Po co to wszystko?</b> 🤔<br>• Żetony sprawiają, że <b>decyzje mają znaczenie</b>: z dobrymi kartami stawiasz więcej, a ze słabymi możesz odpuścić i nic nie tracisz.<br>• Kto straci wszystkie żetony, kończy grę.<br>• Mądre stawianie = wygrywanie! 💪',
         q: { prompt: 'Kto zgarnia pulę?', opts: ['Zwycięzca rozdania', 'Dealer', 'Każdy po równo'], a: 0,
           ok: 'Tak! Cała pula idzie do <b>zwycięzcy</b> 🏆', no: 'Pula idzie w całości do <b>zwycięzcy rozdania</b> 🏆' } },
-      { end: true, text: 'Super! Teraz już wiesz, po co są żetony 🪙<br>Ale <b>kto i kiedy</b> musi coś dorzucić? To zależy od tego, <b>gdzie siedzisz</b> przy stole. Zobaczmy na przykładach!' }
+      { end: true, text: 'Super! Teraz już wiesz, po co są żetony <i class="coin"></i><br>Ale <b>kto i kiedy</b> musi coś dorzucić? To zależy od tego, <b>gdzie siedzisz</b> przy stole. Zobaczmy na przykładach!' }
     ]
   };
 
@@ -190,7 +195,7 @@ const Bets = (function () {
           q: { prompt: 'Co jest lepsze?', opts: ['Czasem stawiam ze słabymi kartami, a czasem czekam z mocnymi', 'Zawsze stawiam tylko z mocnymi kartami'], a: 0,
             ok: 'Tak! Jeśli stawiasz <b>tylko</b> z mocnymi kartami, inni szybko się połapią i będą pasować. Trochę <b>mieszaj</b>, a nikt Cię nie rozgryzie 😼',
             no: 'Jeśli zawsze stawiasz tylko z mocnymi kartami, <b>łatwo Cię przeczytać</b>: inni spasują za każdym razem, gdy postawisz. Trzeba trochę <b>mieszać</b>!' } },
-        { end: true, text: '<b>Bądź kotem w okularach 😎</b><br>😐 zawsze ta sama, spokojna mina<br>🪙 podobne stawki z różnymi kartami<br>⏱️ myśl zawsze podobnie długo, nie odpowiadaj błyskawicznie tylko z super kartami<br>🎲 czasem zaskocz: mały blef albo czekanie z mocną ręką' }
+        { end: true, text: '<b>Bądź kotem w okularach 😎</b><br>😐 zawsze ta sama, spokojna mina<br><i class="coin"></i> podobne stawki z różnymi kartami<br>⏱️ myśl zawsze podobnie długo, nie odpowiadaj błyskawicznie tylko z super kartami<br>🎲 czasem zaskocz: mały blef albo czekanie z mocną ręką' }
       ]
     }
   ];
@@ -258,11 +263,11 @@ const Bets = (function () {
   }
   function shown() { const s = step(); return s.q && S.ans !== null ? s.post : s.pre; }
 
-  const badge = r => r === 'D' ? '<span class="dbtn inline">D</span>' : r === 'MC' ? '<span class="rb mc">Small blind</span>' : r === 'DC' ? '<span class="rb dc">Big blind</span>' : '';
+  const badge = r => r ? `<span class="rchip"><img src="icons/chip-${r === 'D' ? 'd' : r === 'MC' ? 'sb' : 'bb'}.svg" alt="">${r === 'D' ? 'Dealer' : r === 'MC' ? 'Small blind' : 'Big blind'}</span>` : '';
   function betHTML(st, seat) {
     if (!st.bet[seat]) return '<div class="chipbet empty">&nbsp;</div>';
     const changed = prevShown && prevShown.bet[seat] !== st.bet[seat];
-    return `<div class="chipbet${changed ? ' pop' : ''}">🪙 ${st.bet[seat]}</div>`;
+    return `<div class="chipbet${changed ? ' pop' : ''}"><i class="coin"></i> ${st.bet[seat]}</div>`;
   }
   function oppHTML(st, seat) {
     const s = step(), folded = st.folded.includes(seat);
@@ -270,7 +275,7 @@ const Bets = (function () {
     const cls = ['opp', s.act === seat ? 'turn' : '', folded ? 'folded' : '', st.winner === seat ? 'win' : ''].join(' ');
     return `<div class="${cls}"><div class="ohead"><span class="av">${WHO[seat][1]}</span><span class="nm">${WHO[seat][0]}</span></div>
       <div class="roleline">${badge(role(sc(), seat)) || '&nbsp;'}</div>
-      <div class="cards">${cards}</div><div class="ch">🪙 ${st.chips[seat]}</div>${betHTML(st, seat)}
+      <div class="cards">${cards}</div><div class="ch"><i class="coin"></i> ${st.chips[seat]}</div>${betHTML(st, seat)}
       <div class="last">${st.last[seat] || '&nbsp;'}</div></div>`;
   }
 
@@ -300,21 +305,33 @@ const Bets = (function () {
     } else ctrl = `<button class="btn wide" onclick="Bets.next()">${s.btn || 'Dalej →'}</button>`;
 
     const txt = x => String(x).replace(/[♠♥♦♣](?!︎)/g, m => m + '︎');
+    if (s.card) {
+      App.go(() => {
+        document.getElementById('app').innerHTML = `
+        <div class="table-screen guide bets">
+          <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">krok ${S.i + 1}/${n}</span></div>
+          <div class="introcard"><img class="ic-img" src="icons/${s.card.img}.svg" alt=""><div class="ic-title">${s.card.title}</div><div class="ic-cap">${s.card.cap}</div>
+          <button class="btn wide" onclick="Bets.next()">${s.btn || 'Dalej →'}</button></div>
+        </div>`;
+      }, 'tablemode');
+      prevShown = st; S.anim = null;
+      return;
+    }
     App.go(() => {
       document.getElementById('app').innerHTML = txt(`
       <div class="table-screen guide bets">
         <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">krok ${S.i + 1}/${n}</span></div>
-        <div class="gtitle">${sc().title}</div>
+        <div class="gtitle">${sc().icon ? `<img class="ichip big" src="icons/${sc().icon}.svg" alt="">` : ''}${sc().title}</div>
         <div class="opps">${[1, 2, 3].map(i => oppHTML(st, i)).join('')}</div>
         <div class="rail"><div class="felt">
           ${s.banner ? `<div class="banner ${S.anim === 'flop' ? 'pop' : ''}">${s.banner}</div>` : ''}
           ${st.board ? `<div class="board">${boardHTML}</div>` : ''}
-          <div class="pot big${potPop}">Pula: <b>${st.pot}</b> 🪙</div>
+          <div class="pot big${potPop}">Pula: <b>${st.pot}</b> <i class="coin"></i></div>
         </div></div>
         <div class="me${s.act === 0 ? ' turn' : ''}${st.folded.includes(0) ? ' folded' : ''}">
           <div class="mycards">${mine}</div>
           <div class="myinfo"><div class="nm">💖 Dzidziunia</div><div class="roleline">${badge(role(sc(), 0)) || (sc().dealer < 0 ? '' : '<span class="rb none">Bez roli</span>')}</div>
-            <div class="ch">🪙 ${st.chips[0]}</div>${betHTML(st, 0)}<div class="last">${st.last[0] || '&nbsp;'}</div></div>
+            <div class="ch"><i class="coin"></i> ${st.chips[0]}</div>${betHTML(st, 0)}<div class="last">${st.last[0] || '&nbsp;'}</div></div>
         </div>
         <div class="narr"><div class="ntext">🐾 ${s.text}</div>${ctrl}</div>
       </div>`);

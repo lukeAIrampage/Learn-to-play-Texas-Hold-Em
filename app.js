@@ -247,7 +247,7 @@ const App = (function () {
       slides: [
         `<h2>Blindy 🕶️</h2><p>Przycisk <span class="dbtn inline">D</span> (dealer) przechodzi co rozdanie do kolejnej osoby.</p>
          <p>Dwie osoby po jego lewej wpłacają <b>obowiązkowe stawki</b>: <b>small blind</b> (10) i <b>big blind</b> (20).</p>
-         <p>Dzięki temu w puli zawsze coś jest i jest o co walczyć 🪙</p>`,
+         <p>Dzięki temu w puli zawsze coś jest i jest o co walczyć <i class="coin"></i></p>`,
         `<h2>Co możesz zrobić? 🕹️</h2><div class="acts">
           <div><b>🏳️ Pas</b>: oddajesz karty. Nie wygrasz, ale nie stracisz więcej.</div>
           <div><b>✋ Czekam</b>: gdy nikt nic nie postawił, nie dokładasz nic.</div>
@@ -317,9 +317,10 @@ const App = (function () {
       </section>
       <div class="lessons">${LESSONS.map((l, i) => {
         const p = prog[l.id];
-        return `<div class="lcard${p ? ' done' : ''}" onclick="App.lesson(${i})">
-          <div class="em">${l.icon ? `<img class="licon" src="icons/${l.icon}.svg" alt="">` : l.em}</div><div class="lt">${i + 1}. ${l.title}</div><div class="small">${l.sub}</div>
-          <div class="lp">${p ? `⭐ ${p.score}/${p.total}` : 'Zacznij ▶'}</div></div>`;
+        return `<button class="lrow${p ? ' done' : ''}" onclick="App.lesson(${i})">
+          <span class="lr-ico">${l.icon ? `<img src="icons/${l.icon}.svg" alt="">` : l.em}</span>
+          <span class="lr-txt"><b>${l.title}</b><span>${l.sub}</span></span>
+          <span class="lr-go">${p ? `<span class="lr-star">⭐ ${p.score}/${p.total}</span>` : '<span class="lr-arrow">›</span>'}</span></button>`;
       }).join('')}
         <button class="table-card" onclick="App.table()"><span class="tc-in"><span class="tc-em"><span>😼</span><span>🐶</span><span>🐩</span></span><span class="tc-txt"><b>Do stołu!</b><span>Bambek, Kleszcz i Suzie już czekają!</span></span><span class="tc-go">▶</span></span></button>
       </div>`;
