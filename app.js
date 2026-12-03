@@ -67,14 +67,42 @@ const App = (function () {
   }
   function closeSettings() { const m = document.getElementById('settings'); if (m) m.remove(); }
 
+  /* ---------- pułapki ---------- */
+  const SUIT_HINT = 'Pamiętaj: <b>kolor</b> w kartach to <b>znaczek</b> (♠ ♥ ♦ ♣), a nie czerwony/czarny! ♥ i ♦ są czerwone, ale to dwa <b>różne</b> kolory. Kolor = 5 kart z <b>tym samym znaczkiem</b>.';
+  const STRAIGHT_HINT = 'Uwaga: <b>strit</b> to dopiero <b>5 kart po kolei</b>. Cztery po kolei to jeszcze nic 😉';
+  const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  function fakeFlush() {
+    for (;;) {
+      const suits = Math.random() < 0.5 ? ['h', 'd'] : ['s', 'c'];
+      const h = shuffle(P.newDeck().filter(c => suits.includes(c.s))).slice(0, 5);
+      if (new Set(h.map(c => c.s)).size < 2 || Math.min(...suits.map(su => h.filter(c => c.s === su).length)) < 2) continue;
+      if (P.eval5(h).cat === 0) return h;
+    }
+  }
+  function fakeStraight() {
+    for (;;) {
+      const lo = randInt(2, 11), x = randInt(2, 14);
+      const h = [lo, lo + 1, lo + 2, lo + 3, x].map(r => ({ r, s: pick(P.SUITS) }));
+      if (P.eval5(h).cat === 0 && new Set(h.map(c => c.s)).size > 1) return h;
+    }
+  }
+
   /* ---------- pytania ---------- */
-  function mkQ({ prompt, show = '', right, wrong, why }) {
+  function mkQ({ prompt, show = '', right, wrong, why, hints = {} }) {
     const opts = shuffle([right, ...wrong]);
-    return { prompt, show, opts, correct: opts.indexOf(right), why, layout: 'list' };
+    const h = {}; opts.forEach((o, i) => { if (hints[o]) h[i] = hints[o]; });
+    return { prompt, show, opts, correct: opts.indexOf(right), why, layout: 'list', hints: h };
   }
-  function twoWay(prompt, a, b, aWins, why, show = '') {
-    return { prompt, show, opts: [a, b], correct: aWins ? 0 : 1, why, layout: 'hands' };
+  function twoWay(prompt, a, b, aWins, why, show = '', hint = '') {
+    const hints = hint ? { [aWins ? 1 : 0]: hint } : {};
+    return { prompt, show, opts: [a, b], correct: aWins ? 0 : 1, why, layout: 'hands', hints };
   }
+  const handHints = cat => {
+    const h = {};
+    if (cat !== 5) h['Kolor'] = SUIT_HINT;
+    if (cat !== 4) h['Strit'] = STRAIGHT_HINT;
+    return h;
+  };
   const sharesCard = (a, b) => { const k = new Set(a.map(P.key)); return b.some(c => k.has(P.key(c))); };
 
   function genHigherCard() {
@@ -87,9 +115,25 @@ const App = (function () {
     const cat = pick([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8, 9]);
     const hand = P.sortHand(P.makeHand(cat)), ev = P.eval5(hand);
     const wrong = shuffle(P.HAND_NAMES.filter((n, i) => i !== ev.cat)).slice(0, 3);
-    return mkQ({ prompt: 'Dzidziunia, jaki to układ?', show: H(hand, { big: true }), right: P.HAND_NAMES[ev.cat], wrong, why: `To <b>${P.describe(ev)}</b>. ${P.HAND_INFO[ev.cat].desc}` });
+    return mkQ({ prompt: 'Dzidziunia, jaki to układ?', show: H(hand, { big: true }), right: P.HAND_NAMES[ev.cat], wrong, why: `To <b>${P.describe(ev)}</b>. ${P.HAND_INFO[ev.cat].desc}`, hints: handHints(ev.cat) });
+  }
+  function genTrap(kind) {
+    const hand = P.sortHand(kind === 'flush' ? fakeFlush() : fakeStraight()), ev = P.eval5(hand);
+    const bait = kind === 'flush' ? 'Kolor' : 'Strit';
+    const wrong = [bait, ...shuffle(P.HAND_NAMES.filter((n, i) => i !== ev.cat && n !== bait)).slice(0, 2)];
+    const why = kind === 'flush'
+      ? `To tylko <b>${P.describe(ev)}</b>. Wszystkie są ${hand[0].s === 'h' || hand[0].s === 'd' ? 'czerwone' : 'czarne'}, ale znaczki są różne, więc to <b>nie jest kolor</b>!`
+      : `To tylko <b>${P.describe(ev)}</b>. Cztery karty po kolei to jeszcze <b>nie strit</b>, potrzeba pięciu!`;
+    return mkQ({ prompt: 'Dzidziunia, jaki to układ?', show: H(hand, { big: true }), right: P.HAND_NAMES[ev.cat], wrong, why, hints: handHints(ev.cat) });
   }
   function genStronger() {
+    if (Math.random() < 0.25) {
+      const kind = pick(['flush', 'straight']);
+      let t, pr; do { t = P.sortHand(kind === 'flush' ? fakeFlush() : fakeStraight()); pr = P.sortHand(P.makeHand(1)); } while (sharesCard(t, pr));
+      const pairFirst = Math.random() < 0.5;
+      const why = `Wygrywa <b>${P.describe(P.eval5(pr))}</b>! Druga ręka to tylko ${P.describe(P.eval5(t))}. ` + (kind === 'flush' ? 'Same czerwone/czarne karty to jeszcze nie kolor.' : 'Cztery po kolei to jeszcze nie strit.');
+      return twoWay('Dzidziunia… która ręka jest mocniejsza?', H(pairFirst ? pr : t), H(pairFirst ? t : pr), pairFirst, why, '', kind === 'flush' ? SUIT_HINT : STRAIGHT_HINT);
+    }
     let a, b, ea, eb, same;
     do {
       same = Math.random() < 0.3;
@@ -134,7 +178,10 @@ const App = (function () {
         `<h2>Talia kart 🃏</h2><p>W pokerze gramy zwykłą talią <b>52 kart</b>, bez jokerów.</p>
          <p>Są <b>4 kolory</b> (tak, w kartach „kolor” to ten znaczek):</p>
          <div class="suits"><span>♠ pik</span><span class="red">♥ kier</span><span class="red">♦ karo</span><span>♣ trefl</span></div>
-         <p>Ważne: <b>żaden kolor nie jest lepszy</b> od innego. Kier nie bije pika. 😉</p>`,
+         <div class="warn">⚠️ <b>Pułapka!</b> W kartach <b>„kolor” to znaczek</b>, a nie czerwony czy czarny.<br>
+         ♥ kier i ♦ karo są <b>oba czerwone</b>, ale to <b>dwa różne kolory</b>! Tak samo ♠ i ♣.</div>
+         <p>Żaden kolor nie jest lepszy od innego. Kier nie bije pika. 😉</p>
+         <p class="small">💡 Jeśli ♥ i ♦ będą Ci się mylić, w „🎴 Wygląd kart” możesz włączyć 4 kolory: wtedy ♦ są niebieskie, a ♣ zielone.</p>`,
         `<h2>Która karta wyższa? ⬆️</h2><p>Od najniższej do najwyższej:</p>
          <div class="row-cards">${P.parse('2s 3h 4c 5d 6s 7h 8c 9d Ts Jh Qc Kd As').map(c => C(c, { sm: true })).join('')}</div>
          <p><b>J</b> = walet, <b>Q</b> = dama, <b>K</b> = król, <b>A</b> = as.</p>
@@ -148,6 +195,7 @@ const App = (function () {
         mkQ({ prompt: 'Która karta jest najwyższa?', right: 'As (A)', wrong: ['Król (K)', 'Dama (Q)', 'Walet (J)'], why: 'As jest na samym szczycie.' }),
         mkQ({ prompt: 'Co oznacza litera Q?', right: 'Dama', wrong: ['Król', 'Walet', 'Królowa śniegu ❄️'], why: 'Q (od angielskiego „queen”) to dama.' }),
         mkQ({ prompt: 'Który znaczek to kier?', right: '♥', wrong: ['♠', '♦', '♣'], why: '♥ to kier, ♦ to karo, ♠ to pik, ♣ to trefl.' }),
+        mkQ({ prompt: 'Karta ♥ i karta ♦: czy to ten sam kolor?', right: 'Nie! To dwa różne kolory', wrong: ['Tak, obie są czerwone', 'Zależy od dnia 😹'], why: SUIT_HINT }),
         mkQ({ prompt: 'Czy kier jest silniejszy od pika?', right: 'Nie, wszystkie kolory są równe', wrong: ['Tak', 'Tylko w piątki 😹'], why: 'W Texas Hold\'em kolory są równe. Liczy się wysokość kart i układ.' }),
         mkQ({ prompt: 'Ile kart dostajesz tylko dla siebie?', right: '2', wrong: ['5', '3', '7'], why: '2 karty Twoje + 5 wspólnych na stole.' })
       ], times(3, 0).map(genHigherCard))
@@ -160,11 +208,16 @@ const App = (function () {
         ...[[0, 1, 2, 3], [4, 5, 6], [7, 8, 9]].map((grp, gi) =>
           `<h2>${['Słabsze', 'Średnie', 'Najmocniejsze'][gi]} ${['🐣', '🐱', '🦁'][gi]}</h2>` +
           grp.map(i => `<div class="hrow"><div><b>${i + 1}. ${P.HAND_NAMES[i]}</b><br><span class="small">${P.HAND_INFO[i].desc}</span></div><div class="hands">${cardsSm(P.HAND_INFO[i].ex)}</div></div>`).join('')),
+        `<h2>Dwie pułapki ⚠️</h2>
+         <div class="hrow"><div><b>❌ To NIE jest kolor</b><br><span class="small">Wszystkie czerwone, ale ♥ i ♦ to różne znaczki.</span></div><div class="hands">${cardsSm('Ah Jd 9h 6d 3h')}</div></div>
+         <div class="hrow"><div><b>✅ To JEST kolor</b><br><span class="small">Pięć razy ten sam znaczek ♥.</span></div><div class="hands">${cardsSm('Ah Jh 9h 6h 3h')}</div></div>
+         <div class="hrow"><div><b>❌ To NIE jest strit</b><br><span class="small">Tylko 4 po kolei (5-6-7-8), a do tego król.</span></div><div class="hands">${cardsSm('5d 6c 7h 8s Kd')}</div></div>
+         <div class="hrow"><div><b>✅ To JEST strit</b><br><span class="small">Pięć po kolei: 5-6-7-8-9.</span></div><div class="hands">${cardsSm('5d 6c 7h 8s 9d')}</div></div>`,
         `<h2>A jak jest remis? 🤝</h2><p>Gdy dwie osoby mają ten sam układ, wygrywa <b>wyższy</b>. Na przykład para króli bije parę siódemek:</p>
          <div class="row-cards">${cardsSm('Kh Kc 9s 6d 3c')} <b>&gt;</b> ${cardsSm('7h 7d As Qc 4s')}</div>
          <p>Jeśli i to jest równe, decyduje najwyższa pozostała karta (tzw. <i>kicker</i>).</p>`
       ],
-      quiz: () => mix(times(4, 0).map(genWhatHand), times(5, 0).map(genStronger))
+      quiz: () => mix(times(3, 0).map(genWhatHand), [genTrap('flush'), genTrap('straight')], times(5, 0).map(genStronger))
     },
     {
       id: 'rozdanie', em: '🎬', title: 'Rozdanie', sub: 'Flop, turn, river',
@@ -300,7 +353,7 @@ const App = (function () {
     });
     const last = Q.n === Q.qs.length - 1;
     document.getElementById('fb').innerHTML = `<div class="feedback ${ok ? 'ok' : 'bad'}">
-      <div class="fbt">${ok ? pick(CHEERS) : pick(OOPS)}</div><div>${q.why}</div>
+      <div class="fbt">${ok ? pick(CHEERS) : pick(OOPS)}</div>${!ok && q.hints && q.hints[k] ? `<div class="hint">💡 ${q.hints[k]}</div>` : ''}<div>${q.why}</div>
       <button class="btn" onclick="App.nextQ()">${last ? 'Wynik 🏁' : 'Dalej →'}</button></div>`;
     pet(ok);
     document.getElementById('fb').scrollIntoView({ behavior: 'smooth', block: 'nearest' });

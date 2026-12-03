@@ -14,12 +14,12 @@
     { ex: 'Kh Kc 9s 6d 3c', desc: 'Dwie karty tej samej wysokości.' },
     { ex: '8s 8d 4h 4c As', desc: 'Dwie różne pary.' },
     { ex: '7c 7h 7s Qd 2c', desc: 'Trzy karty tej samej wysokości.' },
-    { ex: '5d 6c 7h 8s 9d', desc: 'Pięć kart po kolei, kolory dowolne.' },
-    { ex: 'Ah Jh 9h 6h 3h', desc: 'Pięć kart w jednym kolorze (nie muszą być po kolei).' },
+    { ex: '5d 6c 7h 8s 9d', desc: 'Pięć kart po kolei, znaczki dowolne. Cztery po kolei to jeszcze nie strit!' },
+    { ex: 'Ah Jh 9h 6h 3h', desc: 'Pięć kart z tym samym znaczkiem, np. same ♥. Nie muszą być po kolei.' },
     { ex: 'Qs Qh Qd 5c 5s', desc: 'Trójka + para naraz.' },
     { ex: '9s 9h 9d 9c Ks', desc: 'Cztery karty tej samej wysokości.' },
-    { ex: '4c 5c 6c 7c 8c', desc: 'Strit w jednym kolorze. Bardzo rzadki!' },
-    { ex: 'Th Jh Qh Kh Ah', desc: '10-J-Q-K-A w jednym kolorze. Najlepszy układ świata 👑' }
+    { ex: '4c 5c 6c 7c 8c', desc: 'Pięć kart po kolei z tym samym znaczkiem. Bardzo rzadki!' },
+    { ex: 'Th Jh Qh Kh Ah', desc: '10-J-Q-K-A z tym samym znaczkiem. Najlepszy układ świata 👑' }
   ];
 
   const key = c => c.r + c.s;

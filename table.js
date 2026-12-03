@@ -152,6 +152,10 @@ const Table = (function () {
       const ev = P.best(me.hand.concat(G.board));
       made = `Twój układ: <b>${P.describe(ev)}</b>`;
       if (ev.cat >= 1 && ev.cat === boardCat(G.board)) made += ' <span class="small">(leży na stole — mają to wszyscy 😉)</span>';
+      if (G.board.length < 5) {
+        const d = drawNote(me.hand.concat(G.board), ev.cat);
+        if (d) made += `<div class="draw">${d}</div>`;
+      }
     }
     let tip;
     if (e > fair * 1.7) tip = toCall > 0 ? 'Mocna ręka! 💪 Podbij albo przynajmniej sprawdź.' : 'Mocna ręka! 💪 Postaw coś — niech inni płacą.';
@@ -163,6 +167,17 @@ const Table = (function () {
         : 'Szanse małe, a stawka wysoka — najlepiej <b>spasować</b> 🏳️ i poczekać na lepsze karty.';
     }
     G.coach = { made, e, tip };
+  }
+
+  function drawNote(cards, cat) {
+    const bySuit = {}; cards.forEach(c => bySuit[c.s] = (bySuit[c.s] || 0) + 1);
+    if (cat < 5 && Object.values(bySuit).some(v => v === 4)) return '🤞 Masz 4 karty z tym samym znaczkiem: do koloru brakuje jeszcze 1. To jeszcze nie kolor!';
+    const rs = new Set(cards.map(c => c.r)); if (rs.has(14)) rs.add(1);
+    if (cat < 4) for (let lo = 1; lo <= 10; lo++) {
+      let n = 0; for (let r = lo; r < lo + 5; r++) if (rs.has(r)) n++;
+      if (n === 4) return '🤞 Masz 4 z 5 kart do strita: brakuje jeszcze 1. To jeszcze nie strit!';
+    }
+    return '';
   }
 
   function boardCat(board) {

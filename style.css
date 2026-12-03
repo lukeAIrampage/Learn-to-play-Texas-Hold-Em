@@ -204,3 +204,7 @@ body[data-mode=tablemode] .top nav button { white-space: nowrap; font-size: .8re
   .walker { font-size: 2.4rem; }
   .pet .critter { font-size: 3.4rem; }
 }
+
+.warn { background: #fff6d6; border: 3px solid var(--gold); border-radius: 16px; padding: 10px 12px; margin: 10px 0; line-height: 1.45; }
+.hint { background: #fff6d6; border: 2px solid var(--gold); border-radius: 12px; padding: 8px 10px; }
+.coach .draw { font-size: .85em; color: #8a5a00; font-weight: 800; }
