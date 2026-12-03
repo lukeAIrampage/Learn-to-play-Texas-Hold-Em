@@ -69,6 +69,15 @@ const App = (function () {
   }
   function closeSettings() { const m = document.getElementById('settings'); if (m) m.remove(); }
 
+  /* ---------- pomocnicze do slajdów ---------- */
+  const cardList = str => P.parse(str).map(c => C(c)).join('');
+  const SUITNAME = { s: 'pik', h: 'kier', d: 'karo', c: 'trefl' };
+  const suitTiles = (list, named) => `<div class="suittiles">${list.map(x => `<div class="stile"><span class="sym s-${x}">${P.SYM[x]}\uFE0E</span>${named ? `<span class="sname">${SUITNAME[x]}</span>` : ''}</div>`).join('')}</div>`;
+  function slideHTML(sl) {
+    if (typeof sl === 'string') return `<div class="slide">${sl}</div>`;
+    return `<div class="slide2"><div class="s-visual">${sl.v || ''}</div><h2 class="s-title">${sl.t}</h2><div class="s-body">${sl.b}</div>${sl.note ? `<div class="s-note">${sl.note}</div>` : ''}</div>`;
+  }
+
   /* ---------- pułapki ---------- */
   const SUIT_HINT = 'Pamiętaj: <b>kolor</b> w kartach to <b>znaczek</b> (♠ ♥ ♦ ♣), a nie czerwony/czarny! ♥ i ♦ są czerwone, ale to dwa <b>różne</b> kolory. Kolor = 5 kart z <b>tym samym znaczkiem</b>.';
   const STRAIGHT_HINT = 'Uwaga: <b>strit</b> to dopiero <b>5 kart po kolei</b>. Cztery po kolei to jeszcze nic 😉';
@@ -177,20 +186,25 @@ const App = (function () {
     {
       id: 'karty', em: '🃏', icon: 'karty', title: 'Karty', sub: 'Talia, kolory i figury',
       slides: [
-        `<h2>Talia kart 🃏</h2><p>W pokerze gramy zwykłą talią <b>52 kart</b>, bez jokerów.</p>
-         <p>Są <b>4 kolory</b> (tak, w kartach „kolor” to ten znaczek):</p>
-         <div class="suits"><span>♠ pik</span><span class="red">♥ kier</span><span class="red">♦ karo</span><span>♣ trefl</span></div>
-         <div class="warn">⚠️ <b>Pułapka!</b> W kartach <b>„kolor” to znaczek</b>, a nie czerwony czy czarny.<br>
-         ♥ kier i ♦ karo są <b>oba czerwone</b>, ale to <b>dwa różne kolory</b>! Tak samo ♠ i ♣.</div>
-         <p>Żaden kolor nie jest lepszy od innego. Kier nie bije pika. 😉</p>
-         <p class="small">💡 Na start masz włączony <b>Tryb Dzidziuniowy</b>: ♦ są niebieskie, a ♣ zielone, żeby łatwiej było je odróżnić. Można to zmienić w <b>Ustawieniach</b> (⚙️ na stronie głównej).</p>`,
-        `<h2>Która karta wyższa? ⬆️</h2><p>Od najniższej do najwyższej:</p>
-         <div class="row-cards">${P.parse('2s 3h 4c 5d 6s 7h 8c 9d Ts Jh Qc Kd As').map(c => C(c, { sm: true })).join('')}</div>
-         <p><b>J</b> = walet, <b>Q</b> = dama, <b>K</b> = król, <b>A</b> = as.</p>
-         <p>As jest najwyższy. Ma jeden wyjątek: w stricie A-2-3-4-5 udaje jedynkę.</p>`,
-        `<h2>O co chodzi w grze? 🎯</h2><p>W Texas Hold'em każda osoba dostaje <b>2 karty</b> tylko dla siebie. Na środek stołu wychodzi <b>5 kart wspólnych</b>.</p>
-         <p>Wygrywa ta osoba, która ułoży <b>najlepszy układ z 5 kart</b>…</p>
-         <p>…albo ta, która zostanie sama, bo wszyscy inni się poddali (spasowali). To też wygrana! 😼</p>`
+        { v: `<div class="deck52">${[0, 1, 2].map(k => `<span class="dk${k}">${C(null, { back: true })}</span>`).join('')}<span class="deck-n">52</span></div>`,
+          t: 'Talia kart', b: 'W pokerze gramy zwykłą talią <b>52 kart</b>.<br>Bez jokerów.' },
+        { v: suitTiles(['s', 'h', 'd', 'c'], true),
+          t: 'Cztery kolory', b: 'W kartach „kolor” to <b>znaczek</b>:<br>pik, kier, karo i trefl.' },
+        { v: `<div class="vs">${suitTiles(['h'])}<span class="vs-op">≠</span>${suitTiles(['d'])}</div>`,
+          t: 'Uwaga, pułapka!', b: '♥ i ♦ są <b>oba czerwone</b>,<br>ale to <b>dwa różne kolory</b>. Tak samo ♠ i ♣.',
+          note: '💡 Masz włączony <b>Tryb Dzidziuniowy</b>: ♦ są niebieskie, a ♣ zielone. Można to zmienić w ⚙️ Ustawieniach.' },
+        { v: `<div class="vs">${suitTiles(['h'])}<span class="vs-op">=</span>${suitTiles(['s'])}</div>`,
+          t: 'Wszystkie są równe', b: 'Żaden kolor nie jest lepszy.<br>Kier <b>nie bije</b> pika 😉' },
+        { v: `<div class="fan">${cardList('2s 3h 4c 5d 6s 7h 8c 9d Ts')}</div>`,
+          t: 'Karty z liczbami', b: 'Od <b>2</b> do <b>10</b>.<br>Im wyższa liczba, tym mocniejsza karta.' },
+        { v: `<div class="faces">${[['Jh', 'walet'], ['Qc', 'dama'], ['Kd', 'król'], ['As', 'as']].map(([c, n]) => `<div class="face">${C(P.parse(c)[0])}<span>${n}</span></div>`).join('')}</div>`,
+          t: 'Figury', b: 'Najwyższe są figury.<br><b>As</b> jest najwyższy ze wszystkich! 👑' },
+        { v: `<div class="fan">${cardList('Ah 2c 3d 4s 5h')}</div>`,
+          t: 'Ciekawostka o asie', b: 'W stricie <b>A-2-3-4-5</b><br>as udaje jedynkę 😉' },
+        { v: `<div class="handboard"><div><div class="lbl">Tylko dla Ciebie</div>${cardList('Kh Qh')}</div><div><div class="lbl">Wspólne, na stole</div>${cardList('9c 4d Jh 2s Ts')}</div></div>`,
+          t: 'O co chodzi w grze?', b: 'Dostajesz <b>2 karty</b> tylko dla siebie.<br>Na stół wychodzi <b>5 wspólnych</b>.' },
+        { v: '<img class="s-img" src="icons/podium.svg" alt="">',
+          t: 'Jak się wygrywa?', b: 'Najlepszy <b>układ z 5 kart</b> wygrywa…<br>albo wygrywasz, gdy <b>wszyscy inni spasują</b> 😼' }
       ],
       quiz: () => mix([
         mkQ({ prompt: 'Ile kart jest w talii do pokera?', right: '52', wrong: ['54', '48', '32'], why: 'Gramy talią 52 kart, bez jokerów.' }),
@@ -205,19 +219,20 @@ const App = (function () {
     {
       id: 'uklady', em: '🏆', icon: 'podium', title: 'Układy', sub: 'Co bije co',
       slides: [
-        `<h2>Układy kart 🏆</h2><p>Układ to 5 kart, które razem coś znaczą. <b>Im rzadszy układ, tym silniejszy.</b></p>
-         <p>Poznamy je od najsłabszego do najsilniejszego. Nie musisz pamiętać wszystkiego, przy stole jest ściągawka 📝</p>`,
-        ...[[0, 1, 2, 3], [4, 5, 6], [7, 8, 9]].map((grp, gi) =>
-          `<h2>${['Słabsze', 'Średnie', 'Najmocniejsze'][gi]} ${['🐣', '🐱', '🦁'][gi]}</h2>` +
-          grp.map(i => `<div class="hrow"><div><b>${i + 1}. ${P.HAND_NAMES[i]}</b><br><span class="small">${P.HAND_INFO[i].desc}</span></div><div class="hands">${cardsSm(P.HAND_INFO[i].ex)}</div></div>`).join('')),
-        `<h2>Dwie pułapki ⚠️</h2>
-         <div class="hrow"><div><b>❌ To NIE jest kolor</b><br><span class="small">Wszystkie czerwone, ale ♥ i ♦ to różne znaczki.</span></div><div class="hands">${cardsSm('Ah Jd 9h 6d 3h')}</div></div>
-         <div class="hrow"><div><b>✅ To JEST kolor</b><br><span class="small">Pięć razy ten sam znaczek ♥.</span></div><div class="hands">${cardsSm('Ah Jh 9h 6h 3h')}</div></div>
-         <div class="hrow"><div><b>❌ To NIE jest strit</b><br><span class="small">Tylko 4 po kolei (5-6-7-8), a do tego król.</span></div><div class="hands">${cardsSm('5d 6c 7h 8s Kd')}</div></div>
-         <div class="hrow"><div><b>✅ To JEST strit</b><br><span class="small">Pięć po kolei: 5-6-7-8-9.</span></div><div class="hands">${cardsSm('5d 6c 7h 8s 9d')}</div></div>`,
-        `<h2>A jak jest remis? 🤝</h2><p>Gdy dwie osoby mają ten sam układ, wygrywa <b>wyższy</b>. Na przykład para króli bije parę siódemek:</p>
-         <div class="row-cards">${cardsSm('Kh Kc 9s 6d 3c')} <b>&gt;</b> ${cardsSm('7h 7d As Qc 4s')}</div>
-         <p>Jeśli i to jest równe, decyduje najwyższa pozostała karta (tzw. <i>kicker</i>).</p>`
+        { v: '<img class="s-img" src="icons/podium.svg" alt="">', t: 'Układy kart',
+          b: 'Układ to <b>5 kart</b>, które razem coś znaczą.<br>Im <b>rzadszy</b> układ, tym <b>silniejszy</b>.',
+          note: 'Poznamy je od najsłabszego do najsilniejszego. Nie musisz pamiętać wszystkiego, przy stole jest ściągawka 📝' },
+        ...P.HAND_INFO.map((h, i) => ({
+          v: `<div class="fan">${cardList(h.ex)}</div><div class="rank"><span>${i + 1} z 10</span><i>${Array.from({ length: 10 }, (_, k) => `<b class="${k <= i ? 'on' : ''}"></b>`).join('')}</i></div>`,
+          t: P.HAND_NAMES[i], b: h.desc
+        })),
+        { v: `<div class="fan">${cardList('Ah Jd 9h 6d 3h')}</div><div class="verdict bad">❌ To NIE jest kolor</div>`,
+          t: 'Pułapka nr 1', b: 'Wszystkie są <b>czerwone</b>, ale ♥ i ♦ to <b>różne znaczki</b>.<br>Kolor = 5 razy <b>ten sam</b> znaczek.' },
+        { v: `<div class="fan">${cardList('5d 6c 7h 8s Kd')}</div><div class="verdict bad">❌ To NIE jest strit</div>`,
+          t: 'Pułapka nr 2', b: 'Tylko <b>4 po kolei</b> (5-6-7-8), a do tego król.<br>Strit to dopiero <b>5</b> po kolei.' },
+        { v: `<div class="handboard"><div>${cardList('Kh Kc 9s 6d 3c')}</div><div class="vs-op small">bije</div><div>${cardList('7h 7d As Qc 4s')}</div></div>`,
+          t: 'A jak jest remis?', b: 'Gdy dwie osoby mają ten sam układ, wygrywa <b>wyższy</b>.<br>Para króli bije parę siódemek.',
+          note: 'Jeśli i to jest równe, decyduje najwyższa pozostała karta, czyli tzw. <i>kicker</i>.' }
       ],
       quiz: () => mix(times(3, 0).map(genWhatHand), [genTrap('flush'), genTrap('straight')], times(5, 0).map(genStronger))
     },
@@ -270,14 +285,19 @@ const App = (function () {
     {
       id: 'start', em: '🧠', icon: 'wybor', title: 'Które karty grać', sub: 'Mądre wybory',
       slides: [
-        `<h2>Nie graj każdej ręki 🧐</h2><p>Nawet zawodowcy <b>pasują większość rozdań</b>. Liczą się dobre karty na start:</p>
-         <div class="hrow"><div><b>🔥 Świetne</b><br><span class="small">wysokie pary, as z królem</span></div><div class="hands">${cardsSm('As Ah')}${cardsSm('Kd Ks')}${cardsSm('Ah Kh')}</div></div>
-         <div class="hrow"><div><b>👍 Dobre</b><br><span class="small">średnie pary, dwie wysokie karty</span></div><div class="hands">${cardsSm('Tc Td')}${cardsSm('Ad Qs')}${cardsSm('Kc Qc')}</div></div>
-         <div class="hrow"><div><b>🤔 Takie sobie</b><br><span class="small">małe pary, karty po kolei w jednym kolorze</span></div><div class="hands">${cardsSm('4s 4d')}${cardsSm('9h 8h')}</div></div>
-         <div class="hrow"><div><b>🙈 Słabe, pas!</b><br><span class="small">niskie i daleko od siebie</span></div><div class="hands">${cardsSm('7c 2d')}${cardsSm('Js 4d')}</div></div>`,
-        `<h2>Masz trenera! 🐾</h2><p>Przy stole na dole ekranu jest <b>trener</b>. Gdy przyjdzie Twój ruch, powie Ci:</p>
-         <ul><li>jaki masz układ,</li><li>ile mniej więcej masz szans na wygraną,</li><li>co warto kliknąć.</li></ul>
-         <p>Na początek słuchaj go, a z czasem zaczniesz to czuć sama. Bambek, Kleszcz i Suzie już czekają! 😼🐶🐩</p>`
+        { v: '<img class="s-img" src="icons/wybor.svg" alt="">', t: 'Nie graj każdej ręki',
+          b: 'Nawet zawodowcy <b>pasują większość rozdań</b>.<br>Liczą się dobre karty na start.' },
+        { v: `<div class="pairs">${['As Ah', 'Kd Ks', 'Ah Kh'].map(h => `<div>${cardList(h)}</div>`).join('')}</div><div class="verdict good">🔥 Świetne</div>`,
+          t: 'Graj śmiało', b: 'Wysokie pary i <b>as z królem</b>.<br>Z takimi kartami możesz podbijać!' },
+        { v: `<div class="pairs">${['Tc Td', 'Ad Qs', 'Kc Qc'].map(h => `<div>${cardList(h)}</div>`).join('')}</div><div class="verdict ok">👍 Dobre</div>`,
+          t: 'Warto zagrać', b: 'Średnie pary i <b>dwie wysokie karty</b>.' },
+        { v: `<div class="pairs">${['4s 4d', '9h 8h'].map(h => `<div>${cardList(h)}</div>`).join('')}</div><div class="verdict meh">🤔 Takie sobie</div>`,
+          t: 'Ostrożnie', b: 'Małe pary albo karty <b>po kolei w jednym kolorze</b>.<br>Graj, gdy jest tanio.' },
+        { v: `<div class="pairs">${['7c 2d', 'Js 4d'].map(h => `<div>${cardList(h)}</div>`).join('')}</div><div class="verdict bad">🙈 Słabe</div>`,
+          t: 'Pas!', b: 'Niskie i <b>daleko od siebie</b>.<br>Oddaj je bez żalu 🏳️' },
+        { v: '<div class="big-emoji">🐾</div>', t: 'Masz trenera!',
+          b: 'Przy stole trener powie Ci: <b>jaki masz układ</b>, <b>ile masz szans</b> i <b>co kliknąć</b>.',
+          note: 'Na początek słuchaj go, a z czasem zaczniesz to czuć sama. Bambek, Kleszcz i Suzie już czekają! 😼🐶🐩' }
       ],
       quiz: () => mix([
         mkQ({ prompt: 'Która ręka startowa jest najsilniejsza?', right: cardsSm('As Ah'), wrong: [cardsSm('7c 2d'), cardsSm('Ks 9d'), cardsSm('Jh 4h')], why: 'Para asów to najlepsza możliwa ręka startowa! 🔥' }),
@@ -335,14 +355,15 @@ const App = (function () {
     go(() => {
       L = { i, slide };
       const les = LESSONS[i], n = les.slides.length;
-      $app().innerHTML = `<div class="panel lesson">
-        <div class="lhead"><button class="link" onclick="App.home()">← Lekcje</button><span>${les.em} Lekcja ${i + 1}: ${les.title}</span></div>
-        <div class="slide">${les.slides[slide]}</div>
+      $app().innerHTML = `<div class="lesson2">
+        <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">${slide + 1}/${n}</span></div>
+        <div class="gtitle">${les.icon ? `<img class="ichip big" src="icons/${les.icon}.svg" alt="">` : les.em} ${les.title}</div>
+        <div class="lcardx" key="${slide}">${slideHTML(les.slides[slide])}</div>
         <div class="dots">${les.slides.map((_, k) => `<span class="${k === slide ? 'on' : ''}"></span>`).join('')}</div>
-        <div class="nav">
-          ${slide > 0 ? `<button class="btn ghost" onclick="App.lesson(${i},${slide - 1})">← Wstecz</button>` : '<span></span>'}
-          ${slide < n - 1 ? `<button class="btn" onclick="App.lesson(${i},${slide + 1})">Dalej →</button>`
-          : `<button class="btn" onclick="App.quiz(${i})">Sprawdźmy się! ✏️</button>`}
+        <div class="nav2">
+          ${slide > 0 ? `<button class="btn ghost" onclick="App.lesson(${i},${slide - 1})">←</button>` : ''}
+          ${slide < n - 1 ? `<button class="btn grow" onclick="App.lesson(${i},${slide + 1})">Dalej →</button>`
+          : `<button class="btn grow" onclick="App.quiz(${i})">Sprawdźmy się! ✏️</button>`}
         </div></div>`;
     });
   }
@@ -352,13 +373,15 @@ const App = (function () {
   function renderQ() {
     go(() => {
       const q = Q.qs[Q.n];
-      $app().innerHTML = `<div class="panel quiz">
-        <div class="lhead"><button class="link" onclick="App.lesson(${Q.i})">← Lekcja</button><span>Pytanie ${Q.n + 1}/${Q.qs.length} · ⭐ ${Q.score}</span></div>
+      $app().innerHTML = `<div class="lesson2">
+        <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">Pytanie ${Q.n + 1}/${Q.qs.length} · ⭐ ${Q.score}</span></div>
         <div class="qbar"><span style="width:${(Q.n / Q.qs.length) * 100}%"></span></div>
-        <h2 class="qp">${q.prompt}</h2>
-        ${q.show ? `<div class="qshow">${q.show}</div>` : ''}
-        <div class="opts ${q.layout}">${q.opts.map((o, k) => `<button class="opt" onclick="App.answer(${k})">${o}</button>`).join('')}</div>
-        <div id="fb"></div></div>`;
+        <div class="lcardx quizcard">
+          <h2 class="qp">${q.prompt}</h2>
+          ${q.show ? `<div class="qshow">${q.show}</div>` : ''}
+          <div class="opts ${q.layout}">${q.opts.map((o, k) => `<button class="opt" onclick="App.answer(${k})">${o}</button>`).join('')}</div>
+          <div id="fb"></div>
+        </div></div>`;
     });
   }
   function answer(k) {
@@ -385,14 +408,14 @@ const App = (function () {
     const r = score / total;
     const msg = r === 1 ? 'Perfekcyjnie, Dzidzia! Wszystko dobrze! 👑' : r >= 0.7 ? 'Super Dzidzia! Brawo! 🎉' : 'Nieźle! Powtórz lekcję, a będzie ekstra 💪';
     go(() => {
-      $app().innerHTML = `<div class="panel result">
+      $app().innerHTML = `<div class="lesson2"><div class="lcardx result">
         <div class="big-em">${r === 1 ? '😻🏆🐶' : r >= 0.7 ? '😸🎉' : '🐶💪'}</div>
-        <h1>${score} / ${total}</h1><h2>${msg}</h2>
-        <div class="nav center">
-          <button class="btn ghost" onclick="App.quiz(${i})">🔁 Jeszcze raz</button>
-          ${i < LESSONS.length - 1 ? `<button class="btn" onclick="App.lesson(${i + 1})">Następna lekcja →</button>` : `<button class="btn" onclick="App.table()">Do stołu! 🃏</button>`}
-        </div>
-        <button class="link" onclick="App.home()">Wszystkie lekcje</button></div>`;
+        <div class="res-score">${score} / ${total}</div><h2 class="s-title">${msg}</h2>
+        <div class="nav2 col">
+          ${i < LESSONS.length - 1 ? `<button class="btn grow" onclick="App.lesson(${i + 1})">Następna lekcja →</button>` : `<button class="btn grow" onclick="App.table()">Do stołu! 🃏</button>`}
+          <button class="btn ghost grow" onclick="App.quiz(${i})">🔁 Jeszcze raz</button>
+          <button class="backbtn" onclick="App.home()">Wszystkie lekcje</button>
+        </div></div></div>`;
     });
     pet(r >= 0.7, true);
   }
