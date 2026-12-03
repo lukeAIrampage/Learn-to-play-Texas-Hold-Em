@@ -478,8 +478,8 @@ const App = (function () {
 function splash() {
   const el = document.createElement('div');
   el.id = 'splash';
-  el.innerHTML = `<div class="sp-bg" style="background-image:url(splash.jpg)"></div>
-    <img class="sp-art" src="splash.jpg" alt="Bluff n' Purr">
+  el.innerHTML = `<div class="sp-bg" style="background-image:url(splash.jpg?v=1796320455)"></div>
+    <img class="sp-art" src="splash.jpg?v=1796320455" alt="Bluff n' Purr">
     <button class="sp-tap" type="button">START</button>`;
   document.body.appendChild(el);
   let done = false;
