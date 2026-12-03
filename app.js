@@ -58,6 +58,8 @@ const App = (function () {
       <div class="lbl">Tył karty</div>
       <div class="backs">${BACKS.map(([id, name]) => `<button class="bk${p.back === id ? ' on' : ''}" onclick="App.setBack('${id}')">
         <span class="card back" style="--back:url(backs/${id}.svg)"></span><span>${name}</span></button>`).join('')}</div>
+      <div class="lbl">Postępy</div>
+      <button class="dk reset" onclick="App.resetProgress()"><span class="rs-ico">🧹</span><span><b>Wyzeruj postępy</b><br><span class="small">Gwiazdki z lekcji i obejrzane rozdania. Wygląd kart zostaje.</span></span></button>
       <button class="btn" onclick="App.closeSettings()">Gotowe ✨</button></div>`;
   }
   function settings() {
@@ -306,7 +308,7 @@ const App = (function () {
           <div class="em">${l.em}</div><div class="lt">${i + 1}. ${l.title}</div><div class="small">${l.sub}</div>
           <div class="lp">${p ? `⭐ ${p.score}/${p.total}` : 'Zacznij ▶'}</div></div>`;
       }).join('')}
-        <button class="table-card" onclick="App.table()"><span class="tc-in"><span class="tc-em">🃏</span><span class="tc-txt"><b>Do stołu!</b><span>Zagraj z Bambkiem, Kleszczem i Suzie</span></span><span class="tc-go">▶</span></span></button>
+        <button class="table-card" onclick="App.table()"><span class="tc-in"><span class="tc-em"><span>😼</span><span>🐶</span><span>🐩</span></span><span class="tc-txt"><b>Do stołu!</b><span>Zagraj z Bambkiem, Kleszczem i Suzie</span></span><span class="tc-go">▶</span></span></button>
       </div>`;
     });
   }
@@ -385,6 +387,11 @@ const App = (function () {
     home, lesson, quiz, answer, nextQ, table, pet, settings, closeSettings, applyPrefs, go,
     setBack: id => { prefs.set('back', id); settings(); },
     setFour: v => { prefs.set('four', v); settings(); },
+    resetProgress: () => {
+      if (!confirm('Na pewno wyzerować postępy? Gwiazdki z lekcji znikną.')) return;
+      try { localStorage.removeItem('dzidzia-poker'); localStorage.removeItem('dzidzia-guide-seen'); } catch (e) { }
+      closeSettings(); home(); pet(true, true);
+    },
     cheer: () => pick(CHEERS)
   };
 })();

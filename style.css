@@ -70,7 +70,9 @@ body .two .card.s-c, body.four .two .card.s-c { color: #1b1b1b; } body .two .car
 .table-card { grid-column: 1 / -1; border: 0; padding: 6px; border-radius: 24px; background: url(leopard.svg) 0 0 / 70px; cursor: pointer; font: inherit; box-shadow: 0 5px 0 #2a170955; text-align: left; }
 .table-card:active { transform: translateY(2px); }
 .tc-in { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, #ff3d8f, #ff6fb0); border-radius: 18px; padding: 14px 16px; color: #fff; }
-.tc-em { font-size: 2.4rem; animation: bob 2.4s ease-in-out infinite; }
+.tc-em { display: flex; font-size: 2rem; gap: 2px; }
+.tc-em span { display: inline-block; animation: bob 2.4s ease-in-out infinite; }
+.tc-em span:nth-child(2) { animation-delay: .3s; } .tc-em span:nth-child(3) { animation-delay: .6s; }
 .tc-txt { display: grid; flex: 1; }
 .tc-txt b { font-size: 1.45rem; font-family: var(--display); line-height: 1.1; }
 .tc-txt span { font-weight: 700; font-size: .9rem; opacity: .95; }
@@ -263,3 +265,10 @@ body[data-mode=tablemode] .top nav button { white-space: nowrap; font-size: .8re
 @keyframes bannerPop { 0% { transform: scale(2.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
 
+
+.dk.reset { grid-template-columns: auto 1fr; margin-bottom: 14px; width: 100%; }
+.rs-ico { font-size: 1.8rem; }
+/* zapas pod pływającym paskiem Safari */
+.guide { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+.narr { scroll-margin-bottom: calc(110px + env(safe-area-inset-bottom)); }
+.feedback { scroll-margin-bottom: 110px; }
