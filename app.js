@@ -72,11 +72,15 @@ const App = (function () {
   /* ---------- pomocnicze do slajdów ---------- */
   const cardList = str => P.parse(str).map(c => C(c)).join('');
   const SUITNAME = { s: 'pik', h: 'kier', d: 'karo', c: 'trefl' };
-  const suitTiles = (list, named) => `<div class="suittiles">${list.map(x => `<div class="stile"><span class="sym s-${x}">${P.SYM[x]}\uFE0E</span>${named ? `<span class="sname">${SUITNAME[x]}</span>` : ''}</div>`).join('')}</div>`;
+  const suitTiles = (list, named) => `<div class="suittiles${list.length === 4 ? ' four' : ''}">${list.map(x => `<div class="stile"><span class="sym s-${x}">${P.SYM[x]}\uFE0E</span>${named ? `<span class="sname">${SUITNAME[x]}</span>` : ''}</div>`).join('')}</div>`;
   function slideHTML(sl) {
     if (typeof sl === 'string') return `<div class="slide">${sl}</div>`;
-    return `<div class="slide2"><div class="s-visual">${sl.v || ''}</div><h2 class="s-title">${sl.t}</h2><div class="s-body">${sl.b}</div>${sl.note ? `<div class="s-note">${sl.note}</div>` : ''}</div>`;
+    return `<div class="slide2${sl.classic ? ' classic' : ''}"><div class="s-visual">${sl.v || ''}</div><h2 class="s-title">${sl.t}</h2><div class="s-body">${sl.b}</div>${sl.note ? `<div class="s-note">${sl.note}</div>` : ''}</div>`;
   }
+
+  const pcard = (av, name, tag) => `<div class="pcard"><span class="pc-av">${av}</span><span class="pc-tag">${tag}</span></div>`;
+  const seats = list => `<div class="seatsrow">${list.map(([av, txt, cls]) => `<div class="seat2 ${cls || ''}"><span class="s2-av">${av}</span>${txt ? `<span class="s2-b">${txt}</span>` : ''}</div>`).join('')}</div>`;
+  const pill = (a, b) => `<div class="bpair">${icon('chip-sb', 'ichip big')}<b>${a}</b><span>i</span>${icon('chip-bb', 'ichip big')}<b>${b}</b></div>`;
 
   /* ---------- pułapki ---------- */
   const SUIT_HINT = 'Pamiętaj: <b>kolor</b> w kartach to <b>znaczek</b> (♠ ♥ ♦ ♣), a nie czerwony/czarny! ♥ i ♦ są czerwone, ale to dwa <b>różne</b> kolory. Kolor = 5 kart z <b>tym samym znaczkiem</b>.';
@@ -188,12 +192,12 @@ const App = (function () {
       slides: [
         { v: `<div class="deck52">${[0, 1, 2].map(k => `<span class="dk${k}">${C(null, { back: true })}</span>`).join('')}<span class="deck-n">52</span></div>`,
           t: 'Talia kart', b: 'W pokerze gramy zwykłą talią <b>52 kart</b>.<br>Bez jokerów.' },
-        { v: suitTiles(['s', 'h', 'd', 'c'], true),
+        { classic: true, v: suitTiles(['s', 'h', 'd', 'c'], true),
           t: 'Cztery kolory', b: 'W kartach „kolor” to <b>znaczek</b>:<br>pik, kier, karo i trefl.' },
-        { v: `<div class="vs">${suitTiles(['h'])}<span class="vs-op">≠</span>${suitTiles(['d'])}</div>`,
+        { classic: true, v: `<div class="vs">${suitTiles(['h'])}<span class="vs-op">≠</span>${suitTiles(['d'])}</div>`,
           t: 'Uwaga, pułapka!', b: '♥ i ♦ są <b>oba czerwone</b>,<br>ale to <b>dwa różne kolory</b>. Tak samo ♠ i ♣.',
-          note: '💡 Masz włączony <b>Tryb Dzidziuniowy</b>: ♦ są niebieskie, a ♣ zielone. Można to zmienić w ⚙️ Ustawieniach.' },
-        { v: `<div class="vs">${suitTiles(['h'])}<span class="vs-op">=</span>${suitTiles(['s'])}</div>`,
+          note: '💡 Dlatego przy stole masz włączony <b>Tryb Dzidziuniowy</b>: tam ♦ są niebieskie, a ♣ zielone. Można to zmienić w ⚙️ Ustawieniach.' },
+        { classic: true, v: `<div class="vs">${suitTiles(['h'])}<span class="vs-op">=</span>${suitTiles(['s'])}</div>`,
           t: 'Wszystkie są równe', b: 'Żaden kolor nie jest lepszy.<br>Kier <b>nie bije</b> pika 😉' },
         { v: `<div class="fan">${cardList('2s 3h 4c 5d 6s 7h 8c 9d Ts')}</div>`,
           t: 'Karty z liczbami', b: 'Od <b>2</b> do <b>10</b>.<br>Im wyższa liczba, tym mocniejsza karta.' },
@@ -201,7 +205,7 @@ const App = (function () {
           t: 'Figury', b: 'Najwyższe są figury.<br><b>As</b> jest najwyższy ze wszystkich! 👑' },
         { v: `<div class="fan">${cardList('Ah 2c 3d 4s 5h')}</div>`,
           t: 'Ciekawostka o asie', b: 'W stricie <b>A-2-3-4-5</b><br>as udaje jedynkę 😉' },
-        { v: `<div class="handboard"><div><div class="lbl">Tylko dla Ciebie</div>${cardList('Kh Qh')}</div><div><div class="lbl">Wspólne, na stole</div>${cardList('9c 4d Jh 2s Ts')}</div></div>`,
+        { v: `<div class="hb"><div class="hb-g"><div class="hb-l">Tylko dla Ciebie</div><div class="hb-c mine">${cardList('Kh Qh')}</div></div><div class="hb-g"><div class="hb-l">Wspólne, na stole</div><div class="hb-c board5">${cardList('9c 4d Jh 2s Ts')}</div></div></div>`,
           t: 'O co chodzi w grze?', b: 'Dostajesz <b>2 karty</b> tylko dla siebie.<br>Na stół wychodzi <b>5 wspólnych</b>.' },
         { v: '<img class="s-img" src="icons/podium.svg" alt="">',
           t: 'Jak się wygrywa?', b: 'Najlepszy <b>układ z 5 kart</b> wygrywa…<br>albo wygrywasz, gdy <b>wszyscy inni spasują</b> 😼' }
@@ -217,7 +221,7 @@ const App = (function () {
       ], times(3, 0).map(genHigherCard))
     },
     {
-      id: 'uklady', em: '🏆', icon: 'podium', title: 'Układy', sub: 'Co bije co',
+      id: 'uklady', em: '🏆', icon: 'podium', title: 'Układy', sub: 'Co bije co', classic: true,
       slides: [
         { v: '<img class="s-img" src="icons/podium.svg" alt="">', t: 'Układy kart',
           b: 'Układ to <b>5 kart</b>, które razem coś znaczą.<br>Im <b>rzadszy</b> układ, tym <b>silniejszy</b>.',
@@ -258,20 +262,28 @@ const App = (function () {
       ], times(4, 0).map(genBest7))
     },
     {
-      id: 'zaklady', em: '🪙', icon: 'monety', title: 'Zakłady', sub: 'Krok po kroku: dealer, blindy, pula', guide: 'bets',
+      id: 'zaklady', em: '🪙', icon: 'monety', title: 'Zakłady', sub: 'Żetony, blindy i pula, krok po kroku', live: 'bets',
       slides: [
-        `<h2>Blindy 🕶️</h2><p>Przycisk <span class="dbtn inline">D</span> (dealer) przechodzi co rozdanie do kolejnej osoby.</p>
-         <p>Dwie osoby po jego lewej wpłacają <b>obowiązkowe stawki</b>: <b>small blind</b> (10) i <b>big blind</b> (20).</p>
-         <p>Dzięki temu w puli zawsze coś jest i jest o co walczyć <i class="coin"></i></p>`,
-        `<h2>Co możesz zrobić? 🕹️</h2><div class="acts">
-          <div><b>🏳️ Pas</b>: oddajesz karty. Nie wygrasz, ale nie stracisz więcej.</div>
-          <div><b>✋ Czekam</b>: gdy nikt nic nie postawił, nie dokładasz nic.</div>
-          <div><b>🤝 Sprawdzam</b>: dokładasz tyle, ile postawił ktoś inny.</div>
-          <div><b>💪 Stawiam / Podbijam</b>: stawiasz więcej, niech inni dopłacą.</div>
-          <div><b>🔥 Va banque</b>: wszystkie żetony na stół!</div></div>`,
-        `<h2>Złote zasady ✨</h2><p>1. Jeśli nikt nie postawił, <b>czekaj, nie pasuj!</b> Pas za darmo to jak wyrzucić los na loterię przed losowaniem 🎟️</p>
-         <p>2. Jeśli ktoś postawił, a masz słabe karty, <b>pas</b> to nie wstyd. To oszczędzanie żetonów.</p>
-         <p>3. Jeśli wszyscy inni spasują, <b>wygrywasz pulę bez pokazywania kart</b> 😎</p>`
+        { v: '<img class="s-img" src="icons/monety.svg" alt="">', t: 'Żetony', b: 'To Twoja <b>kasa w grze</b> 💰<br>Każdy zaczyna z <b>taką samą</b> ilością.' },
+        { v: `<div class="potdemo"><span class="chipbet">${icon('coin')} 20</span><span class="chipbet">${icon('coin')} 20</span><span class="chipbet">${icon('coin')} 20</span><span class="arrow">⬇</span><span class="pot big">Pula: <b>60</b> ${icon('coin')}</span></div>`,
+          t: 'Pula', b: 'Postawione żetony lądują na środku, w <b>puli</b>.<br>Kto wygra rozdanie, <b>zgarnia całą pulę</b>! 🏆' },
+        { v: icon('chip-d', 's-chip'), t: 'Dealer', b: 'Biały krążek <b>D</b> pokazuje, kto jest dealerem.<br>Po każdym rozdaniu przechodzi do <b>następnej osoby</b> ↻' },
+        { v: `<div class="vs">${icon('chip-sb', 's-chip sm')}${icon('chip-bb', 's-chip sm')}</div>`, t: 'Blindy',
+          b: 'Zanim ktokolwiek zobaczy karty, <b>dwie osoby</b> muszą coś wrzucić do puli.<br>To są <b>blindy</b>.' },
+        { v: icon('chip-sb', 's-chip'), t: 'Small blind', b: 'Osoba <b>zaraz po lewej</b> od dealera wrzuca <b>małą</b> stawkę.' },
+        { v: icon('chip-bb', 's-chip'), t: 'Big blind', b: '<b>Następna</b> osoba wrzuca <b>dużą</b> stawkę.' },
+        { v: `<div class="bpairs">${pill(5, 10)}${pill(10, 20)}</div>`, t: 'Ile wynoszą?',
+          b: 'Gracze <b>ustalają blindy przed grą</b>, np. 5 i 10 albo 10 i 20.<br>Zwykle <b>big blind = 2 × small blind</b>.', note: 'U nas przy stole: small blind <b>10</b>, big blind <b>20</b>.' },
+        { v: '<div class="big-emoji">😴➡️🔥</div>', t: 'Po co blindy?', b: 'Dzięki nim w puli <b>zawsze coś jest</b>, więc jest o co grać.<br>Bez nich wszyscy czekaliby tylko na asy!' },
+        { v: seats([['😼', 'D'], ['🐶', 'SB'], ['🐩', 'BB'], ['💖', 'zaczynasz!', 'hl']]), t: 'Kto zaczyna?',
+          b: 'Przed flopem pierwsza mówi osoba <b>po lewej od big blinda</b>.<br>Po flopie zaczyna osoba <b>po lewej od dealera</b>.' },
+        { v: '<div class="big-emoji">🏳️</div>', t: 'Pas', b: 'Oddajesz karty i <b>nie grasz dalej</b> w tym rozdaniu.<br>Nie tracisz już więcej żetonów.' },
+        { v: '<div class="big-emoji">✋</div>', t: 'Czekam', b: 'Gdy <b>nikt nic nie postawił</b>, możesz nic nie dokładać i grać dalej.' },
+        { v: '<div class="big-emoji">🤝</div>', t: 'Sprawdzam', b: 'Dokładasz <b>tyle samo</b>, ile postawił ktoś przed Tobą.' },
+        { v: '<div class="big-emoji">💪</div>', t: 'Stawiam / podbijam', b: 'Stawiasz <b>więcej</b>.<br>Teraz inni muszą dorównać albo spasować.' },
+        { v: '<div class="big-emoji">🔥</div>', t: 'Va banque', b: '<b>Wszystkie</b> żetony na stół!<br>Tylko z bardzo mocnymi kartami 😉' },
+        { v: icon('coin', 's-chip'), t: 'A nominały?', b: 'Tutaj <b>nie liczysz</b> żetonów: wybierasz akcję, a gra <b>sama</b> wystawia odpowiednią kwotę ✨' },
+        { v: '<div class="big-emoji">🎲</div>', t: 'Gotowa?', b: 'Teraz na żywo: wylosujesz miejsce przy stole i krok po kroku zobaczysz, <b>kto ile płaci</b>.' }
       ],
       quiz: () => mix([
         mkQ({ prompt: 'Nikt jeszcze nic nie postawił w tej rundzie, a Ty nie chcesz dokładać. Co klikasz?', right: 'Czekam ✋', wrong: ['Pas 🏳️', 'Va banque 🔥', 'Podbijam 💪'], why: 'Czekanie nic nie kosztuje. Po co pasować za darmo? 😉' }),
@@ -307,7 +319,25 @@ const App = (function () {
     }
     ,
     {
-      id: 'blef', em: '😎', icon: 'blef', title: 'Blefowanie', sub: 'Poker face i czytanie innych', guide: 'bluff', slides: [],
+      id: 'blef', em: '😎', icon: 'blef', title: 'Blefowanie', sub: 'Poker face i czytanie innych', live: 'bluff',
+      slides: [
+        { v: '<img class="s-img" src="icons/blef.svg" alt="">', t: 'Blef', b: 'To udawanie, że masz <b>mocne karty</b>,<br>choć ich nie masz 😎' },
+        { v: seats([['😼', 'Pas 🏳️'], ['🐶', 'Pas 🏳️'], ['💖', 'wygrywam! 🏆', 'hl']]), t: 'Po co blefować?', b: 'Jeśli inni Ci uwierzą i <b>spasują</b>,<br>wygrywasz pulę, <b>nawet z niczym</b>!' },
+        { v: seats([['😼', 'Czekam ✋'], ['🐶', 'Czekam ✋']]), t: 'Kiedy? Gdy inni czekają', b: 'Czekanie często znaczy:<br><b>„nie mam nic wielkiego”</b>.' },
+        { classic: true, v: `<div class="fan">${cardList('Kh 9h 4h')}</div>`, t: 'Kiedy? Gdy stół straszy', b: 'Na stole <b>3 karty w jednym kolorze</b>, as albo karty po kolei?<br>Łatwo udawać, że coś trafiłaś.' },
+        { v: seats([['😼', ''], ['💖', 'mówię ostatnia', 'hl']]), t: 'Kiedy? Gdy rywali jest mało', b: 'Blef działa na <b>1–2 osoby</b>, nie na 5.<br>Najlepiej, gdy mówisz <b>ostatnia</b>.' },
+        { v: '<div class="big-emoji">🙅‍♀️</div>', t: 'Nie za często!', b: 'Blef działa, bo jest <b>rzadki</b>.<br>Jeśli blefujesz ciągle, inni zaczną Cię sprawdzać.' },
+        { v: '<div class="big-emoji">🕵️‍♀️</div>', t: 'Czytanie innych', b: 'Patrz nie tylko na karty, ale też na <b>ludzi</b>:<br>jak grają <b>zwykle</b>, a co nagle <b>zmieniają</b>?' },
+        { v: pcard('😼', 'Bambek', 'Ostrożny'), t: 'Bambek', b: 'Rzadko stawia.<br>Gdy <b>nagle stawia dużo</b>, zwykle ma coś mocnego. Uważaj!' },
+        { v: pcard('🐶', 'Kleszcz', 'Przyczepny'), t: 'Kleszcz', b: 'Sprawdza <b>prawie wszystko</b>, więc jego sprawdzanie nic nie znaczy.<br>Blef na niego? Szkoda żetonów, i tak sprawdzi!' },
+        { v: pcard('🐩', 'Suzie', 'Odważna'), t: 'Suzie', b: 'Lubi podbijać i <b>czasem blefuje</b>.<br>Jej duża stawka nie zawsze znaczy mocne karty.' },
+        { v: '<div class="big-emoji">⚡</div>', t: 'Zmiana = sygnał', b: 'Cichy gracz nagle stawia dużo?<br>Pewnie ma <b>mocne karty</b>.' },
+        { v: '<div class="big-emoji">😐</div>', t: 'Poker face', b: 'Zawsze ta sama, <b>spokojna mina</b>,<br>czy masz asy, czy 7 i 2.' },
+        { v: `<div class="vs"><span class="chipbet">${icon('coin')} 60</span><span class="vs-op">=</span><span class="chipbet">${icon('coin')} 60</span></div>`, t: 'Podobne stawki', b: 'Stawiaj <b>podobnie</b> z różnymi kartami.<br>Wtedy stawka nic nie zdradza.' },
+        { v: '<div class="big-emoji">⏱️</div>', t: 'Podobne tempo', b: 'Myśl zawsze <b>podobnie długo</b>.<br>Błyskawiczna decyzja tylko przy super kartach zdradza!' },
+        { v: '<div class="big-emoji">🎲</div>', t: 'Bądź nieprzewidywalna', b: 'Czasem mały blef, czasem czekanie z mocną ręką.<br>Wtedy nikt Cię nie rozgryzie 😼' },
+        { v: '<img class="s-img" src="icons/blef.svg" alt="">', t: 'Gotowa?', b: 'Sprawdź to przy stole: <b>trzy krótkie historyjki</b> z Bambkiem, Kleszczem i Suzie.' }
+      ],
       quiz: () => mix([
         mkQ({ prompt: 'Co to jest blef?', right: 'Udawanie, że masz mocne karty', wrong: ['Sprawdzanie każdej stawki', 'Pokazywanie kart innym'], why: 'Blef to udawanie, że masz coś mocnego, żeby inni spasowali 😎' }),
         mkQ({ prompt: 'Kiedy blef ma największy sens?', right: 'Gdy inni czekają, a ja mówię ostatnia', wrong: ['Gdy gram przeciwko 5 osobom', 'W każdym rozdaniu'], why: 'Najlepiej blefować przeciwko 1–2 osobom, które czekają (wyglądają na słabe), gdy mówisz ostatnia.' }),
@@ -349,13 +379,12 @@ const App = (function () {
 
   let L = null;
   function lesson(i, slide = 0) {
-    if (LESSONS[i].guide === 'bets') return Bets.start(i);
-    if (LESSONS[i].guide === 'bluff') return Bets.start(i, undefined, 'bluff');
     if (LESSONS[i].guide) return Guide.start(i);
     go(() => {
       L = { i, slide };
       const les = LESSONS[i], n = les.slides.length;
-      $app().innerHTML = `<div class="lesson2">
+      const live = les.live ? `Bets.start(${i}, undefined, '${les.live}')` : '';
+      $app().innerHTML = `<div class="lesson2${les.classic ? ' classic' : ''}">
         <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">${slide + 1}/${n}</span></div>
         <div class="gtitle">${les.icon ? `<img class="ichip big" src="icons/${les.icon}.svg" alt="">` : les.em} ${les.title}</div>
         <div class="lcardx" key="${slide}">${slideHTML(les.slides[slide])}</div>
@@ -363,8 +392,10 @@ const App = (function () {
         <div class="nav2">
           ${slide > 0 ? `<button class="btn ghost" onclick="App.lesson(${i},${slide - 1})">←</button>` : ''}
           ${slide < n - 1 ? `<button class="btn grow" onclick="App.lesson(${i},${slide + 1})">Dalej →</button>`
-          : `<button class="btn grow" onclick="App.quiz(${i})">Sprawdźmy się! ✏️</button>`}
-        </div></div>`;
+          : live ? `<button class="btn grow" onclick="${live}">Sprawdź się przy stole 🎲</button>` : `<button class="btn grow" onclick="App.quiz(${i})">Sprawdźmy się! ✏️</button>`}
+        </div>
+        ${live && slide < n - 1 ? `<button class="livebtn" onclick="${live}">🎲 Sprawdź się przy stole</button>` : ''}
+        </div>`;
     });
   }
 
@@ -373,7 +404,7 @@ const App = (function () {
   function renderQ() {
     go(() => {
       const q = Q.qs[Q.n];
-      $app().innerHTML = `<div class="lesson2">
+      $app().innerHTML = `<div class="lesson2${LESSONS[Q.i].classic ? ' classic' : ''}">
         <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">Pytanie ${Q.n + 1}/${Q.qs.length} · ⭐ ${Q.score}</span></div>
         <div class="qbar"><span style="width:${(Q.n / Q.qs.length) * 100}%"></span></div>
         <div class="lcardx quizcard">

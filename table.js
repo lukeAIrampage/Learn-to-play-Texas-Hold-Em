@@ -339,7 +339,7 @@ const Table = (function () {
   function roleChip(seat) {
     const sb = next(G.dealer), bb = next(sb);
     const n = seat === G.dealer ? 'd' : seat === sb ? 'sb' : seat === bb ? 'bb' : '';
-    return n ? `<img class="rolechip" src="icons/chip-${n}.svg" alt="${n.toUpperCase()}">` : '';
+    return n ? icon('chip-' + n, 'rolechip') : '';
   }
   function dealDelay(seat, k) {
     const order = (seat - G.dealer - 1 + 8) % 4;

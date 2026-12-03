@@ -436,3 +436,45 @@ body.four .sym.s-c { color: #0b8a3e; } body.four .sym.s-d { color: #1a5fd8; }
 .res-score { font-family: var(--display); font-weight: 800; font-size: 3.4rem; line-height: 1; color: var(--pink-d); }
 @media (max-width: 640px) { .s-title { font-size: 1.75rem; } .lcardx { padding: 24px 16px 20px; } }
 .deck52 > span.deck-n { left: auto; top: auto; right: -6px; bottom: 0; }
+
+/* klasyczne kolory w lekcjach o kolorach i układach */
+body .classic .card.s-c, body.four .classic .card.s-c, body .classic .sym.s-c, body.four .classic .sym.s-c { color: #1b1b1b; }
+body .classic .card.s-d, body.four .classic .card.s-d, body .classic .sym.s-d, body.four .classic .sym.s-d { color: #e0164f; }
+.suittiles.four { display: grid; grid-template-columns: repeat(2, 86px); gap: 12px; }
+.suittiles.four .stile { width: 86px; height: 96px; }
+/* 2 + 5 kart */
+.hb { display: grid; gap: 16px; justify-items: center; width: 100%; }
+.hb-g { display: grid; gap: 6px; justify-items: center; }
+.hb-l { font-weight: 900; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--pink-d); }
+.hb-c { display: flex; gap: 4px; flex-wrap: nowrap; }
+.hb-c.mine .card { --cw: clamp(52px, 17vw, 84px); }
+.hb-c.board5 .card { --cw: clamp(40px, 14.5vw, 70px); }
+/* svg inline */
+.svgi { display: inline-block; line-height: 0; vertical-align: middle; }
+.svgi svg { width: 100%; height: 100%; display: block; }
+.rolechip.svgi { position: absolute; right: -10px; bottom: -6px; width: 26px; height: 26px; z-index: 2; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+.mycards .rolechip.svgi { width: 32px; height: 32px; right: -14px; }
+.ichip.svgi { width: 1.5em; height: 1.5em; vertical-align: -.4em; }
+.ichip.big.svgi { width: 1.6em; height: 1.6em; margin-right: 6px; vertical-align: -.35em; }
+.rchip .svgi { width: 18px; height: 18px; }
+.ic-img.svgi { width: min(52vw, 220px); height: min(52vw, 220px); }
+.chipbet .svgi, .pot .svgi { width: 1.05em; height: 1.05em; vertical-align: -.18em; }
+.s-chip { width: min(44vw, 170px); height: min(44vw, 170px); filter: drop-shadow(0 14px 18px rgba(120,40,70,.25)); }
+.s-chip.sm { width: min(32vw, 120px); height: min(32vw, 120px); }
+/* elementy slajdów zakładów i blefu */
+.potdemo { display: grid; grid-template-columns: repeat(3, auto); gap: 8px; justify-items: center; align-items: center; }
+.potdemo .arrow { grid-column: 1 / -1; font-size: 1.6rem; color: var(--pink-d); }
+.potdemo .pot { grid-column: 1 / -1; }
+.bpairs { display: grid; gap: 12px; }
+.bpair { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #ffe0ee; border-radius: 999px; padding: 6px 16px; box-shadow: 0 8px 16px -12px rgba(194,24,91,.5); font-size: 1.3rem; }
+.bpair span { color: #7d5b6e; font-size: 1rem; }
+.seatsrow { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.seat2 { display: grid; justify-items: center; gap: 6px; background: #fff; border: 1px solid #ffe0ee; border-radius: 18px; padding: 10px 10px 8px; min-width: 70px; box-shadow: 0 8px 16px -12px rgba(194,24,91,.5); }
+.seat2.hl { border-color: var(--gold); box-shadow: 0 0 0 3px #ffe6a0, 0 8px 16px -12px rgba(194,24,91,.5); }
+.s2-av { font-size: 2.2rem; line-height: 1; }
+.s2-b { font-size: .75rem; font-weight: 900; background: var(--pink3); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.pcard { display: grid; justify-items: center; gap: 4px; background: var(--grain), linear-gradient(180deg, #fff, #fff4f9); border: 1px solid #ffe0ee; border-radius: 26px; padding: 18px 30px 16px; box-shadow: 0 14px 24px -16px rgba(194,24,91,.55); }
+.pc-av { font-size: 4.2rem; line-height: 1; }
+.pc-name { font-family: var(--display); font-weight: 800; font-size: 1.3rem; }
+.pc-tag { font-size: .8rem; font-weight: 900; color: #fff; background: linear-gradient(160deg, #ff74b5, #de2477); border-radius: 999px; padding: 2px 12px; }
+.livebtn { align-self: center; background: none; border: 0; font: inherit; font-weight: 900; color: var(--pink-d); font-size: .95rem; padding: 6px 12px; cursor: pointer; text-decoration: underline; text-decoration-color: #ffb3d4; text-underline-offset: 4px; }

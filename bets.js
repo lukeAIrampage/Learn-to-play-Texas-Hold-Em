@@ -1,6 +1,7 @@
 /* Lekcja „Zakłady” krok po kroku: 4 miejsca przy stole */
 const Bets = (function () {
   const P = Poker;
+  const DCHIP = icon('chip-d', 'ichip');
   const cs = s => P.parse(s);
   const WHO = { 0: ['Dzidziunia', '💖'], 1: ['Bambek', '😼'], 2: ['Kleszcz', '🐶'], 3: ['Suzie', '🐩'] };
   const INTRO = 'Każdy ma <b>żetony</b> <i class="coin"></i>. Żeby <b>grać dalej</b> w rozdaniu, trzeba dorzucać żetony na środek, do <b>puli</b>. Kto wygra rozdanie, zgarnia całą pulę!';
@@ -9,7 +10,7 @@ const Bets = (function () {
     {
       id: 'dealer', title: 'Dealer', icon: 'chip-d', dealer: 0, hero: 'Kh Qh', board: 'Qs 7d 2c',
       steps: [
-        { text: 'Widzisz krążek <img class="ichip" src="icons/chip-d.svg" alt="D">? To <b>przycisk dealera</b>. Teraz leży przy Tobie, więc <b>Ty jesteś dealerem</b>! 🎩<br>Dealer <b>nic nie płaci</b> na start. Ale ktoś musi…' },
+        { text: 'Widzisz krążek ' + DCHIP + '? To <b>przycisk dealera</b>. Teraz leży przy Tobie, więc <b>Ty jesteś dealerem</b>! 🎩<br>Dealer <b>nic nie płaci</b> na start. Ale ktoś musi…' },
         { do: [['post', 1, 10]], act: 1, text: 'Osoba po <b>lewej</b> od dealera jest na <b>small blindzie</b>. Bambek musi dorzucić <b>10</b>, jeszcze zanim zobaczy karty.' },
         { do: [['post', 2, 20]], act: 2, text: 'Następna osoba jest na <b>big blindzie</b>. Kleszcz dorzuca <b>20</b>.<br>Dzięki tym dwóm stawkom w puli od razu coś jest, i jest o co walczyć!' },
         { do: [['deal']], text: 'Rozdajemy karty! Masz <b>K♥ Q♥</b>, całkiem ładne 😊' },
@@ -36,7 +37,7 @@ const Bets = (function () {
     {
       id: 'sb', title: 'Small blind', icon: 'chip-sb', dealer: 3, hero: '9c 8c', board: 'Kd 5h 2s',
       steps: [
-        { text: 'Przycisk dealera <img class="ichip" src="icons/chip-d.svg" alt="D"> leży przy Suzie. Ty siedzisz <b>zaraz po jej lewej</b>, więc jesteś na <b>small blindzie</b>.' },
+        { text: 'Przycisk dealera ' + DCHIP + ' leży przy Suzie. Ty siedzisz <b>zaraz po jej lewej</b>, więc jesteś na <b>small blindzie</b>.' },
         { act: 0, text: 'Small blind musi dorzucić żetony <b>przed zobaczeniem kart</b>. To obowiązkowe!',
           q: { prompt: 'Ile dorzucasz na small blindzie?', opts: ['10', '20', 'Nic'], a: 0,
             ok: 'Tak! <b>Small blind = 10</b>, a big blind = 20.', no: 'Small blind to <b>10</b> (big blind to 20).',
@@ -66,7 +67,7 @@ const Bets = (function () {
     {
       id: 'bb', title: 'Big blind', icon: 'chip-bb', dealer: 2, hero: 'Js 4d', board: 'Jd 9c 3h',
       steps: [
-        { text: 'Dealerem <img class="ichip" src="icons/chip-d.svg" alt="D"> jest Kleszcz. Suzie siedzi po jego lewej, więc jest na <b>small blindzie</b>. A Ty siedzisz zaraz za nią, więc jesteś na <b>big blindzie</b>!' },
+        { text: 'Dealerem ' + DCHIP + ' jest Kleszcz. Suzie siedzi po jego lewej, więc jest na <b>small blindzie</b>. A Ty siedzisz zaraz za nią, więc jesteś na <b>big blindzie</b>!' },
         { do: [['post', 3, 10]], act: 3, text: 'Suzie dorzuca <b>10</b> na small blindzie.' },
         { act: 0, text: 'Teraz Ty, jeszcze przed kartami!',
           q: { prompt: 'Ile dorzucasz na big blindzie?', opts: ['20', '10', 'Nic'], a: 0,
@@ -97,7 +98,7 @@ const Bets = (function () {
     {
       id: 'utg', title: '😌 Zwykłe miejsce', dealer: 1, hero: 'Ad Ac', board: '',
       steps: [
-        { text: 'Dealerem <img class="ichip" src="icons/chip-d.svg" alt="D"> jest Bambek. Kleszcz jest na <b>small blindzie</b>, Suzie na <b>big blindzie</b>.<br>A Ty? Nie masz <b>żadnej</b> specjalnej roli, więc na start nic nie płacisz 😌' },
+        { text: 'Dealerem ' + DCHIP + ' jest Bambek. Kleszcz jest na <b>small blindzie</b>, Suzie na <b>big blindzie</b>.<br>A Ty? Nie masz <b>żadnej</b> specjalnej roli, więc na start nic nie płacisz 😌' },
         { do: [['post', 2, 10], ['post', 3, 20]], text: 'Kleszcz dorzuca <b>10</b>, Suzie dorzuca <b>20</b>.' },
         { do: [['deal']], text: 'Rozdajemy karty! Masz… <b>dwa asy</b>!!! 🔥🔥' },
         { act: 0, text: 'Mówisz <b>pierwsza</b>, bo siedzisz zaraz po lewej od big blinda. Najwyższa stawka to <b>20</b>.',
@@ -254,7 +255,6 @@ const Bets = (function () {
   let S = null, prevShown = null;
   const sc = () => SETS[S.set][S.sc], step = () => sc().steps[S.i];
   function start(lesson, i, set = 'bets') {
-    if (set === 'bets' && i === undefined && !seenGet('intro').length) { set = 'intro'; i = 0; }
     if (i === undefined) i = pick(set);
     mark(set, i);
     S = { lesson, sc: i, set, i: 0, ans: null, anim: null };
@@ -263,7 +263,7 @@ const Bets = (function () {
   }
   function shown() { const s = step(); return s.q && S.ans !== null ? s.post : s.pre; }
 
-  const badge = r => r ? `<span class="rchip"><img src="icons/chip-${r === 'D' ? 'd' : r === 'MC' ? 'sb' : 'bb'}.svg" alt="">${r === 'D' ? 'Dealer' : r === 'MC' ? 'Small blind' : 'Big blind'}</span>` : '';
+  const badge = r => r ? `<span class="rchip">${icon('chip-' + (r === 'D' ? 'd' : r === 'MC' ? 'sb' : 'bb'))}${r === 'D' ? 'Dealer' : r === 'MC' ? 'Small blind' : 'Big blind'}</span>` : '';
   function betHTML(st, seat) {
     if (!st.bet[seat]) return '<div class="chipbet empty">&nbsp;</div>';
     const changed = prevShown && prevShown.bet[seat] !== st.bet[seat];
@@ -310,7 +310,7 @@ const Bets = (function () {
         document.getElementById('app').innerHTML = `
         <div class="table-screen guide bets">
           <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">krok ${S.i + 1}/${n}</span></div>
-          <div class="introcard"><img class="ic-img" src="icons/${s.card.img}.svg" alt=""><div class="ic-title">${s.card.title}</div><div class="ic-cap">${s.card.cap}</div>
+          <div class="introcard">${ICONS[s.card.img] ? icon(s.card.img, 'ic-img') : `<img class="ic-img" src="icons/${s.card.img}.svg" alt="">`}<div class="ic-title">${s.card.title}</div><div class="ic-cap">${s.card.cap}</div>
           <button class="btn wide" onclick="Bets.next()">${s.btn || 'Dalej →'}</button></div>
         </div>`;
       }, 'tablemode');
@@ -321,7 +321,7 @@ const Bets = (function () {
       document.getElementById('app').innerHTML = txt(`
       <div class="table-screen guide bets">
         <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">krok ${S.i + 1}/${n}</span></div>
-        <div class="gtitle">${sc().icon ? `<img class="ichip big" src="icons/${sc().icon}.svg" alt="">` : ''}${sc().title}</div>
+        <div class="gtitle">${sc().icon ? icon(sc().icon, 'ichip big') : ''}${sc().title}</div>
         <div class="opps">${[1, 2, 3].map(i => oppHTML(st, i)).join('')}</div>
         <div class="rail"><div class="felt">
           ${s.banner ? `<div class="banner ${S.anim === 'flop' ? 'pop' : ''}">${s.banner}</div>` : ''}
