@@ -276,3 +276,13 @@ body[data-mode=tablemode] .top nav button { white-space: nowrap; font-size: .8re
 
 .licon { width: 4.4rem; height: 3.3rem; object-fit: contain; display: block; }
 @media (max-width: 640px) { .tc-em { font-size: 1.5rem; } .tc-in { gap: 10px; padding: 12px; } }
+
+/* animacje przy stole */
+.msg.pop { animation: bannerPop .6s cubic-bezier(.3, 1.8, .5, 1) both; }
+.meter span.grow { animation: grow 1s cubic-bezier(.2, .9, .3, 1) both .3s; }
+.pc.grow { animation: fadeIn .4s both 1s; }
+.peeknote { color: var(--pink-d); opacity: 1; animation: bob 1.2s ease-in-out infinite; }
+.confetti { position: fixed; top: -40px; z-index: 70; pointer-events: none; animation: fall 2.4s cubic-bezier(.3, .6, .5, 1) both; }
+@keyframes grow { from { width: 0; } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes fall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(110vh) rotate(540deg); opacity: .8; } }

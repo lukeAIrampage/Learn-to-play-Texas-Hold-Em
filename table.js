@@ -55,7 +55,7 @@ const Table = (function () {
       Object.assign(p, { hand: [], bet: 0, total: 0, folded: false, allIn: false, acted: false, last: '', win: false, desc: '' });
     });
     G.dealer = next(G.dealer);
-    G.deck = P.shuffle(P.newDeck()); G.board = []; G.street = 0; G.reveal = false; G.raises = 0; G.coach = null;
+    G.deck = P.shuffle(P.newDeck()); G.board = []; G.street = 0; G.reveal = false; G.raises = 0; G.coach = null; G.peeked = false;
     const sb = next(G.dealer), bb = next(sb);
     put(G.players[sb], SB); G.players[sb].last = `Mała ciemna ${SB}`;
     put(G.players[bb], BB); G.players[bb].last = `Duża ciemna ${BB}`;
@@ -63,7 +63,10 @@ const Table = (function () {
     for (let k = 0; k < 2; k++) G.players.forEach(p => p.hand.push(G.deck.pop()));
     G.toAct = next(bb); G.phase = 'betting';
     G.msg = notes.join('<br>') || P.pick(['Nowe rozdanie! Powodzenia, Dzidziunia 🍀', 'Tasujemy… rozdajemy! 🃏', 'Karty w drodze! Bambek już zaciera łapki 😼', 'Kleszcz merda ogonem — nowe rozdanie! 🐶', 'Suzie poprawia fryzurkę 🐩💅']);
-    step();
+    G.humanTurn = false; G.thinking = -1;
+    G.anim = { deal: true };
+    render();
+    schedule(step, 1300);
   }
 
   function roundDone() {
@@ -80,7 +83,7 @@ const Table = (function () {
     if (roundDone()) { render(); return schedule(G.street === 3 ? showdown : nextStreet, 1000); }
     const p = G.players[G.toAct];
     if (p.folded || p.allIn) { G.toAct = next(G.toAct); return step(); }
-    if (p.human) { G.humanTurn = true; coach(); render(); }
+    if (p.human) { G.humanTurn = true; if (G.peeked) coach(); render(); }
     else {
       G.thinking = G.toAct; render();
       const fast = G.players[0].folded ? 350 : 0;
@@ -96,7 +99,12 @@ const Table = (function () {
     for (let i = 0; i < n; i++) G.board.push(G.deck.pop());
     G.msg = ['', 'Flop! 3 karty wspólne 🃏', 'Turn! Czwarta karta 👀', 'River! Ostatnia karta 🥁'][G.street];
     G.toAct = next(G.dealer);
-    step();
+    G.humanTurn = false; G.thinking = -1;
+    G.anim = { board: G.board.length - n, msg: true };
+    const me = G.players[0];
+    if (G.peeked && !me.folded) { coach(); G.anim.meter = true; }
+    render();
+    schedule(step, 450 * n + 700);
   }
 
   function doAct(p, type, to) {
@@ -190,7 +198,7 @@ const Table = (function () {
   function winUncontested(w) {
     const amt = pot(); w.chips += amt; w.win = true; resetPot();
     G.phase = 'over';
-    if (w.human) { G.msg = `${App.cheer()} Wszyscy spasowali — zgarniasz ${amt} 🪙`; App.pet(true); }
+    if (w.human) { G.msg = `${App.cheer()} Wszyscy spasowali — zgarniasz ${amt} 🪙`; App.pet(true); setTimeout(confetti, 200); }
     else G.msg = `${w.name} ${w.av} zgarnia ${amt} — reszta spasowała.`;
     render();
   }
@@ -222,7 +230,8 @@ const Table = (function () {
     resetPot();
     G.phase = 'over';
     const me = G.players[0];
-    if (humanWon > 0) { G.msg = `${App.cheer()}<br>${lines.join('<br>')}`; App.pet(true); }
+    G.anim = { reveal: true };
+    if (humanWon > 0) { G.msg = `${App.cheer()}<br>${lines.join('<br>')}`; App.pet(true); setTimeout(confetti, 700); }
     else if (!me.folded) { G.msg = `${lines.join('<br>')}<br>Twój układ: ${me.desc}. Następnym razem, Dzidziunia! 💪`; App.pet(false); }
     else G.msg = lines.join('<br>');
     render();
@@ -234,7 +243,7 @@ const Table = (function () {
   function oppHTML(i) {
     const p = G.players[i];
     const face = G.reveal && !p.folded;
-    const cards = p.hand.map(c => face ? P.cardHTML(c) : P.cardHTML(null, { back: true })).join('');
+    const cards = p.hand.map((c, k) => wrapAnim(face ? P.cardHTML(c) : P.cardHTML(null, { back: true }), i, k, face)).join('');
     const cls = ['opp', G.thinking === i ? 'turn' : '', p.folded ? 'folded' : '', p.win ? 'win' : ''].join(' ');
     return `<div class="${cls}">
       <div class="ohead"><span class="av">${p.av}</span><span class="nm">${p.name}</span>${G.thinking === i ? '<span class="think">💭</span>' : ''}</div>
@@ -248,7 +257,9 @@ const Table = (function () {
     const p = G.players[0];
     const cls = ['me', G.humanTurn ? 'turn' : '', p.folded ? 'folded' : '', p.win ? 'win' : ''].join(' ');
     return `<div class="${cls}">
-      <div class="mycards">${p.hand.map(c => P.cardHTML(c)).join('')}${G.dealer === 0 ? '<span class="dbtn">D</span>' : ''}</div>
+      <div class="mycards">${p.hand.map((c, k) => G.peeked || p.folded
+        ? `<span class="cw ${G.anim && G.anim.peek ? 'flip-in' : ''}" style="animation-delay:${k * 0.18}s">${P.cardHTML(c)}</span>`
+        : `<span class="cw tapme ${G.anim && G.anim.deal ? 'deal-in' : ''}" style="animation-delay:${dealDelay(0, k)}s" onclick="Table.peek()">${P.cardHTML(null, { back: true })}</span>`).join('')}${G.dealer === 0 ? '<span class="dbtn">D</span>' : ''}</div>
       <div class="myinfo">
         <div class="nm">💖 Dzidziunia</div>
         <div class="ch">🪙 ${p.chips}</div>
@@ -266,6 +277,7 @@ const Table = (function () {
       const p = G.thinking >= 0 ? G.players[G.thinking] : null;
       return `<div class="waiting wide">${p ? `${p.av} ${p.name} myśli… 🤔` : 'Chwileczkę… 🃏'}</div>`;
     }
+    if (!G.peeked) return `<div class="waiting wide peeknote">👆 Najpierw dotknij swoich kart, żeby je zobaczyć!</div>`;
     const toCall = G.currentBet - me.bet, maxTo = me.bet + me.chips;
     let b = `<button class="btn gray" onclick="Table.human('fold')">Pas<small>🏳️</small></button>`;
     b += toCall <= 0
@@ -282,11 +294,14 @@ const Table = (function () {
   }
 
   function coachHTML() {
-    if (G.humanTurn && G.coach) {
+    const me = G.players[0];
+    if (!G.peeked && !me.folded && G.phase !== 'over') return `<div class="coach muted"><div class="crow"><span>🐾 Podejrzyj swoje karty, a powiem Ci, ile masz szans!</span></div></div>`;
+    if (G.coach && !me.folded && G.phase !== 'over') {
       const pc = Math.round(G.coach.e * 100);
-      return `<div class="coach"><div class="crow"><span>🐾 ${G.coach.made}</span><span class="pc">${pc}%</span></div>
-        <div class="meter"><span style="width:${pc}%"></span></div>
-        <div class="tip">${G.coach.tip}</div></div>`;
+      const grow = G.anim && G.anim.meter ? ' grow' : '';
+      return `<div class="coach"><div class="crow"><span>🐾 ${G.coach.made}</span><span class="pc${grow}">${pc}%</span></div>
+        <div class="meter"><span class="${grow}" style="width:${pc}%"></span></div>
+        <div class="tip">${G.humanTurn ? G.coach.tip : 'Czekamy na ruch innych… 🤔'}</div></div>`;
     }
     return `<div class="coach muted"><div class="crow"><span>🐾 Trener podpowie, gdy będzie Twój ruch.</span></div></div>`;
   }
@@ -306,14 +321,49 @@ const Table = (function () {
     <div class="table-screen">
       <div class="opps">${[1, 2, 3].map(oppHTML).join('')}</div>
       <div class="rail"><div class="felt">
-        <div class="board">${[0, 1, 2, 3, 4].map(i => G.board[i] ? P.cardHTML(G.board[i]) : '<span class="card slot"></span>').join('')}</div>
+        <div class="board">${[0, 1, 2, 3, 4].map(i => {
+          if (!G.board[i]) return '<span class="card slot"></span>';
+          const isNew = G.anim && G.anim.board !== undefined && i >= G.anim.board;
+          return `<span class="cw ${isNew ? 'flip-in' : ''}" style="animation-delay:${isNew ? (i - G.anim.board) * 0.45 : 0}s">${P.cardHTML(G.board[i])}</span>`;
+        }).join('')}</div>
         <div class="pot">Pula: <b>${pot()}</b> 🪙</div>
-        <div class="msg">${G.msg}</div>
+        <div class="msg${G.anim && G.anim.msg ? ' pop' : ''}">${G.msg}</div>
       </div></div>
       ${meHTML()}
       <div class="controls">${controlsHTML()}</div>
       ${coachHTML()}
     </div>${sheetHTML()}`;
+    G.anim = null;
+  }
+
+  function dealDelay(seat, k) {
+    const order = (seat - G.dealer - 1 + 8) % 4;
+    return ((k * 4 + order) * 0.13).toFixed(2);
+  }
+  function wrapAnim(html, seat, k, face) {
+    const a = G.anim || {};
+    if (a.deal) return `<span class="cw deal-in" style="animation-delay:${dealDelay(seat, k)}s">${html}</span>`;
+    if (a.reveal && face) return `<span class="cw flip-in" style="animation-delay:${k * 0.15}s">${html}</span>`;
+    return `<span class="cw">${html}</span>`;
+  }
+  function peek() {
+    if (G.peeked) return;
+    G.peeked = true;
+    coach();
+    G.anim = { peek: true, meter: true };
+    render();
+  }
+  function confetti() {
+    for (let k = 0; k < 28; k++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.textContent = P.pick(['💖', '✨', '🪙', '🎉', '💕', '⭐']);
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.animationDelay = (Math.random() * 0.6) + 's';
+      c.style.fontSize = (1 + Math.random() * 1.2) + 'rem';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3200);
+    }
   }
 
   function walker() {
@@ -326,7 +376,7 @@ const Table = (function () {
   }
 
   return {
-    init, leave, human,
+    init, leave, human, peek,
     deal: () => { if (G.phase === 'over') startHand(); },
     reset: () => { if (confirm('Zacząć nową grę od 1000 żetonów?')) newGame(); },
     sheet: () => { G.sheet = !G.sheet; render(); },
