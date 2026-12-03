@@ -6,7 +6,7 @@
   --hdr: 56px;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { font-size: clamp(17px, 0.55vw + 14px, 24px); }
+html { font-size: clamp(17px, 0.55vw + 14px, 24px); overflow-x: hidden; }
 body { margin: 0; font-family: var(--round); font-weight: 600; background: var(--cream); color: var(--ink); min-height: 100vh; overflow-x: hidden;
   background-image: radial-gradient(circle at 12% 8%, #ffd6ea 0 6%, transparent 7%), radial-gradient(circle at 88% 30%, #ffe0ef 0 5%, transparent 6%); }
 h1, h2 { line-height: 1.15; margin: .2em 0 .45em; font-weight: 900; }
@@ -55,7 +55,27 @@ body .two .card.s-c, body.four .two .card.s-c { color: #1b1b1b; } body .two .car
 .card.slot { background: #ffffff30; border: 2px dashed #ffffffb0; box-shadow: none; }
 
 /* ---------- home ---------- */
-.hero { display: flex; gap: 18px; align-items: center; margin-bottom: 18px; position: relative; }
+.hero { display: flex; gap: 18px; align-items: center; margin: -16px -16px 18px; padding: 26px 24px 28px; position: relative; color: #fff;
+  background: radial-gradient(circle at 85% 15%, #ff8cc4 0 12%, transparent 13%), radial-gradient(circle at 8% 90%, #ff7ab8 0 10%, transparent 11%), linear-gradient(160deg, #ff4f9e, #e8287a);
+  border-radius: 0 0 30px 30px; box-shadow: 0 6px 0 #c2185b33; }
+.hero h1 { color: #fff; text-shadow: 0 3px 0 #b0124f; }
+.hero p { color: #fff; }
+.hero .small { opacity: .9; }
+.gearbtn { position: absolute; top: 12px; right: 12px; background: #fff; border: 0; border-radius: 18px; padding: 6px 10px 5px; cursor: pointer; display: grid; justify-items: center;
+  font: inherit; box-shadow: 0 4px 0 #b0124f; }
+.gearbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 #b0124f; }
+.gear { font-size: 1.9rem; line-height: 1; display: inline-block; animation: gearSpin 6s ease-in-out infinite; }
+.gear-lbl { font-weight: 900; font-size: .66rem; text-transform: uppercase; letter-spacing: .06em; color: var(--pink-d); margin-top: 2px; }
+@keyframes gearSpin { 0%, 72% { transform: rotate(0); } 88% { transform: rotate(240deg); } 100% { transform: rotate(180deg); } }
+.table-card { grid-column: 1 / -1; border: 0; padding: 6px; border-radius: 24px; background: url(leopard.svg) 0 0 / 70px; cursor: pointer; font: inherit; box-shadow: 0 5px 0 #2a170955; text-align: left; }
+.table-card:active { transform: translateY(2px); }
+.tc-in { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, #ff3d8f, #ff6fb0); border-radius: 18px; padding: 14px 16px; color: #fff; }
+.tc-em { font-size: 2.4rem; animation: bob 2.4s ease-in-out infinite; }
+.tc-txt { display: grid; flex: 1; }
+.tc-txt b { font-size: 1.45rem; font-family: var(--display); line-height: 1.1; }
+.tc-txt span { font-weight: 700; font-size: .9rem; opacity: .95; }
+.tc-go { background: #fff; color: var(--pink-d); width: 2.2em; height: 2.2em; border-radius: 50%; display: grid; place-items: center; font-weight: 900; flex: none; }
+
 .hero-cat { font-size: 5rem; animation: bob 2.2s ease-in-out infinite; }
 .lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .lcard { background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 5px 0 var(--pink2); cursor: pointer; border: 3px solid var(--pink3); transition: transform .15s; }
@@ -64,8 +84,6 @@ body .two .card.s-c, body.four .two .card.s-c { color: #1b1b1b; } body .two .car
 .lcard .lt { font-weight: 900; font-size: 1.2rem; }
 .lcard .lp { margin-top: 8px; color: var(--pink-d); font-weight: 900; }
 .lcard.done { background: linear-gradient(160deg, #fff, var(--pink3)); }
-.lcard.table-card { background: url(leopard.svg) 0 0 / 90px; border-color: var(--brown); }
-.lcard.table-card .lt, .lcard.table-card .small, .lcard.table-card .lp { background: #fff; color: var(--pink-d); border-radius: 10px; padding: 0 8px; display: inline-block; opacity: 1; margin: 2px 0; }
 
 /* ---------- lesson ---------- */
 .lhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 800; margin-bottom: 6px; flex-wrap: wrap; }
@@ -192,9 +210,12 @@ body[data-mode=tablemode] .top nav button { white-space: nowrap; font-size: .8re
   :root { --hdr: 50px; }
   main { padding: 8px; }
   .panel { padding: 16px 14px; border-radius: 22px; }
-  .brand { font-size: 1.05rem; }
-  .top nav button { white-space: nowrap; padding: 3px 9px; font-size: .85rem; }
-  .hero { flex-direction: column; text-align: center; gap: 4px; }
+  .top { padding: 0 8px; gap: 6px; }
+  .brand { font-size: 1rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .top nav { flex: none; gap: 4px; }
+  .top nav button { white-space: nowrap; padding: 2px 8px; font-size: .8rem; }
+  .hero { flex-direction: column; text-align: center; gap: 4px; margin: -8px -8px 14px; padding: 58px 16px 22px; }
+  .gearbtn { top: 10px; right: 10px; }
   .hero-cat { font-size: 4rem; }
   h1 { font-size: 1.7rem; }
   .lessons { grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -241,11 +262,4 @@ body[data-mode=tablemode] .top nav button { white-space: nowrap; font-size: .8re
 @keyframes tapPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 #ff3d8f00; } 50% { transform: scale(1.06); box-shadow: 0 0 0 6px #ff3d8f55; } }
 @keyframes bannerPop { 0% { transform: scale(2.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
-.mech { position: absolute; top: 10px; right: 10px; background: #fff; border: 3px solid var(--pink2); border-radius: 18px; padding: 4px 8px 4px; cursor: pointer;
-  display: grid; justify-items: center; font: inherit; box-shadow: 0 3px 0 var(--pink2); transition: transform .15s; }
-.mech:hover, .mech:active { transform: rotate(-4deg) scale(1.05); }
-.mech-ico { font-size: 2rem; line-height: 1; position: relative; }
-.mech .wrench { position: absolute; right: -10px; bottom: -4px; font-size: 1.1rem; display: inline-block; animation: wrench 2.4s ease-in-out infinite; transform-origin: 20% 80%; }
-.mech-lbl { font-weight: 900; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--pink-d); margin-top: 2px; }
-@keyframes wrench { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-25deg); } 86% { transform: rotate(15deg); } 94% { transform: rotate(-10deg); } }
-@media (max-width: 640px) { .hero { padding-top: 22px; } .mech { top: 8px; right: 8px; } }
+

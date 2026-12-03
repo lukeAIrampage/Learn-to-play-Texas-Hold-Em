@@ -7,7 +7,7 @@ const Guide = (function () {
 
   const SCEN = [
     {
-      hero: 'Ah Kh', opps: { 1: '7s 7d', 2: 'Jc 9c', 3: 'Qd 4s' }, board: 'Ks 7c 2h Jd Ac',
+      title: 'Ukryta trójka', hero: 'Ah Kh', opps: { 1: '7s 7d', 2: 'Jc 9c', 3: 'Qd 4s' }, board: 'Ks 7c 2h Jd Ac',
       steps: [
         { board: 0, mine: 'none', opps: 'none', text: 'Zagrajmy razem <b>jedno rozdanie</b>, krok po kroku! 🃏<br>Na razie bez żetonów i zakładów: patrzymy tylko na karty i myślimy jak detektyw 🕵️‍♀️', btn: 'Rozdaj karty! 🎴' },
         { board: 0, mine: 'face', opps: 'back', anim: 'deal', action: 'tap',
@@ -60,9 +60,9 @@ const Guide = (function () {
       ]
     },
     {
-      hero: '9h 8h', opps: { 1: 'Qc Jc', 2: 'As Td', 3: '6d 6s' }, board: 'Ah 5h Kc 2d 3h',
+      title: 'Serduszka', hero: '9h 8h', opps: { 1: 'Qc Jc', 2: 'As Td', 3: '6d 6s' }, board: 'Ah 5h Kc 2d 3h',
       steps: [
-        { board: 0, mine: 'none', opps: 'none', text: 'Drugie rozdanie! Tym razem pokaż, czego się nauczyłaś 💪', btn: 'Rozdaj karty! 🎴' },
+        { board: 0, mine: 'none', opps: 'none', text: 'Kolejne rozdanie! Pokaż, czego się nauczyłaś 💪', btn: 'Rozdaj karty! 🎴' },
         { board: 0, mine: 'face', opps: 'back', anim: 'deal', action: 'tap',
           text: 'Twoje dwie karty już leżą. <b>Dotknij ich</b>! 👆',
           after: '<b>9♥ i 8♥.</b> Nie są wysokie, ale mają <b>ten sam znaczek</b>, a to może się przydać do koloru! ♥' },
@@ -105,11 +105,149 @@ const Guide = (function () {
     }
   ];
 
+  /* ---------- rozdania z szablonu (pytania liczy silnik) ---------- */
+  const fmt = c => P.rch(c.r) + P.SYM[c.s];
+  const catName = cat => cat === 0 ? 'Nic (wysoka karta)' : P.HAND_NAMES[cat];
+  function draws(cards, cat) {
+    const bySuit = {}; cards.forEach(c => bySuit[c.s] = (bySuit[c.s] || 0) + 1);
+    const fd = cat < 5 && Object.values(bySuit).some(v => v === 4);
+    const rs = new Set(cards.map(c => c.r)); if (rs.has(14)) rs.add(1);
+    let sd = false;
+    if (cat < 4) for (let lo = 1; lo <= 10; lo++) { let n = 0; for (let r = lo; r < lo + 5; r++) if (rs.has(r)) n++; if (n === 4) sd = true; }
+    return { fd, sd };
+  }
+  function handQ(hero, part) {
+    const cards = hero.concat(part), ev = P.best(cards), d = draws(cards, ev.cat);
+    const right = catName(ev.cat), wrong = [];
+    if (d.fd && part.length < 5) wrong.push('Kolor');
+    if (d.sd && part.length < 5) wrong.push('Strit');
+    for (const k of [ev.cat + 1, ev.cat - 1, ev.cat + 2, ev.cat + 3]) if (k >= 0 && k <= 8 && wrong.length < 2 && !wrong.includes(catName(k))) wrong.push(catName(k));
+    const opts = P.shuffle([right, ...wrong.slice(0, 2)]);
+    const note = (d.fd && part.length < 5 ? ' Masz 4 karty z tym samym znaczkiem, ale to <b>jeszcze nie kolor</b>!' : '') + (d.sd && part.length < 5 ? ' Masz 4 z 5 kart do strita, ale to <b>jeszcze nie strit</b>!' : '');
+    return { prompt: 'Co masz teraz, Dzidzia?', opts, a: opts.indexOf(right), ok: `Tak! Masz: <b>${P.describe(ev)}</b>.${note}`, no: `Nie tym razem. Masz: <b>${P.describe(ev)}</b>.${note}` };
+  }
+  function build(t) {
+    const hero = cs(t.hero), board = cs(t.board), opps = { 1: cs(t.opps[1]), 2: cs(t.opps[2]), 3: cs(t.opps[3]) };
+    const steps = [];
+    let fold = [];
+    const base = () => ({ mine: 'face', opps: 'back', fold: [...fold] });
+    steps.push({ board: 0, mine: 'none', opps: 'none', text: `Rozdanie: <b>${t.title}</b> 🃏<br>${t.intro}`, btn: 'Rozdaj karty! 🎴' });
+    steps.push({ board: 0, mine: 'face', opps: 'back', anim: 'deal', action: 'tap', text: 'Twoje dwie karty już leżą, zakryte i tylko dla Ciebie. <b>Dotknij ich</b>! 👆', after: t.tap });
+    const ST = [['flop', 3, 'FLOP!', '<b>FLOP</b>: na stół wychodzą 3 karty wspólne.'], ['turn', 4, 'TURN!', '<b>TURN</b>: czwarta karta wspólna.'], ['river', 5, 'RIVER!', '<b>RIVER</b>: piąta, ostatnia karta wspólna.']];
+    for (const [key, n, ban, txt] of ST) {
+      const st = t[key] || {};
+      steps.push({ ...base(), board: n, banner: ban, action: 'reveal', label: `Pokaż ${key}! 🥁`, text: txt, after: `Na stole: <b>${board.slice(0, n).map(fmt).join(' ')}</b>.`, q: handQ(hero, board.slice(0, n)) });
+      if (st.sus) steps.push({ ...base(), board: n, banner: '🕵️‍♀️ Śledztwo', text: `<b>Śledztwo:</b><br>${st.sus}`, q: st.q });
+      if (st.fold) {
+        fold = fold.concat(st.fold);
+        steps.push({ ...base(), board: n, text: st.foldText || `${st.fold.map(i => NAMES[i][0] + ' ' + NAMES[i][1]).join(' i ')} <b>pasuje</b> i odkłada karty. Nie gra dalej w tym rozdaniu.` });
+      }
+    }
+    const alive = [0, 1, 2, 3].filter(i => !fold.includes(i));
+    const ev = i => P.best((i === 0 ? hero : opps[i]).concat(board));
+    const top = Math.max(...alive.map(i => ev(i).score));
+    const winner = alive.find(i => ev(i).score === top);
+    const label = i => i === 0 ? 'Ty' : NAMES[i][0];
+    const opts = P.shuffle(alive.map(i => `${label(i)}: ${P.HAND_NAMES[ev(i).cat].toLowerCase()}`));
+    const right = `${label(winner)}: ${P.HAND_NAMES[ev(winner).cat].toLowerCase()}`;
+    steps.push({ ...base(), board: 5, opps: 'face', banner: 'POKAZUJEMY!', action: 'show', label: 'Pokażcie karty! 🃏', winner,
+      text: 'Koniec kart! Wszyscy, którzy zostali, <b>pokazują karty</b>.',
+      after: alive.filter(i => i).map(i => `${NAMES[i][0]}: <b>${opps[i].map(fmt).join(' ')}</b>, ${P.describe(ev(i)).toLowerCase()}`).join('<br>') + `<br>Ty: ${P.describe(ev(0)).toLowerCase()}`,
+      q: { prompt: 'Kto wygrywa?', opts, a: opts.indexOf(right),
+        ok: (winner === 0 ? 'SUPER DZIDZIA! Wygrywasz! 🏆 ' : 'Tak! ') + t.win,
+        no: `Wygrywa ${winner === 0 ? '<b>Ty</b>' : '<b>' + NAMES[winner][0] + '</b>'}: ${P.describe(ev(winner)).toLowerCase()}. ` + t.win } });
+    steps.push({ ...base(), board: 5, opps: 'face', winner, end: true, text: t.lesson });
+    return { title: t.title, hero: t.hero, opps: t.opps, board: t.board, steps, winner };
+  }
+
+  const TPL = [
+    { title: 'Para na stole', hero: 'As 9d', opps: { 1: 'Kd 5c', 2: 'Ts 4h', 3: '6h 2c' }, board: 'Qc Qh 6s 3d 8c',
+      intro: 'Tym razem zobaczysz, co się dzieje, gdy <b>para leży na środku stołu</b>.',
+      tap: '<b>As ♠ i 9 ♦.</b> As to najwyższa karta, nieźle!',
+      flop: { sus: '• Na stole leży <b>para dam</b>. Uwaga: ta para jest <b>wspólna</b>, ma ją <b>każdy</b>!<br>• Kto ma damę w ręce, ma już <b>trójkę</b> 😱<br>• Skoro wszyscy mają tę samą parę, liczy się <b>najwyższa dodatkowa karta</b>, a Ty masz asa 😎', fold: [3] },
+      turn: { sus: '• Kto ma w ręce 3, ma <b>dwie pary</b> (damy i trójki).<br>• Na razie Twój as to najlepsza dodatkowa karta przy wspólnej parze dam.', fold: [2] },
+      river: { sus: '• Wyszła ósemka. Kto ma 8 w ręce, ma dwie pary.<br>• Bambek wciąż gra. Ma damę? Ósemkę? A może tylko wysoką kartę? 🤔' },
+      win: 'Obie osoby miały wspólną parę dam ze stołu, więc zdecydowała <b>dodatkowa karta</b>: Twój as bije króla Bambka.',
+      lesson: 'Zapamiętaj: <b>para na stole należy do wszystkich</b>. Wtedy wygrywa ten, kto ma wyższą dodatkową kartę (tzw. <i>kicker</i>) albo coś lepszego w ręce.' },
+    { title: 'Czekanie na strita', hero: '9c 8d', opps: { 1: 'Ks Qs', 2: '7d 7c', 3: 'Jh 3c' }, board: '7s 6h Kd 2c 5s',
+      intro: 'Zobaczymy, jak to jest <b>czekać na strita</b>.',
+      tap: '<b>9 ♣ i 8 ♦.</b> Niewysokie, ale <b>po kolei</b>, a to może się przydać do strita!',
+      flop: { sus: '• Masz 9-8, a na stole 7 i 6. To <b>4 karty po kolei</b> (6-7-8-9)! Ale to <b>jeszcze nie strit</b>, brakuje jednej karty: 5 albo 10.<br>• Na stole jest król. Kto ma króla w ręce, ma parę króli.<br>• Kto ma w ręce dwie siódemki, ma <b>trójkę</b>!', fold: [3] },
+      turn: { sus: '• Dwójka nic nie zmienia. Nadal czekasz na 5 albo 10.<br>• Została tylko <b>jedna karta</b>, river. Trzymamy kciuki 🤞' },
+      river: { sus: '• Wyszła <b>piątka</b>! Masz 5-6-7-8-9, pięć kart po kolei!<br>• Strit bije trójkę i parę. Bambek i Kleszcz grali do końca, ale strit to mocna rzecz 💪' },
+      win: '<b>Strit</b> jest wyżej niż trójka Kleszcza i para króli Bambka.',
+      lesson: 'Brawo! Zapamiętaj: <b>4 po kolei to jeszcze nic</b>, ale gdy piąta karta przyjdzie, robi się strit! Czasem warto poczekać 😉' },
+    { title: 'Uwaga na kolor', hero: 'Ks Kd', opps: { 1: '9s 9c', 2: 'Ah 3s', 3: 'Qc 5d' }, board: '9h 4h Jh 2c 6h',
+      intro: 'W tym rozdaniu nauczysz się <b>bać kolorów na stole</b> 😱',
+      tap: '<b>Dwa króle!</b> Para w ręce, i to wysoka. Świetny start 👑',
+      flop: { sus: '• Na stole są aż <b>trzy karty ♥</b>! Kto ma w ręce dwie karty ♥, ma już <b>kolor</b>!<br>• Kto ma jedną kartę ♥, czeka na jeszcze jedno serduszko.<br>• Na stole jest 9. Kto ma dwie dziewiątki, ma trójkę.', fold: [3] },
+      turn: { sus: '• Dwójka ♣ nie jest serduszkiem, uff.<br>• Ale Bambek i Kleszcz nadal grają. Może czekają na ♥? 🤔' },
+      river: { sus: '• Wyszła <b>6 ♥</b>! Na stole są teraz <b>CZTERY serduszka</b>!<br>• To znaczy, że <b>każdy, kto ma choć jedną kartę ♥</b>, ma kolor 😱<br>• Twoje króle to ♠ i ♦, czyli niestety żadne serduszko.' },
+      win: 'Kleszcz miał asa ♥, więc z czterema serduszkami ze stołu złożył <b>kolor</b>. Kolor bije trójkę Bambka i Twoją parę.',
+      lesson: 'Zapamiętaj: gdy na stole są <b>3 albo 4 karty z tym samym znaczkiem</b>, ktoś może mieć kolor. Para króli to wtedy za mało!' },
+    { title: 'Para asów w ręce', hero: 'Ac Ad', opps: { 1: '5h 6h', 2: 'Td 9d', 3: 'Js 2s' }, board: 'Ts 5d 2h 8c Kh',
+      intro: 'Dostaniesz <b>najlepsze możliwe karty startowe</b>. Zobaczmy, co dalej!',
+      tap: '<b>DWA ASY!</b> 🔥🔥 To najlepsza ręka startowa w pokerze. Masz już parę, i to najwyższą!',
+      flop: { sus: '• Na stole nie ma asa, ale to nic: <b>Twoja para asów jest w ręce</b> i nadal jest najwyższą parą.<br>• Kto ma 10, 5 albo 2, ma parę, ale niższą niż Twoja.<br>• Kto ma dwie takie same karty jak jedna ze stołu, ma trójkę. To jedyne, czego trzeba się bać.', fold: [3] },
+      turn: { sus: '• Wyszła ósemka. Kto ma w ręce 9 i 7, ma 4 karty po kolei (7-8-9-10) i czeka na szóstkę albo waleta.<br>• Ty nadal masz parę asów 😎', fold: [1] },
+      river: { sus: '• Wyszedł <b>król</b>. Kto ma króla, ma parę króli, ale asy są wyżej!<br>• Kleszcz gra do końca. Może ma parę dziesiątek?' },
+      win: '<b>Para asów</b> bije parę dziesiątek Kleszcza.',
+      lesson: 'Para asów w ręce to super start. Ale pamiętaj: <b>to tylko para</b>. Gdyby ktoś trafił trójkę albo dwie pary, asy by przegrały!' },
+    { title: 'Full!', hero: '7h 7c', opps: { 1: 'Kh Qd', 2: 'As 3s', 3: '8d 4c' }, board: '7d Ks Kc 3h 9d',
+      intro: 'To rozdanie jest dla Ciebie bardzo szczęśliwe. Zobaczysz! 🍀',
+      tap: '<b>Dwie siódemki.</b> Para w ręce, średnia, ale para!',
+      flop: { sus: '• WAAUU! Na stole jest <b>7 i dwa króle</b>. Masz trzy siódemki (trójka) i do tego parę króli ze stołu. To jest <b>FULL</b>! 🎉<br>• Full = trójka + para naraz.<br>• Uwaga: kto ma króla w ręce, ma <b>trójkę króli</b>. Ale full bije trójkę!', fold: [3] },
+      turn: { sus: '• Wyszła trójka. Kto ma 3 w ręce, ma dwie pary (króle i trójki).<br>• Twój full nadal jest bardzo mocny 💪' },
+      river: { sus: '• Wyszła dziewiątka. Nic groźnego.<br>• Full przegrałby tylko z karetą albo wyższym fullem, np. gdyby ktoś miał K i 9, albo dwie dziewiątki.' },
+      win: '<b>Full</b> (siódemki i króle) bije trójkę króli Bambka i dwie pary Kleszcza.',
+      lesson: 'Zapamiętaj: <b>Full = trójka + para</b>. To bardzo mocny układ, a bije go tylko kareta, poker i poker królewski!' },
+    { title: 'Strit na stole', hero: 'Ah 2d', opps: { 1: 'Tc 3d', 2: 'Ks Kh', 3: 'Qc Jd' }, board: '5s 6d 7c 8h 9s',
+      intro: 'Dziwne rozdanie: zobaczysz, co się dzieje, gdy <b>cały stół układa się w strita</b>.',
+      tap: '<b>As ♥ i 2 ♦.</b> As wysoki, dwójka niska. Takie sobie.',
+      flop: { sus: '• Na stole 5, 6, 7, czyli trzy karty po kolei!<br>• Kto ma w ręce 8 i 9 albo 4 i 8, ma już strita.<br>• Kleszcz wygląda na zadowolonego 🐶 Może ma parę?', fold: [3] },
+      turn: { sus: '• Teraz na stole 5-6-7-8, <b>cztery po kolei</b>!<br>• Kto ma w ręce <b>4 albo 9</b>, ma już strita.<br>• Ty masz asa i dwójkę, a one tu nie pasują 😕' },
+      river: { sus: '• Wyszła <b>9</b>: na stole leży <b>strit 5-6-7-8-9</b>! Ma go każdy, także Ty!<br>• Ale uwaga: kto ma w ręce <b>dziesiątkę</b>, ma strita jeszcze wyżej: 6-7-8-9-10 😱' },
+      win: 'Bambek miał <b>dziesiątkę</b>, więc ułożył wyższego strita (6 do 10). Strit ze stołu, który mieli Ty i Kleszcz, jest niższy.',
+      lesson: 'Zapamiętaj: gdy na stole leży strit, <b>ma go każdy</b>. Wygrywa ten, kto ma kartę, która przedłuża go w górę!' },
+    { title: 'Kareta!', hero: '9s 9h', opps: { 1: '4s 4h', 2: 'Jh Jd', 3: 'Ac 6c' }, board: '9d 4c 9c Js 2h',
+      intro: 'Uwaga, to rozdanie jest <b>rzadkie jak biały tygrys</b> 🐯',
+      tap: '<b>Dwie dziewiątki.</b> Para w ręce!',
+      flop: { sus: '• WAAUU! Na stole są <b>dwie dziewiątki</b>, a Ty masz dwie w ręce. To <b>cztery dziewiątki</b>, czyli <b>KARETA</b>! 🤯<br>• Kareta zdarza się bardzo rzadko. Bije ją tylko poker i poker królewski.<br>• Uwaga: na stole jest para dziewiątek. Kto ma dwie czwórki, ma <b>full</b>!', fold: [3] },
+      turn: { sus: '• Wyszedł walet. Kto ma dwa walety, ma teraz full: walety i dziewiątki.<br>• Ale <b>kareta bije full</b>. Możesz spać spokojnie 😴' },
+      river: { sus: '• Dwójka nic nie zmienia.<br>• Wszyscy, którzy zostali, chyba mają coś mocnego. Ale Ty masz coś <b>mocniejszego</b> 😎' },
+      win: '<b>Kareta</b> bije oba fulle: Kleszcza (walety i dziewiątki) i Bambka (czwórki i dziewiątki).',
+      lesson: 'Zapamiętaj: <b>kareta = 4 karty tej samej wysokości</b>. To jeden z najmocniejszych układów, wyżej jest tylko poker i poker królewski!' },
+    { title: 'River ratuje!', hero: '8c 8s', opps: { 1: 'Qh Jh', 2: 'Ac 6d', 3: 'Kd 4s' }, board: 'Ad 3h Tc 5s 8d',
+      intro: 'Zobaczysz, że <b>ostatnia karta może wszystko zmienić</b>!',
+      tap: '<b>Dwie ósemki.</b> Para w ręce, średnia.',
+      flop: { sus: '• Na stole wyszedł <b>as</b>. Kto ma asa w ręce, ma parę asów, czyli <b>wyższą niż Twoje ósemki</b> 😬<br>• Twoje ósemki są teraz niżej niż każda para z asem albo dziesiątką.', fold: [3] },
+      turn: { sus: '• Piątka niewiele zmienia.<br>• Kleszcz gra dalej. Pewnie ma asa…<br>• Potrzebujesz cudu: <b>trzeciej ósemki</b>. W talii zostały jeszcze dwie!', fold: [1] },
+      river: { sus: '• Wyszła <b>ÓSEMKA</b>!!! Masz trzy ósemki, czyli <b>trójkę</b>! 🎉<br>• Trójka bije parę asów.' },
+      win: 'Twoja <b>trójka ósemek</b> bije parę asów Kleszcza. River Cię uratował!',
+      lesson: 'Zapamiętaj: <b>dopóki nie wyjdzie river, nic nie jest pewne</b>. Ani dla Ciebie, ani dla innych 😉' }
+  ];
+  TPL.forEach(t => SCEN.push(build(t)));
+
+  /* losowanie rozdań */
+  function pickScenario() {
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem('dzidzia-guide-seen') || '[]'); } catch (e) { }
+    if (!seen.length) return 0;
+    let pool = SCEN.map((_, i) => i).filter(i => !seen.includes(i));
+    if (!pool.length) { pool = SCEN.map((_, i) => i).filter(i => i !== seen[seen.length - 1]); seen = []; }
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function markSeen(i) {
+    try { let seen = JSON.parse(localStorage.getItem('dzidzia-guide-seen') || '[]'); if (!seen.includes(i)) seen.push(i); if (seen.length >= SCEN.length) seen = [i]; localStorage.setItem('dzidzia-guide-seen', JSON.stringify(seen)); } catch (e) { }
+  }
+
   let S = null;
   const sc = () => SCEN[S.sc];
   const st = () => sc().steps[S.i];
 
-  function start(lesson, scIdx = 0) {
+  function start(lesson, scIdx) {
+    if (scIdx === undefined) scIdx = pickScenario();
+    markSeen(scIdx);
     S = { lesson, sc: scIdx, i: 0, done: false, ans: null, anim: null };
     render();
   }
@@ -147,7 +285,7 @@ const Guide = (function () {
       <div class="cards">${cards}</div><div class="last">${status}</div></div>`;
   }
 
-  function render() {
+  function render(keep = false) {
     const s = st(), v = view(), n = sc().steps.length;
     const board = cs(sc().board), hero = cs(sc().hero);
     const prevBoard = (sc().steps[S.i - 1] || {}).board || 0;
@@ -175,9 +313,7 @@ const Guide = (function () {
         ${S.ans !== null ? `<div class="feedback ${S.ans === s.q.a ? 'ok' : 'bad'}"><div>${S.ans === s.q.a ? s.q.ok : s.q.no}</div></div>` : ''}</div>`;
       if (S.ans !== null) ctrl += `<button class="btn wide" onclick="Guide.next()">Dalej →</button>`;
     } else if (s.end) {
-      ctrl = S.sc < SCEN.length - 1
-        ? `<div class="gend"><button class="btn" onclick="Guide.start(${S.lesson}, ${S.sc + 1})">Następne rozdanie ▶</button><button class="btn ghost" onclick="App.quiz(${S.lesson})">Quiz ✏️</button></div>`
-        : `<div class="gend"><button class="btn" onclick="App.quiz(${S.lesson})">Sprawdźmy się! ✏️</button><button class="btn ghost" onclick="Guide.start(${S.lesson}, 0)">↺ Od początku</button></div>`;
+      ctrl = `<div class="gend"><button class="btn" onclick="Guide.start(${S.lesson})">Następne rozdanie ▶</button><button class="btn ghost" onclick="App.quiz(${S.lesson})">Quiz ✏️</button></div>`;
     } else ctrl = `<button class="btn wide" onclick="Guide.next()">${s.btn || 'Dalej →'}</button>`;
 
     const text = s.action && S.done && s.after ? `${s.after}` : s.text;
@@ -187,7 +323,7 @@ const Guide = (function () {
       document.getElementById('app').innerHTML = txt(`
       <div class="table-screen guide">
         <div class="ghead"><button class="link" onclick="App.home()">← Lekcje</button>
-          <span>Rozdanie ${S.sc + 1}/${SCEN.length} · krok ${S.i + 1}/${n}</span></div>
+          <span>${sc().title} · krok ${S.i + 1}/${n}</span></div>
         <div class="opps">${[1, 2, 3].map(i => oppHTML(i, v)).join('')}</div>
         <div class="rail"><div class="felt">
           ${v.banner ? `<div class="banner ${S.anim === 'board' || S.anim === 'show' || S.anim === 'enter' ? 'pop' : ''}">${v.banner}</div>` : ''}
@@ -197,8 +333,9 @@ const Guide = (function () {
           <div class="myinfo"><div class="nm">💖 Dzidziunia</div>${v.opps === 'face' ? `<div class="last"><b>${P.describe(P.best(hero.concat(board)))}</b></div>` : ''}</div></div>
         <div class="narr"><div class="ntext">🐾 ${text}</div>${ctrl}</div>
       </div>`);
-    }, 'tablemode');
+    }, 'tablemode', keep);
     S.anim = null;
+    if (keep) requestAnimationFrame(() => { const el = document.querySelector('.narr'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'end' }); });
   }
 
   function act() {
@@ -206,14 +343,14 @@ const Guide = (function () {
     if (!s.action || S.done) return;
     S.done = true;
     S.anim = s.action === 'tap' ? 'flip' : s.action === 'reveal' ? 'board' : 'show';
-    render();
+    render(true);
     if (s.action === 'show' && s.winner === 0) App.pet(true, true);
   }
   function answer(k) {
     if (S.ans !== null) return;
     S.ans = k;
     const ok = k === st().q.a;
-    render();
+    render(true);
     App.pet(ok);
   }
   function next() {
@@ -223,5 +360,5 @@ const Guide = (function () {
     render();
   }
 
-  return { start, act, answer, next };
+  return { start, act, answer, next, _scen: SCEN };
 })();

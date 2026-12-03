@@ -181,7 +181,7 @@ const App = (function () {
          <div class="warn">⚠️ <b>Pułapka!</b> W kartach <b>„kolor” to znaczek</b>, a nie czerwony czy czarny.<br>
          ♥ kier i ♦ karo są <b>oba czerwone</b>, ale to <b>dwa różne kolory</b>! Tak samo ♠ i ♣.</div>
          <p>Żaden kolor nie jest lepszy od innego. Kier nie bije pika. 😉</p>
-         <p class="small">💡 Na start masz włączony <b>Tryb Dzidziuniowy</b>: ♦ są niebieskie, a ♣ zielone, żeby łatwiej było je odróżnić. Można to zmienić w <b>Ustawieniach</b> (kotek-mechanik 😼🔧 na stronie głównej).</p>`,
+         <p class="small">💡 Na start masz włączony <b>Tryb Dzidziuniowy</b>: ♦ są niebieskie, a ♣ zielone, żeby łatwiej było je odróżnić. Można to zmienić w <b>Ustawieniach</b> (⚙️ na stronie głównej).</p>`,
         `<h2>Która karta wyższa? ⬆️</h2><p>Od najniższej do najwyższej:</p>
          <div class="row-cards">${P.parse('2s 3h 4c 5d 6s 7h 8c 9d Ts Jh Qc Kd As').map(c => C(c, { sm: true })).join('')}</div>
          <p><b>J</b> = walet, <b>Q</b> = dama, <b>K</b> = król, <b>A</b> = as.</p>
@@ -286,15 +286,15 @@ const App = (function () {
   ];
 
   /* ---------- ekrany ---------- */
-  function go(fn, mode = '') { if (typeof Table !== 'undefined') Table.leave(); $app().className = mode; document.body.dataset.mode = mode; window.scrollTo(0, 0); fn(); }
+  function go(fn, mode = '', keep = false) { if (typeof Table !== 'undefined') Table.leave(); $app().className = mode; document.body.dataset.mode = mode; const y = window.scrollY; fn(); window.scrollTo(0, keep ? y : 0); }
 
   function home() {
     go(() => {
       const prog = store.get();
       const done = LESSONS.filter(l => prog[l.id]).length;
       $app().innerHTML = `
-      <section class="hero panel">
-        <button class="mech" onclick="App.settings()" aria-label="Ustawienia"><span class="mech-ico">😼<span class="wrench">🔧</span></span><span class="mech-lbl">Ustawienia</span></button>
+      <section class="hero">
+        <button class="gearbtn" onclick="App.settings()" aria-label="Ustawienia"><span class="gear">⚙️</span><span class="gear-lbl">Ustawienia</span></button>
         <div class="hero-cat">😸</div>
         <div><h1>Cześć, Dzidziunia! 💖</h1>
         <p>Nauczymy się grać w <b>Texas Hold'em</b>. Najpierw kilka krótkich lekcji z klikaniem, a potem siadamy do różowego stołu z kotem Bambkiem, psem Kleszczem i suczką Suzie.</p>
@@ -306,7 +306,7 @@ const App = (function () {
           <div class="em">${l.em}</div><div class="lt">${i + 1}. ${l.title}</div><div class="small">${l.sub}</div>
           <div class="lp">${p ? `⭐ ${p.score}/${p.total}` : 'Zacznij ▶'}</div></div>`;
       }).join('')}
-        <div class="lcard table-card" onclick="App.table()"><div class="em">🐱🃏🐶</div><div class="lt">Do stołu!</div><div class="small">Zagraj z kotem i psem</div><div class="lp">Graj ▶</div></div>
+        <button class="table-card" onclick="App.table()"><span class="tc-in"><span class="tc-em">🃏</span><span class="tc-txt"><b>Do stołu!</b><span>Zagraj z Bambkiem, Kleszczem i Suzie</span></span><span class="tc-go">▶</span></span></button>
       </div>`;
     });
   }
