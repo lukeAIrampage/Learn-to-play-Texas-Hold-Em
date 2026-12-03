@@ -480,14 +480,14 @@ body .classic .card.s-d, body.four .classic .card.s-d, body .classic .sym.s-d, b
 .livebtn { align-self: center; background: none; border: 0; font: inherit; font-weight: 900; color: var(--pink-d); font-size: .95rem; padding: 6px 12px; cursor: pointer; text-decoration: underline; text-decoration-color: #ffb3d4; text-underline-offset: 4px; }
 
 /* ---------- ekran powitalny ---------- */
-#splash { position: fixed; inset: 0; z-index: 200; overflow: hidden; display: grid; place-items: center; cursor: pointer; background: #2a0a33;
+#splash { position: fixed; inset: 0; z-index: 200; overflow: hidden; display: grid; place-items: center; background: #2a0a33;
   transition: opacity .55s ease, transform .55s ease; }
 #splash.out { opacity: 0; transform: scale(1.06); pointer-events: none; }
 .sp-bg { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(28px) brightness(.7); }
 .sp-art { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; animation: spIn .7s cubic-bezier(.3, 1.4, .5, 1) both; }
 @media (max-aspect-ratio: 10/16) { .sp-art { object-fit: cover; } }
-.sp-tap { position: absolute; z-index: 2; bottom: calc(34px + env(safe-area-inset-bottom)); left: 0; right: 0; margin: 0 auto; width: fit-content; color: #fff; font-family: var(--display); font-weight: 800; font-size: 1.05rem;
-  background: linear-gradient(160deg, #ff74b5, #de2477); border: 2px solid #ffd27a; border-radius: 999px; padding: 8px 22px; box-shadow: 0 8px 18px rgba(0,0,0,.35);
+.sp-tap { position: absolute; z-index: 2; bottom: calc(34px + env(safe-area-inset-bottom)); left: 0; right: 0; margin: 0 auto; width: fit-content; color: #fff; font-family: var(--display); font-weight: 800; font-size: 1.6rem; letter-spacing: .08em; cursor: pointer;
+  background: linear-gradient(160deg, #ff74b5, #de2477); border: 3px solid #ffd27a; border-radius: 999px; padding: 10px 46px; box-shadow: 0 8px 18px rgba(0,0,0,.35);
   animation: fadeIn .8s 1s both, bob 2.2s ease-in-out 1.8s infinite; white-space: nowrap; }
 @keyframes spIn { 0% { transform: scale(1.08); opacity: 0; } 100% { transform: none; opacity: 1; } }
 

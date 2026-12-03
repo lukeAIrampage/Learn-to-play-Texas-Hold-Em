@@ -480,13 +480,12 @@ function splash() {
   el.id = 'splash';
   el.innerHTML = `<div class="sp-bg" style="background-image:url(splash.jpg)"></div>
     <img class="sp-art" src="splash.jpg" alt="Bluff n' Purr">
-    <div class="sp-tap">dotknij, aby zacząć</div>`;
+    <button class="sp-tap" type="button">START</button>`;
   document.body.appendChild(el);
   let done = false;
   const close = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => el.remove(), 600); };
-  el.addEventListener('click', close);
+  el.querySelector('.sp-tap').addEventListener('click', () => { if (typeof Sound !== 'undefined') Sound.play('click'); close(); });
   el.querySelector('.sp-art').addEventListener('error', close);
-  setTimeout(close, 4000);
 }
 document.addEventListener('click', e => {
   if (e.target.closest('.btn, .backbtn, .lrow, .table-card, .gearbtn, .ico, .livebtn, .bk, .dk, .top nav button, .tc-go')) Sound.play('click');
