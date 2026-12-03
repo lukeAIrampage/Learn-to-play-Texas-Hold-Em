@@ -175,7 +175,7 @@ const App = (function () {
   /* ---------- lekcje ---------- */
   const LESSONS = [
     {
-      id: 'karty', em: '🃏', title: 'Karty', sub: 'Talia, kolory i figury',
+      id: 'karty', em: '🃏', icon: 'karty', title: 'Karty', sub: 'Talia, kolory i figury',
       slides: [
         `<h2>Talia kart 🃏</h2><p>W pokerze gramy zwykłą talią <b>52 kart</b>, bez jokerów.</p>
          <p>Są <b>4 kolory</b> (tak, w kartach „kolor” to ten znaczek):</p>
@@ -203,7 +203,7 @@ const App = (function () {
       ], times(3, 0).map(genHigherCard))
     },
     {
-      id: 'uklady', em: '🏆', title: 'Układy', sub: 'Co bije co',
+      id: 'uklady', em: '🏆', icon: 'podium', title: 'Układy', sub: 'Co bije co',
       slides: [
         `<h2>Układy kart 🏆</h2><p>Układ to 5 kart, które razem coś znaczą. <b>Im rzadszy układ, tym silniejszy.</b></p>
          <p>Poznamy je od najsłabszego do najsilniejszego. Nie musisz pamiętać wszystkiego, przy stole jest ściągawka 📝</p>`,
@@ -222,7 +222,7 @@ const App = (function () {
       quiz: () => mix(times(3, 0).map(genWhatHand), [genTrap('flush'), genTrap('straight')], times(5, 0).map(genStronger))
     },
     {
-      id: 'rozdanie', em: '🎬', title: 'Rozdanie', sub: 'Zagraj krok po kroku: flop, turn, river', guide: true,
+      id: 'rozdanie', em: '🎬', icon: 'rozdanie', title: 'Rozdanie', sub: 'Zagraj krok po kroku: flop, turn, river', guide: true,
       slides: [
         `<h2>Jak wygląda rozdanie 🎬</h2><ol class="steps">
           <li><b>Rozdanie:</b> każdy dostaje 2 zakryte karty → <i>zakłady</i></li>
@@ -243,7 +243,7 @@ const App = (function () {
       ], times(4, 0).map(genBest7))
     },
     {
-      id: 'zaklady', em: '🪙', title: 'Zakłady', sub: 'Pas, czekam, sprawdzam…',
+      id: 'zaklady', em: '🪙', icon: 'monety', title: 'Zakłady', sub: 'Pas, czekam, sprawdzam…',
       slides: [
         `<h2>Ciemne, czyli blindy 🕶️</h2><p>Przycisk <span class="dbtn inline">D</span> (dealer) przechodzi co rozdanie do kolejnej osoby.</p>
          <p>Dwie osoby po jego lewej wpłacają <b>obowiązkowe stawki</b>: <b>małą ciemną</b> (10) i <b>dużą ciemną</b> (20).</p>
@@ -305,10 +305,10 @@ const App = (function () {
       <div class="lessons">${LESSONS.map((l, i) => {
         const p = prog[l.id];
         return `<div class="lcard${p ? ' done' : ''}" onclick="App.lesson(${i})">
-          <div class="em">${l.em}</div><div class="lt">${i + 1}. ${l.title}</div><div class="small">${l.sub}</div>
+          <div class="em">${l.icon ? `<img class="licon" src="icons/${l.icon}.svg" alt="">` : l.em}</div><div class="lt">${i + 1}. ${l.title}</div><div class="small">${l.sub}</div>
           <div class="lp">${p ? `⭐ ${p.score}/${p.total}` : 'Zacznij ▶'}</div></div>`;
       }).join('')}
-        <button class="table-card" onclick="App.table()"><span class="tc-in"><span class="tc-em"><span>😼</span><span>🐶</span><span>🐩</span></span><span class="tc-txt"><b>Do stołu!</b><span>Zagraj z Bambkiem, Kleszczem i Suzie</span></span><span class="tc-go">▶</span></span></button>
+        <button class="table-card" onclick="App.table()"><span class="tc-in"><span class="tc-em"><span>😼</span><span>🐶</span><span>🐩</span></span><span class="tc-txt"><b>Do stołu!</b><span>Bambek, Kleszcz i Suzie już czekają!</span></span><span class="tc-go">▶</span></span></button>
       </div>`;
     });
   }
