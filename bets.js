@@ -336,6 +336,13 @@ const Bets = (function () {
         <div class="narr"><div class="ntext">🐾 ${s.text}</div>${ctrl}</div>
       </div>`);
     }, 'tablemode', keep);
+    if (prevShown) {
+      if (st.winner >= 0 && prevShown.winner !== st.winner) Sound.play('cash', 0.1);
+      else if (st.pot !== prevShown.pot || st.bet.some((b, k) => b !== prevShown.bet[k])) Sound.play('chip', 0.05);
+      if (st.dealt && !prevShown.dealt) Sound.many('deal', 8, 0.12);
+      if (st.board > prevShown.board) Sound.many('flip', st.board - prevShown.board, 0.4, 0.05);
+      if (st.folded.length > prevShown.folded.length) Sound.play('fold');
+    }
     prevShown = st; S.anim = null;
     if (keep) requestAnimationFrame(() => { const el = document.querySelector('.narr'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'end' }); });
   }
@@ -343,6 +350,7 @@ const Bets = (function () {
   function answer(k) {
     if (S.ans !== null) return;
     S.ans = k;
+    Sound.play(k === step().q.a ? 'ok' : 'bad');
     render(true);
     App.pet(k === step().q.a);
   }

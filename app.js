@@ -38,12 +38,13 @@ const App = (function () {
     ['miedziana', 'Miedziana'], ['gepard', 'Gepard']
   ];
   const prefs = {
-    get() { try { return Object.assign({ back: 'rozowe-cetki', four: true }, JSON.parse(localStorage.getItem('dzidzia-prefs') || '{}')); } catch (e) { return { back: 'rozowe-cetki', four: true }; } },
+    get() { try { return Object.assign({ back: 'rozowe-cetki', four: true, sound: true }, JSON.parse(localStorage.getItem('dzidzia-prefs') || '{}')); } catch (e) { return { back: 'rozowe-cetki', four: true, sound: true }; } },
     set(k, v) { const p = prefs.get(); p[k] = v; try { localStorage.setItem('dzidzia-prefs', JSON.stringify(p)); } catch (e) { } applyPrefs(p); }
   };
   function applyPrefs(p = prefs.get()) {
     document.documentElement.style.setProperty('--back', `url(backs/${p.back}.svg)`);
     document.body.classList.toggle('four', !!p.four);
+    if (typeof Sound !== 'undefined') Sound.setEnabled(p.sound !== false);
   }
   const SAMPLE = 'Ah Ks Qd Jc';
   function settingsHTML() {
@@ -58,6 +59,11 @@ const App = (function () {
       <div class="lbl">Tył karty</div>
       <div class="backs">${BACKS.map(([id, name]) => `<button class="bk${p.back === id ? ' on' : ''}" onclick="App.setBack('${id}')">
         <span class="card back" style="--back:url(backs/${id}.svg)"></span><span>${name}</span></button>`).join('')}</div>
+      <div class="lbl">Dźwięki</div>
+      <div class="decks snd">
+        <button class="dk${p.sound !== false ? ' on' : ''}" onclick="App.setSound(true)"><span class="rs-ico">🔊</span><span><b>Włączone</b><br><span class="small">Klik, karty, żetony i brawa</span></span></button>
+        <button class="dk${p.sound === false ? ' on' : ''}" onclick="App.setSound(false)"><span class="rs-ico">🔇</span><span><b>Wyłączone</b><br><span class="small">Cisza przy stole</span></span></button>
+      </div>
       <div class="lbl">Postępy</div>
       <button class="dk reset" onclick="App.resetProgress()"><span class="rs-ico">🧹</span><span><b>Wyzeruj postępy</b><br><span class="small">Gwiazdki z lekcji i obejrzane rozdania. Wygląd kart zostaje.</span></span></button>
       <button class="btn" onclick="App.closeSettings()">Gotowe ✨</button></div>`;
@@ -420,6 +426,7 @@ const App = (function () {
     Q.answered = true;
     const q = Q.qs[Q.n], ok = k === q.correct;
     if (ok) Q.score++;
+    Sound.play(ok ? 'ok' : 'bad');
     document.querySelectorAll('.opt').forEach((b, j) => {
       b.disabled = true;
       if (j === q.correct) b.classList.add('right'); else if (j === k) b.classList.add('wrong');
@@ -449,6 +456,7 @@ const App = (function () {
         </div></div></div>`;
     });
     pet(r >= 0.7, true);
+    if (r >= 0.7) Sound.play('cash', 0.15);
   }
 
   function table() { go(() => { $app().innerHTML = ''; }, 'tablemode'); Table.init($app()); }
@@ -457,6 +465,7 @@ const App = (function () {
     home, lesson, quiz, answer, nextQ, table, pet, settings, closeSettings, applyPrefs, go,
     setBack: id => { prefs.set('back', id); settings(); },
     setFour: v => { prefs.set('four', v); settings(); },
+    setSound: v => { prefs.set('sound', v); settings(); if (v) Sound.play('ok'); },
     resetProgress: () => {
       if (!confirm('Na pewno wyzerować postępy? Gwiazdki z lekcji znikną.')) return;
       try { ['dzidzia-poker', 'dzidzia-guide-seen', 'dzidzia-bets-seen', 'dzidzia-intro-seen', 'dzidzia-bluff-seen'].forEach(k => localStorage.removeItem(k)); } catch (e) { }
@@ -467,19 +476,18 @@ const App = (function () {
 })();
 
 function splash() {
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const P = Poker;
-  const list = [['As', -150, -120, -24], [null, -95, -175, -12], ['Kh', -35, -200, -3], [null, 35, -200, 5], ['Qd', 95, -175, 13], [null, 150, -120, 24], ['Jc', -175, -40, -34], ['Th', 175, -40, 34]];
-  const cards = list.map(([c, x, y, r], k) => `<span class="sp-card" style="--x:${x}px;--y:${y}px;--r:${r}deg;animation-delay:${0.45 + k * 0.09}s">${c ? P.cardHTML(P.parse(c)[0]) : P.cardHTML(null, { back: true })}</span>`).join('');
   const el = document.createElement('div');
   el.id = 'splash';
-  el.innerHTML = `<div class="sp-cards">${cards}</div>
-    <div class="sp-in"><img class="sp-cat" src="icons/kowboj.svg" alt=""><div class="sp-title">Poker<span>dla Dzidziuni</span></div></div>
-    <div class="sp-tap">dotknij, aby pominąć</div>`;
+  el.innerHTML = `<div class="sp-bg" style="background-image:url(splash.jpg)"></div>
+    <img class="sp-art" src="splash.jpg" alt="Bluff n' Purr">
+    <button class="sp-tap" type="button">START</button>`;
   document.body.appendChild(el);
   let done = false;
   const close = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => el.remove(), 600); };
-  el.addEventListener('click', close);
-  setTimeout(close, 3300);
+  el.querySelector('.sp-tap').addEventListener('click', () => { if (typeof Sound !== 'undefined') Sound.play('click'); close(); });
+  el.querySelector('.sp-art').addEventListener('error', close);
 }
+document.addEventListener('click', e => {
+  if (e.target.closest('.btn, .backbtn, .lrow, .table-card, .gearbtn, .ico, .livebtn, .bk, .dk, .top nav button, .tc-go')) Sound.play('click');
+}, true);
 document.addEventListener('DOMContentLoaded', () => { App.applyPrefs(); App.home(); splash(); });
