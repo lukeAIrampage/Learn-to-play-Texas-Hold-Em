@@ -243,10 +243,10 @@ const App = (function () {
       ], times(4, 0).map(genBest7))
     },
     {
-      id: 'zaklady', em: '🪙', icon: 'monety', title: 'Zakłady', sub: 'Krok po kroku: dealer, ciemne, pula', guide: 'bets',
+      id: 'zaklady', em: '🪙', icon: 'monety', title: 'Zakłady', sub: 'Krok po kroku: dealer, blindy, pula', guide: 'bets',
       slides: [
-        `<h2>Ciemne, czyli blindy 🕶️</h2><p>Przycisk <span class="dbtn inline">D</span> (dealer) przechodzi co rozdanie do kolejnej osoby.</p>
-         <p>Dwie osoby po jego lewej wpłacają <b>obowiązkowe stawki</b>: <b>małą ciemną</b> (10) i <b>dużą ciemną</b> (20).</p>
+        `<h2>Blindy 🕶️</h2><p>Przycisk <span class="dbtn inline">D</span> (dealer) przechodzi co rozdanie do kolejnej osoby.</p>
+         <p>Dwie osoby po jego lewej wpłacają <b>obowiązkowe stawki</b>: <b>small blind</b> (10) i <b>big blind</b> (20).</p>
          <p>Dzięki temu w puli zawsze coś jest i jest o co walczyć 🪙</p>`,
         `<h2>Co możesz zrobić? 🕹️</h2><div class="acts">
           <div><b>🏳️ Pas</b>: oddajesz karty. Nie wygrasz, ale nie stracisz więcej.</div>
@@ -261,7 +261,7 @@ const App = (function () {
       quiz: () => mix([
         mkQ({ prompt: 'Nikt jeszcze nic nie postawił w tej rundzie, a Ty nie chcesz dokładać. Co klikasz?', right: 'Czekam ✋', wrong: ['Pas 🏳️', 'Va banque 🔥', 'Podbijam 💪'], why: 'Czekanie nic nie kosztuje. Po co pasować za darmo? 😉' }),
         mkQ({ prompt: 'Kleszcz postawił 100, a Ty masz bardzo słabe karty. Co najrozsądniej zrobić?', right: 'Pas 🏳️', wrong: ['Va banque 🔥', 'Podbić do 300', 'Sprawdzić, bo szkoda'], why: 'Słabe karty + drogo = pas. Oszczędzasz żetony na lepsze rozdanie.' }),
-        mkQ({ prompt: 'Co to jest „duża ciemna”?', right: 'Obowiązkowa stawka przed rozdaniem', wrong: ['Ciemne okulary dealera 😎', 'Najsilniejsza karta', 'Kara za spóźnienie'], why: 'Duża ciemna (20) i mała ciemna (10) to obowiązkowe stawki dwóch osób po lewej od dealera.' }),
+        mkQ({ prompt: 'Co to jest big blind?', right: 'Obowiązkowa stawka przed rozdaniem', wrong: ['Okulary dealera 😎', 'Najsilniejsza karta', 'Kara za spóźnienie'], why: 'Big blind (20) i small blind (10) to obowiązkowe stawki dwóch osób po lewej od dealera.' }),
         mkQ({ prompt: 'Co znaczy „sprawdzam”?', right: 'Dokładam tyle, ile postawił ktoś inny', wrong: ['Podglądam karty innych 👀', 'Oddaję karty', 'Liczę żetony'], why: 'Sprawdzam = wyrównuję stawkę i gram dalej.' }),
         mkQ({ prompt: 'Co to jest pula?', right: 'Wszystkie żetony postawione w rozdaniu', wrong: ['Moje żetony', 'Karty na stole', 'Miska Kleszcza 🐶'], why: 'Pula to wszystko, co wszyscy postawili. Zwycięzca bierze całość.' }),
         mkQ({ prompt: 'Kiedy wygrywasz pulę bez pokazywania kart?', right: 'Gdy wszyscy inni spasują', wrong: ['Nigdy', 'Gdy mam parę', 'Gdy jestem dealerem'], why: 'Jeśli zostaniesz sama, pula jest Twoja, nawet ze słabymi kartami 😼' })
@@ -284,6 +284,19 @@ const App = (function () {
         mkQ({ prompt: 'Masz 7♣ i 2♦, a Suzie podbija. Co robisz?', right: 'Pas 🏳️', wrong: ['Va banque 🔥', 'Podbijam jeszcze wyżej'], why: '7-2 to jedna z najsłabszych rąk w pokerze. Pas i czekamy na lepsze.' }),
         mkQ({ prompt: 'Czy trzeba grać każde rozdanie?', right: 'Nie, pasowanie słabych kart to klucz', wrong: ['Tak, inaczej się nie wygra', 'Tylko gdy jest się dealerem'], why: 'Cierpliwość wygrywa! Grasz dobre karty, słabe oddajesz.' })
       ], times(4, 0).map(genStartHand))
+    }
+    ,
+    {
+      id: 'blef', em: '😎', icon: 'blef', title: 'Blefowanie', sub: 'Poker face i czytanie innych', guide: 'bluff', slides: [],
+      quiz: () => mix([
+        mkQ({ prompt: 'Co to jest blef?', right: 'Udawanie, że masz mocne karty', wrong: ['Sprawdzanie każdej stawki', 'Pokazywanie kart innym'], why: 'Blef to udawanie, że masz coś mocnego, żeby inni spasowali 😎' }),
+        mkQ({ prompt: 'Kiedy blef ma największy sens?', right: 'Gdy inni czekają, a ja mówię ostatnia', wrong: ['Gdy gram przeciwko 5 osobom', 'W każdym rozdaniu'], why: 'Najlepiej blefować przeciwko 1–2 osobom, które czekają (wyglądają na słabe), gdy mówisz ostatnia.' }),
+        mkQ({ prompt: 'Ostrożna osoba, która prawie nigdy nie stawia, nagle stawia dużo. Co to zwykle znaczy?', right: 'Ma mocne karty', wrong: ['Blefuje', 'Nudzi się 😹'], why: 'Zmiana zachowania to sygnał. Cichy gracz, który nagle stawia dużo, zwykle ma coś mocnego.' }),
+        mkQ({ prompt: 'Kleszcz sprawdza prawie wszystko. Co mówi Ci jego sprawdzenie?', right: 'Niewiele: on sprawdza zawsze', wrong: ['Że ma super karty', 'Że blefuje'], why: 'Jeśli ktoś robi coś zawsze, to nie jest wskazówka. Liczą się zmiany!' }),
+        mkQ({ prompt: 'Dostajesz dwa asy. Jaka mina?', right: 'Spokojna, jak zawsze 😐', wrong: ['Wielki uśmiech 😍', 'Udawany smutek 😢'], why: 'Poker face! Zawsze ta sama mina, bez względu na karty.' }),
+        mkQ({ prompt: 'Czy warto blefować w każdym rozdaniu?', right: 'Nie, wtedy inni się połapią', wrong: ['Tak, im więcej, tym lepiej'], why: 'Blef działa, bo jest rzadki. Jeśli blefujesz ciągle, inni zaczną Cię sprawdzać.' }),
+        mkQ({ prompt: 'Czemu warto stawiać podobne kwoty z różnymi kartami?', right: 'Żeby stawka nic nie zdradzała', wrong: ['Bo tak jest szybciej', 'Bo tak każe dealer'], why: 'Jeśli z asami stawiasz dużo, a ze słabymi mało, inni Cię szybko przeczytają.' })
+      ])
     }
   ];
 
@@ -316,6 +329,7 @@ const App = (function () {
   let L = null;
   function lesson(i, slide = 0) {
     if (LESSONS[i].guide === 'bets') return Bets.start(i);
+    if (LESSONS[i].guide === 'bluff') return Bets.start(i, undefined, 'bluff');
     if (LESSONS[i].guide) return Guide.start(i);
     go(() => {
       L = { i, slide };
@@ -390,7 +404,7 @@ const App = (function () {
     setFour: v => { prefs.set('four', v); settings(); },
     resetProgress: () => {
       if (!confirm('Na pewno wyzerować postępy? Gwiazdki z lekcji znikną.')) return;
-      try { ['dzidzia-poker', 'dzidzia-guide-seen', 'dzidzia-bets-seen'].forEach(k => localStorage.removeItem(k)); } catch (e) { }
+      try { ['dzidzia-poker', 'dzidzia-guide-seen', 'dzidzia-bets-seen', 'dzidzia-intro-seen', 'dzidzia-bluff-seen'].forEach(k => localStorage.removeItem(k)); } catch (e) { }
       closeSettings(); home(); pet(true, true);
     },
     cheer: () => pick(CHEERS)

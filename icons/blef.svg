@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 20 200 170">
+  <defs>
+    <radialGradient id="fur" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="#ffc35c"/><stop offset="1" stop-color="#f29a2e"/></radialGradient>
+    <linearGradient id="hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8703a"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient>
+  </defs>
+  <!-- uszy -->
+  <path d="M40 112 L46 44 L92 80 Z" fill="#f29a2e" stroke="#c8741c" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M160 112 L154 44 L108 80 Z" fill="#f29a2e" stroke="#c8741c" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M52 96 L55 60 L80 82 Z" fill="#ff9fc4"/>
+  <path d="M148 96 L145 60 L120 82 Z" fill="#ff9fc4"/>
+  <!-- głowa -->
+  <ellipse cx="100" cy="122" rx="72" ry="60" fill="url(#fur)" stroke="#c8741c" stroke-width="4"/>
+  <path d="M70 76 q6 10 2 20 M100 70 q4 12 0 22 M130 76 q-6 10 -2 20" stroke="#e07f1e" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- policzki -->
+  <ellipse cx="54" cy="138" rx="13" ry="8" fill="#ff7fae" opacity=".55"/>
+  <ellipse cx="146" cy="138" rx="13" ry="8" fill="#ff7fae" opacity=".55"/>
+  <!-- okulary -->
+  <path d="M44 106 h112" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+  <path d="M48 104 h42 q2 22 -20 24 q-22 -2 -22 -24 z" fill="#111"/>
+  <path d="M110 104 h42 q0 22 -22 24 q-22 -2 -20 -24 z" fill="#111"/>
+  <path d="M56 110 l10 -4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <path d="M118 110 l10 -4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <!-- nos i uśmiech -->
+  <path d="M92 128 h16 l-8 9 z" fill="#ff5f96" stroke="#d93a75" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M78 150 q26 14 46 -6" stroke="#3b2412" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- wąsy -->
+  <g stroke="#3b2412" stroke-width="3" stroke-linecap="round">
+    <path d="M40 132 h-30 M42 142 l-28 8"/><path d="M160 132 h30 M158 142 l28 8"/>
+  </g>
+</svg>

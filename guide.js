@@ -327,8 +327,8 @@ const Guide = (function () {
     App.go(() => {
       document.getElementById('app').innerHTML = txt(T(`
       <div class="table-screen guide">
-        <div class="ghead"><button class="link" onclick="App.home()">← Lekcje</button>
-          <span>${sc().title} · krok ${S.i + 1}/${n}</span></div>
+        <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">krok ${S.i + 1}/${n}</span></div>
+        <div class="gtitle">🎬 ${sc().title}</div>
         <div class="opps">${[1, 2, 3].map(i => oppHTML(i, v)).join('')}</div>
         <div class="rail"><div class="felt">
           ${v.banner ? `<div class="banner ${S.anim === 'board' || S.anim === 'show' || S.anim === 'enter' ? 'pop' : ''}">${v.banner}</div>` : ''}

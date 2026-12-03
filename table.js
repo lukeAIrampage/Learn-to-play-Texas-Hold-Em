@@ -57,8 +57,8 @@ const Table = (function () {
     G.dealer = next(G.dealer);
     G.deck = P.shuffle(P.newDeck()); G.board = []; G.street = 0; G.reveal = false; G.raises = 0; G.coach = null; G.peeked = false;
     const sb = next(G.dealer), bb = next(sb);
-    put(G.players[sb], SB); G.players[sb].last = `Mała ciemna ${SB}`;
-    put(G.players[bb], BB); G.players[bb].last = `Duża ciemna ${BB}`;
+    put(G.players[sb], SB); G.players[sb].last = `Small blind ${SB}`;
+    put(G.players[bb], BB); G.players[bb].last = `Big blind ${BB}`;
     G.currentBet = BB; G.minRaise = BB;
     for (let k = 0; k < 2; k++) G.players.forEach(p => p.hand.push(G.deck.pop()));
     G.toAct = next(bb); G.phase = 'betting';

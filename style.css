@@ -302,3 +302,9 @@ body[data-mode=tablemode] .top nav button { white-space: nowrap; font-size: .8re
 .pot.pop { animation: chipPop .7s cubic-bezier(.3, 1.8, .5, 1) both; }
 .bets .felt { height: clamp(120px, 20vh, 230px); }
 @keyframes chipPop { 0% { transform: scale(.3) translateY(10px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* nagłówek lekcji krok po kroku */
+.ghead { display: flex; justify-content: space-between; align-items: center; }
+.backbtn { background: #fff; border: 2px solid var(--pink2); color: var(--pink-d); border-radius: 999px; padding: 3px 12px; font: inherit; font-weight: 900; font-size: .85rem; cursor: pointer; box-shadow: 0 2px 0 var(--pink2); }
+.gstep { font-size: .8rem; font-weight: 800; color: var(--pink-d); background: var(--pink3); border-radius: 999px; padding: 2px 10px; }
+.gtitle { font-family: var(--display); font-weight: 800; font-size: 1.35rem; line-height: 1.1; color: var(--ink); text-align: center; margin: -2px 0 2px; }
