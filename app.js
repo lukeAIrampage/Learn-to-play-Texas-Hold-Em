@@ -371,14 +371,17 @@ const App = (function () {
         <p>Nauczymy się grać w <b>Texas Hold'em</b>. Najpierw kilka krótkich lekcji z klikaniem, a potem siadamy do różowego stołu z kotem Bambkiem, psem Kleszczem i suczką Suzie.</p>
         <p class="small">Ukończone lekcje: ${done}/${LESSONS.length} ${'⭐'.repeat(done)}</p></div>
       </section>
-      <div class="lessons">${LESSONS.map((l, i) => {
+      <div class="lessons tiles">${LESSONS.map((l, i) => {
         const p = prog[l.id];
-        return `<button class="lrow${p ? ' done' : ''}" onclick="App.lesson(${i})">
-          <span class="lr-ico">${l.icon ? `<img src="icons/${l.icon}.svg" alt="">` : l.em}</span>
-          <span class="lr-txt"><b>${l.title}</b><span>${l.sub}</span></span>
-          <span class="lr-go">${p ? `<span class="lr-star">⭐ ${p.score}/${p.total}</span>` : '<span class="lr-arrow">›</span>'}</span></button>`;
+        const next = !p && LESSONS.findIndex(x => !prog[x.id]) === i;
+        return `<button class="ltile${p ? ' done' : ''}${next ? ' next' : ''}" style="background-image:url(art/${l.id}.jpg)" onclick="App.lesson(${i})">
+          <span class="lt-num">${i + 1}</span>
+          ${p ? `<span class="lt-done">★ ${p.score}/${p.total}</span>` : next ? '<span class="lt-done lt-next">Następna</span>' : ''}
+          <span class="lt-txt"><b>${l.title}</b><span>${l.sub}</span></span></button>`;
       }).join('')}
-        <button class="table-card" onclick="App.table()"><span class="tc-in"><span class="tc-em"><span>😼</span><span>🐶</span><span>🐩</span></span><span class="tc-txt"><b>Do stołu!</b><span>Bambek, Kleszcz i Suzie już czekają!</span></span><span class="tc-go">▶</span></span></button>
+        <button class="ttile" style="background-image:url(art/stol.jpg)" onclick="App.table()">
+          <span class="lt-txt"><b>Do stołu!</b><span>Bambek, Kleszcz i Suzie już czekają</span></span>
+          <span class="tt-go">Graj ▶</span></button>
       </div>`;
     });
   }
