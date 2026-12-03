@@ -480,28 +480,16 @@ body .classic .card.s-d, body.four .classic .card.s-d, body .classic .sym.s-d, b
 .livebtn { align-self: center; background: none; border: 0; font: inherit; font-weight: 900; color: var(--pink-d); font-size: .95rem; padding: 6px 12px; cursor: pointer; text-decoration: underline; text-decoration-color: #ffb3d4; text-underline-offset: 4px; }
 
 /* ---------- ekran powitalny ---------- */
-#splash { position: fixed; inset: 0; z-index: 200; overflow: hidden; display: grid; place-items: center; cursor: pointer;
-  background: radial-gradient(circle at 50% 45%, rgba(255,61,143,.0) 0%, rgba(60,20,5,.45) 100%), var(--back, url(backs/rozowe-cetki.svg)) 0 0 / 120px; transition: opacity .55s ease, transform .55s ease; }
+#splash { position: fixed; inset: 0; z-index: 200; overflow: hidden; display: grid; place-items: center; cursor: pointer; background: #2a0a33;
+  transition: opacity .55s ease, transform .55s ease; }
 #splash.out { opacity: 0; transform: scale(1.06); pointer-events: none; }
-.sp-in { position: relative; z-index: 2; display: grid; justify-items: center; gap: 6px; }
-.sp-cat { width: min(54vw, 240px); height: auto; filter: drop-shadow(0 18px 22px rgba(40,10,0,.45)); animation: spCat .8s cubic-bezier(.3, 1.7, .5, 1) both, bob 2.2s ease-in-out .8s infinite; }
-.sp-title { font-family: var(--display); font-weight: 800; font-size: 3rem; line-height: .95; color: #fff; text-align: center; display: grid;
-  text-shadow: 2px 0 0 var(--brown), -2px 0 0 var(--brown), 0 2px 0 var(--brown), 0 -2px 0 var(--brown), 2px 2px 0 var(--brown), -2px -2px 0 var(--brown), 2px -2px 0 var(--brown), -2px 2px 0 var(--brown), 0 6px 0 var(--pink-d), 0 10px 18px rgba(0,0,0,.35);
-  animation: fadeUp .6s .35s both; }
-.sp-title span { font-size: 1.5rem; letter-spacing: .03em; }
-.sp-cards { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 1; }
-.sp-card { position: absolute; left: 0; top: 0; transform: translate(-50%, 70vh); opacity: 0; animation: spFly 2.6s cubic-bezier(.25, .8, .3, 1) both; }
-.sp-card .card { --cw: clamp(54px, 16vw, 78px); display: block; box-shadow: 0 10px 18px rgba(40,10,0,.4); }
-.sp-tap { position: absolute; bottom: calc(26px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: #fff; font-weight: 800; font-size: .85rem; opacity: .85;
-  text-shadow: 0 1px 3px rgba(0,0,0,.6); animation: fadeIn 1s 1s both; }
-@keyframes spCat { 0% { transform: scale(.2) rotate(-30deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
-@keyframes spFly {
-  0% { transform: translate(-50%, 70vh) rotate(0deg) scale(.6); opacity: 0; }
-  12% { opacity: 1; }
-  45% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(1); opacity: 1; }
-  75% { transform: translate(calc(-50% + var(--x) * 1.05), calc(-50% + var(--y) * 1.05)) rotate(var(--r)) scale(1); opacity: 1; }
-  100% { transform: translate(calc(-50% + var(--x) * 2.4), calc(-50% + var(--y) - 80vh)) rotate(calc(var(--r) * 3)) scale(.9); opacity: 0; }
-}
+.sp-bg { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(28px) brightness(.7); }
+.sp-art { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; animation: spIn .7s cubic-bezier(.3, 1.4, .5, 1) both; }
+@media (max-aspect-ratio: 10/16) { .sp-art { object-fit: cover; } }
+.sp-tap { position: absolute; z-index: 2; bottom: calc(34px + env(safe-area-inset-bottom)); left: 0; right: 0; margin: 0 auto; width: fit-content; color: #fff; font-family: var(--display); font-weight: 800; font-size: 1.05rem;
+  background: linear-gradient(160deg, #ff74b5, #de2477); border: 2px solid #ffd27a; border-radius: 999px; padding: 8px 22px; box-shadow: 0 8px 18px rgba(0,0,0,.35);
+  animation: fadeIn .8s 1s both, bob 2.2s ease-in-out 1.8s infinite; white-space: nowrap; }
+@keyframes spIn { 0% { transform: scale(1.08); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
 .decks.snd { grid-template-columns: 1fr 1fr; }
 .decks.snd .dk { grid-template-columns: auto 1fr; }
