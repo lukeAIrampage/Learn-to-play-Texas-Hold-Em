@@ -48,14 +48,14 @@ main { max-width: 1100px; margin: 0 auto; padding: 16px 16px calc(16px + env(saf
 .card .cs { position: absolute; right: 7%; bottom: 3%; font-size: calc(var(--cw) * .66); line-height: 1; font-family: system-ui, -apple-system, sans-serif; font-variant-emoji: text; }
 body.four .card.s-c, .fourp .card.s-c { color: #0b8a3e; }
 body.four .card.s-d, .fourp .card.s-d { color: #1a5fd8; }
-.two .card.s-c { color: #1b1b1b; } .two .card.s-d { color: #e0164f; }
+body .two .card.s-c, body.four .two .card.s-c { color: #1b1b1b; } body .two .card.s-d, body.four .two .card.s-d { color: #e0164f; }
 .card.sm { --cw: clamp(44px, 11.5vw, 72px); }
 .card.big { --cw: clamp(52px, 16vw, 100px); }
 .card.back { background: var(--back, url(backs/rozowe-cetki.svg)) center / calc(var(--cw) * 1.7); border: calc(var(--cw) * .07) solid #fff; box-shadow: 0 0 0 1px #d9a7bd, 0 2px 5px #0003; }
 .card.slot { background: #ffffff30; border: 2px dashed #ffffffb0; box-shadow: none; }
 
 /* ---------- home ---------- */
-.hero { display: flex; gap: 18px; align-items: center; margin-bottom: 18px; }
+.hero { display: flex; gap: 18px; align-items: center; margin-bottom: 18px; position: relative; }
 .hero-cat { font-size: 5rem; animation: bob 2.2s ease-in-out infinite; }
 .lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .lcard { background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 5px 0 var(--pink2); cursor: pointer; border: 3px solid var(--pink3); transition: transform .15s; }
@@ -240,3 +240,12 @@ body[data-mode=tablemode] .top nav button { white-space: nowrap; font-size: .8re
 @keyframes peek { 0%, 100% { transform: none; } 30% { transform: translateY(-10px) rotate(-6deg); } 60% { transform: translateY(-10px) rotate(6deg); } }
 @keyframes tapPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 #ff3d8f00; } 50% { transform: scale(1.06); box-shadow: 0 0 0 6px #ff3d8f55; } }
 @keyframes bannerPop { 0% { transform: scale(2.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+.mech { position: absolute; top: 10px; right: 10px; background: #fff; border: 3px solid var(--pink2); border-radius: 18px; padding: 4px 8px 4px; cursor: pointer;
+  display: grid; justify-items: center; font: inherit; box-shadow: 0 3px 0 var(--pink2); transition: transform .15s; }
+.mech:hover, .mech:active { transform: rotate(-4deg) scale(1.05); }
+.mech-ico { font-size: 2rem; line-height: 1; position: relative; }
+.mech .wrench { position: absolute; right: -10px; bottom: -4px; font-size: 1.1rem; display: inline-block; animation: wrench 2.4s ease-in-out infinite; transform-origin: 20% 80%; }
+.mech-lbl { font-weight: 900; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--pink-d); margin-top: 2px; }
+@keyframes wrench { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-25deg); } 86% { transform: rotate(15deg); } 94% { transform: rotate(-10deg); } }
+@media (max-width: 640px) { .hero { padding-top: 22px; } .mech { top: 8px; right: 8px; } }

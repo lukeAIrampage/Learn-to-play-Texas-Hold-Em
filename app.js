@@ -38,7 +38,7 @@ const App = (function () {
     ['miedziana', 'Miedziana'], ['gepard', 'Gepard']
   ];
   const prefs = {
-    get() { try { return Object.assign({ back: 'rozowe-cetki', four: false }, JSON.parse(localStorage.getItem('dzidzia-prefs') || '{}')); } catch (e) { return { back: 'rozowe-cetki', four: false }; } },
+    get() { try { return Object.assign({ back: 'rozowe-cetki', four: true }, JSON.parse(localStorage.getItem('dzidzia-prefs') || '{}')); } catch (e) { return { back: 'rozowe-cetki', four: true }; } },
     set(k, v) { const p = prefs.get(); p[k] = v; try { localStorage.setItem('dzidzia-prefs', JSON.stringify(p)); } catch (e) { } applyPrefs(p); }
   };
   function applyPrefs(p = prefs.get()) {
@@ -49,15 +49,15 @@ const App = (function () {
   function settingsHTML() {
     const p = prefs.get();
     return `<div class="panel sheet" onclick="event.stopPropagation()">
-      <h2>🎴 Wygląd kart</h2>
+      <h2>😼🔧 Ustawienia</h2>
+      <div class="lbl">Kolory znaczków</div>
+      <div class="decks">
+        <button class="dk${p.four ? ' on' : ''}" onclick="App.setFour(true)"><span class="fourp">${H(P.parse(SAMPLE), { sm: true })}</span><span><b>Tryb Dzidziuniowy 💖</b><br><span class="small">Każdy znaczek ma swój kolor: tak będzie Ci łatwiej na początku odróżniać kolory!</span></span></button>
+        <button class="dk${!p.four ? ' on' : ''}" onclick="App.setFour(false)"><span class="two">${H(P.parse(SAMPLE), { sm: true })}</span><span><b>Klasyczny</b><br><span class="small">2 kolory: czerwony i czarny</span></span></button>
+      </div>
       <div class="lbl">Tył karty</div>
       <div class="backs">${BACKS.map(([id, name]) => `<button class="bk${p.back === id ? ' on' : ''}" onclick="App.setBack('${id}')">
         <span class="card back" style="--back:url(backs/${id}.svg)"></span><span>${name}</span></button>`).join('')}</div>
-      <div class="lbl">Kolory znaczków</div>
-      <div class="decks">
-        <button class="dk${!p.four ? ' on' : ''}" onclick="App.setFour(false)"><span class="two">${H(P.parse(SAMPLE), { sm: true })}</span><span>Klasyczne: 2 kolory</span></button>
-        <button class="dk${p.four ? ' on' : ''}" onclick="App.setFour(true)"><span class="fourp">${H(P.parse(SAMPLE), { sm: true })}</span><span>4 kolory: łatwiej odróżnić ♣ od ♠ i ♦ od ♥</span></button>
-      </div>
       <button class="btn" onclick="App.closeSettings()">Gotowe ✨</button></div>`;
   }
   function settings() {
@@ -181,7 +181,7 @@ const App = (function () {
          <div class="warn">⚠️ <b>Pułapka!</b> W kartach <b>„kolor” to znaczek</b>, a nie czerwony czy czarny.<br>
          ♥ kier i ♦ karo są <b>oba czerwone</b>, ale to <b>dwa różne kolory</b>! Tak samo ♠ i ♣.</div>
          <p>Żaden kolor nie jest lepszy od innego. Kier nie bije pika. 😉</p>
-         <p class="small">💡 Jeśli ♥ i ♦ będą Ci się mylić, w „🎴 Wygląd kart” możesz włączyć 4 kolory: wtedy ♦ są niebieskie, a ♣ zielone.</p>`,
+         <p class="small">💡 Na start masz włączony <b>Tryb Dzidziuniowy</b>: ♦ są niebieskie, a ♣ zielone, żeby łatwiej było je odróżnić. Można to zmienić w <b>Ustawieniach</b> (kotek-mechanik 😼🔧 na stronie głównej).</p>`,
         `<h2>Która karta wyższa? ⬆️</h2><p>Od najniższej do najwyższej:</p>
          <div class="row-cards">${P.parse('2s 3h 4c 5d 6s 7h 8c 9d Ts Jh Qc Kd As').map(c => C(c, { sm: true })).join('')}</div>
          <p><b>J</b> = walet, <b>Q</b> = dama, <b>K</b> = król, <b>A</b> = as.</p>
@@ -294,6 +294,7 @@ const App = (function () {
       const done = LESSONS.filter(l => prog[l.id]).length;
       $app().innerHTML = `
       <section class="hero panel">
+        <button class="mech" onclick="App.settings()" aria-label="Ustawienia"><span class="mech-ico">😼<span class="wrench">🔧</span></span><span class="mech-lbl">Ustawienia</span></button>
         <div class="hero-cat">😸</div>
         <div><h1>Cześć, Dzidziunia! 💖</h1>
         <p>Nauczymy się grać w <b>Texas Hold'em</b>. Najpierw kilka krótkich lekcji z klikaniem, a potem siadamy do różowego stołu z kotem Bambkiem, psem Kleszczem i suczką Suzie.</p>
@@ -305,7 +306,6 @@ const App = (function () {
           <div class="em">${l.em}</div><div class="lt">${i + 1}. ${l.title}</div><div class="small">${l.sub}</div>
           <div class="lp">${p ? `⭐ ${p.score}/${p.total}` : 'Zacznij ▶'}</div></div>`;
       }).join('')}
-        <div class="lcard" onclick="App.settings()"><div class="em">🎴</div><div class="lt">Wygląd kart</div><div class="small">Wybierz cętki, które lubisz</div><div class="lp">Zmień ▶</div></div>
         <div class="lcard table-card" onclick="App.table()"><div class="em">🐱🃏🐶</div><div class="lt">Do stołu!</div><div class="small">Zagraj z kotem i psem</div><div class="lp">Graj ▶</div></div>
       </div>`;
     });
