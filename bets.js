@@ -1,0 +1,254 @@
+/* Lekcja „Zakłady” krok po kroku: 4 miejsca przy stole */
+const Bets = (function () {
+  const P = Poker;
+  const cs = s => P.parse(s);
+  const WHO = { 0: ['Dzidziunia', '💖'], 1: ['Bambek', '😼'], 2: ['Kleszcz', '🐶'], 3: ['Suzie', '🐩'] };
+  const INTRO = 'Każdy ma <b>żetony</b> 🪙. Żeby <b>grać dalej</b> w rozdaniu, trzeba dorzucać żetony na środek, do <b>puli</b>. Kto wygra rozdanie, zgarnia całą pulę!';
+
+  const SCEN = [
+    {
+      id: 'dealer', title: '🎩 Jesteś dealerem', dealer: 0, hero: 'Kh Qh', board: 'Qs 7d 2c',
+      steps: [
+        { text: INTRO, btn: 'Zaczynamy! 🪙' },
+        { text: 'Widzisz krążek <span class="dbtn inline">D</span>? To <b>przycisk dealera</b>. Teraz leży przy Tobie, więc <b>Ty jesteś dealerem</b>! 🎩<br>Dealer <b>nic nie płaci</b> na start. Ale ktoś musi…' },
+        { do: [['post', 1, 10]], act: 1, text: 'Osoba po <b>lewej</b> od dealera to <b>mała ciemna</b> (small blind). Bambek musi dorzucić <b>10</b>, jeszcze zanim zobaczy karty.' },
+        { do: [['post', 2, 20]], act: 2, text: 'Następna osoba to <b>duża ciemna</b> (big blind). Kleszcz dorzuca <b>20</b>.<br>Dzięki tym dwóm stawkom w puli od razu coś jest, i jest o co walczyć!' },
+        { do: [['deal']], text: 'Rozdajemy karty! Masz <b>K♥ Q♥</b>, całkiem ładne 😊' },
+        { do: [['call', 3]], act: 3, text: 'Pierwsza mówi osoba <b>po lewej od dużej ciemnej</b>, czyli Suzie. Najwyższa stawka to 20, więc żeby grać dalej, Suzie musi dać tyle samo. Suzie <b>sprawdza</b>: dorzuca 20.' },
+        { act: 0, text: 'Teraz Ty! Najwyższa stawka to <b>20</b>, a Ty jeszcze nic nie dałaś.',
+          q: { prompt: 'Co robisz, żeby grać dalej?', opts: ['Sprawdzam: dorzucam 20', 'Czekam ✋', 'Pas 🏳️'], a: 0,
+            ok: 'Tak! Żeby grać dalej, <b>dorównujesz do 20</b>. Czekać można tylko wtedy, gdy nie musisz nic dopłacać.',
+            no: 'Czekać możesz tylko wtedy, gdy <b>nie musisz nic dopłacać</b>, a tu jest stawka 20. Pas też się da, ale wtedy wypadasz z gry, a masz fajne karty! Dorzucamy 20.',
+            then: [['call', 0]] } },
+        { do: [['call', 1]], act: 1, text: 'Bambek dał już 10 (mała ciemna). Żeby grać dalej, <b>dopłaca tylko 10</b>, do 20.' },
+        { do: [['check', 2]], act: 2, text: 'Kleszcz dał już 20 (duża ciemna) i nikt nie podbił, więc <b>nic nie musi dopłacać</b>. Mówi <b>czekam</b> ✋' },
+        { do: [['collect']], text: 'Wszyscy dali po 20, więc runda zakładów się kończy. Żetony jadą na środek, do <b>puli</b> 🪙' },
+        { do: [['flop']], banner: 'FLOP!', text: 'Flop: <b>Q♠ 7♦ 2♣</b>. Masz <b>parę dam</b>! 👑<br>Po flopie zaczyna osoba po lewej od dealera: Bambek, potem Kleszcz, Suzie… a <b>Ty mówisz na końcu</b>, bo jesteś dealerem. Widzisz, co zrobili wszyscy!' },
+        { do: [['check', 1], ['check', 2], ['check', 3]], text: 'Bambek czeka ✋, Kleszcz czeka ✋, Suzie czeka ✋. Nikt nic nie postawił!' },
+        { act: 0, text: 'Twoja kolej. Wszyscy czekali, a Ty masz parę dam.',
+          q: { prompt: 'Co robisz?', opts: ['Stawiam 40 💪', 'Pas 🏳️'], a: 0,
+            ok: 'Brawo! Z mocną parą <b>stawiasz</b>. Teraz inni muszą dopłacić 40, jeśli chcą grać dalej.',
+            no: 'Pas, kiedy <b>nikt nic nie postawił</b>, to wyrzucanie kart za darmo! Z parą dam warto <b>postawić</b>.',
+            then: [['bet', 0, 40]] } },
+        { do: [['fold', 1], ['call', 2], ['fold', 3]], text: 'Bambek <b>pasuje</b> 🏳️, Kleszcz <b>sprawdza</b> 40, Suzie <b>pasuje</b> 🏳️.<br>Kto spasował, odpada z rozdania, a jego żetony zostają w puli.' },
+        { do: [['collect']], end: true, text: 'Do puli! Potem byłby turn i river, a po każdej karcie znowu taka runda zakładów.<br><br><b>Dealer w skrócie:</b><br>✔ na start nic nie płacisz<br>✔ po flopie mówisz <b>ostatnia</b>, więc wiesz, co zrobili inni. Najlepsze miejsce przy stole! 😎' }
+      ]
+    },
+    {
+      id: 'sb', title: '🪙 Jesteś małą ciemną', dealer: 3, hero: '9c 8c', board: 'Kd 5h 2s',
+      steps: [
+        { text: INTRO, btn: 'Zaczynamy! 🪙' },
+        { text: 'Przycisk dealera <span class="dbtn inline">D</span> leży przy Suzie. Ty siedzisz <b>zaraz po jej lewej</b>, więc jesteś <b>małą ciemną</b> (small blind).' },
+        { act: 0, text: 'Mała ciemna musi dorzucić żetony <b>przed zobaczeniem kart</b>. To obowiązkowe!',
+          q: { prompt: 'Ile dorzucasz jako mała ciemna?', opts: ['10', '20', 'Nic'], a: 0,
+            ok: 'Tak! <b>Mała ciemna = 10</b>, a duża ciemna = 20.', no: 'Mała ciemna to <b>10</b> (duża ciemna to 20).',
+            then: [['post', 0, 10]] } },
+        { do: [['post', 1, 20]], act: 1, text: 'Bambek, po Twojej lewej, to <b>duża ciemna</b>: dorzuca <b>20</b>.' },
+        { do: [['deal']], text: 'Rozdajemy karty! Masz <b>9♣ 8♣</b>.' },
+        { do: [['call', 2], ['call', 3]], text: 'Kleszcz mówi pierwszy i <b>sprawdza</b> 20. Suzie też <b>sprawdza</b> 20.' },
+        { act: 0, text: 'Teraz Ty. Najwyższa stawka to <b>20</b>, a Ty dałaś już <b>10</b>.',
+          q: { prompt: 'Ile musisz dopłacić, żeby grać dalej?', opts: ['10', '20', 'Nic'], a: 0,
+            ok: 'Dokładnie! Twoje 10 już leży, więc do 20 <b>dopłacasz tylko 10</b> 🧮', no: 'Pamiętaj, że Twoje 10 już leży na stole! Do 20 brakuje <b>tylko 10</b>.',
+            then: [['call', 0]] } },
+        { do: [['check', 1]], act: 1, text: 'Bambek (duża ciemna) dał już 20, więc nic nie dopłaca: <b>czeka</b> ✋' },
+        { do: [['collect']], text: 'Wszyscy dali po 20. Żetony jadą do <b>puli</b> 🪙' },
+        { do: [['flop']], banner: 'FLOP!', text: 'Flop: <b>K♦ 5♥ 2♠</b>. Nic nie trafiłaś 😕<br>Po flopie zaczyna osoba po lewej od dealera, czyli… <b>Ty!</b> Mała ciemna mówi pierwsza. To trudne, bo nie wiesz jeszcze, co zrobią inni.' },
+        { act: 0, text: 'Nikt jeszcze nic nie postawił.',
+          q: { prompt: 'Nic nie masz. Co robisz?', opts: ['Czekam ✋', 'Pas 🏳️', 'Va banque 🔥'], a: 0,
+            ok: 'Tak! Czekanie <b>nic nie kosztuje</b>. Zobaczmy, co zrobią inni.', no: 'Najlepiej <b>czekać</b>, bo to nic nie kosztuje! Pas za darmo marnuje szansę, a va banque z niczym to szaleństwo 😹',
+            then: [['check', 0]] } },
+        { do: [['bet', 1, 40], ['fold', 2], ['fold', 3]], act: 1, text: 'Bambek <b>stawia 40</b>! Kleszcz i Suzie <b>pasują</b> 🏳️' },
+        { act: 0, text: 'Zostaliście tylko Ty i Bambek. On postawił 40, a Ty masz tylko 9 i 8.',
+          q: { prompt: 'Co robisz?', opts: ['Pas 🏳️', 'Sprawdzam 40', 'Podbijam do 120'], a: 0,
+            ok: 'Mądrze! Bez niczego nie warto płacić 40. Tracisz tylko te 20, które już dałaś 👍', no: 'Szkoda żetonów! Nic nie masz, a Bambek postawił, czyli pewnie coś ma. Tu najlepszy jest <b>pas</b>.',
+            then: [['fold', 0]] } },
+        { do: [['collect'], ['win', 1]], end: true, text: 'Bambek zgarnia pulę bez pokazywania kart 😼<br><br><b>Mała ciemna w skrócie:</b><br>✔ płacisz <b>10</b> przed kartami<br>✔ żeby grać dalej, dopłacasz już tylko 10<br>✔ po flopie mówisz <b>pierwsza</b>, a to trudne miejsce, więc graj ostrożnie!' }
+      ]
+    },
+    {
+      id: 'bb', title: '💰 Jesteś dużą ciemną', dealer: 2, hero: 'Js 4d', board: 'Jd 9c 3h',
+      steps: [
+        { text: INTRO, btn: 'Zaczynamy! 🪙' },
+        { text: 'Dealerem <span class="dbtn inline">D</span> jest Kleszcz. Suzie siedzi po jego lewej, więc jest <b>małą ciemną</b>. A Ty siedzisz zaraz za nią, więc jesteś <b>dużą ciemną</b> (big blind)!' },
+        { do: [['post', 3, 10]], act: 3, text: 'Suzie dorzuca <b>10</b> jako mała ciemna.' },
+        { act: 0, text: 'Teraz Ty, jeszcze przed kartami!',
+          q: { prompt: 'Ile dorzucasz jako duża ciemna?', opts: ['20', '10', 'Nic'], a: 0,
+            ok: 'Tak! <b>Duża ciemna = 20</b>, dwa razy tyle co mała.', no: 'Duża ciemna to <b>20</b>, dwa razy tyle co mała (10).',
+            then: [['post', 0, 20]] } },
+        { do: [['deal']], text: 'Rozdajemy karty! Masz <b>J♠ 4♦</b>. Takie sobie…' },
+        { do: [['call', 1], ['call', 2], ['call', 3]], text: 'Bambek <b>sprawdza</b> 20. Kleszcz <b>sprawdza</b> 20. Suzie miała już 10, więc <b>dopłaca 10</b>.' },
+        { act: 0, text: 'Wszyscy dorównali do 20. Ty dałaś już 20 jako duża ciemna.',
+          q: { prompt: 'Musisz coś dopłacać?', opts: ['Nie, czekam ✋', 'Tak, dorzucam 20', 'Pasuję 🏳️'], a: 0,
+            ok: 'Tak! Masz już 20, tyle co wszyscy. Możesz <b>czekać</b> i zobaczyć flop za darmo 🎉', no: 'Nic nie musisz dopłacać, bo Twoje 20 już leży, a nikt nie dał więcej. Możesz <b>czekać</b>! Pas teraz to szkoda, flop masz za darmo.',
+            then: [['check', 0]] } },
+        { do: [['collect']], text: 'Wszyscy po 20. Do <b>puli</b>! 🪙' },
+        { do: [['flop']], banner: 'FLOP!', text: 'Flop: <b>J♦ 9♣ 3♥</b>. Masz <b>parę waletów</b>, najwyższą parę na stole! 💪<br>Po flopie zaczyna Suzie (po lewej od dealera), potem Ty.' },
+        { do: [['check', 3]], act: 3, text: 'Suzie <b>czeka</b> ✋' },
+        { act: 0, text: 'Twoja kolej. Nikt nic nie postawił, a Ty masz parę waletów.',
+          q: { prompt: 'Co robisz?', opts: ['Stawiam 40 💪', 'Pas 🏳️'], a: 0,
+            ok: 'Super! Z parą waletów warto <b>postawić</b>.', no: 'Pas, kiedy nikt nic nie postawił, to oddawanie kart za darmo! Z parą waletów <b>stawiamy</b>.',
+            then: [['bet', 0, 40]] } },
+        { do: [['fold', 1], ['bet', 2, 120]], act: 2, text: 'Bambek pasuje 🏳️. Ale Kleszcz <b>podbija do 120</b>! 😮<br>Podbić znaczy postawić <b>więcej</b> niż poprzednia osoba. Teraz każdy, kto chce grać dalej, musi dorównać do 120.' },
+        { do: [['fold', 3]], act: 3, text: 'Suzie nie chce płacić 120 i <b>pasuje</b> 🏳️' },
+        { act: 0, text: 'Kleszcz podbił do <b>120</b>. Ty dałaś już <b>40</b>.',
+          q: { prompt: 'Ile musisz dopłacić, żeby grać dalej?', opts: ['80', '120', '40'], a: 0,
+            ok: 'Brawo za liczenie! 120 − 40 = <b>80</b> 🧮', no: 'Twoje 40 już leży na stole! Do 120 brakuje <b>80</b>.',
+            then: [['call', 0]] } },
+        { do: [['collect']], end: true, text: 'Dopłaciłaś 80. Do puli! Potem byłby turn i river.<br><br><b>Duża ciemna w skrócie:</b><br>✔ płacisz <b>20</b> przed kartami<br>✔ jeśli nikt nie podbił, <b>nic nie dopłacasz</b> i możesz czekać<br>✔ przed flopem mówisz <b>ostatnia</b><br>✔ gdy ktoś podbija, dopłacasz tylko <b>różnicę</b>' }
+      ]
+    },
+    {
+      id: 'utg', title: '😌 Zwykłe miejsce', dealer: 1, hero: 'Ad Ac', board: '',
+      steps: [
+        { text: INTRO, btn: 'Zaczynamy! 🪙' },
+        { text: 'Dealerem <span class="dbtn inline">D</span> jest Bambek. Kleszcz to <b>mała ciemna</b>, Suzie to <b>duża ciemna</b>.<br>A Ty? Nie masz <b>żadnej</b> specjalnej roli, więc na start nic nie płacisz 😌' },
+        { do: [['post', 2, 10], ['post', 3, 20]], text: 'Kleszcz dorzuca <b>10</b>, Suzie dorzuca <b>20</b>.' },
+        { do: [['deal']], text: 'Rozdajemy karty! Masz… <b>dwa asy</b>!!! 🔥🔥' },
+        { act: 0, text: 'Mówisz <b>pierwsza</b>, bo siedzisz zaraz po lewej od dużej ciemnej. Najwyższa stawka to <b>20</b>.',
+          q: { prompt: 'Co musisz zrobić, żeby zostać w grze?', opts: ['Dorzucić co najmniej 20', 'Nic, czekam ✋', 'Dorzucić 10'], a: 0,
+            ok: 'Tak! Kto nie jest ciemną, musi <b>dorównać do dużej ciemnej</b>, czyli dać 20. Albo więcej, jeśli chcesz podbić!', no: 'Czekać nie możesz, bo jest już stawka 20 (duża ciemna). Żeby grać dalej, trzeba dorzucić <b>co najmniej 20</b>.' } },
+        { act: 0, text: 'Masz dwa asy, <b>najlepszą rękę startową</b>!',
+          q: { prompt: 'Co wybierasz?', opts: ['Podbijam do 60 💪', 'Sprawdzam 20', 'Pas 🏳️'], a: 0,
+            ok: 'Świetnie! Z najlepszymi kartami warto <b>podbić</b>: inni muszą zapłacić więcej, żeby grać dalej.', no: 'Z dwoma asami warto <b>podbić</b>, niech inni płacą więcej! Sprawdzić też można, ale szkoda takich kart. A pas z asami… Jeeezu, Dzidziuś! 😹',
+            then: [['bet', 0, 60]] } },
+        { do: [['fold', 1], ['call', 2], ['fold', 3]], text: 'Bambek <b>pasuje</b>. Kleszcz miał już 10, więc <b>dopłaca 50</b> do 60. Suzie miała 20, ale nie chce dopłacać 40 i <b>pasuje</b>. Jej 20 zostaje w puli!' },
+        { do: [['collect']], end: true, text: 'Do puli! Sporo w niej, i to dzięki Twojemu podbiciu 😎<br><br><b>Zwykłe miejsce w skrócie:</b><br>✔ na start <b>nic nie płacisz</b><br>✔ ale żeby grać, musisz <b>dorównać do dużej ciemnej</b> (20)<br>✔ z dobrymi kartami możesz <b>podbić</b>' }
+      ]
+    }
+  ];
+
+  /* ---------- silnik stanu ---------- */
+  const role = (sc, seat) => {
+    const d = sc.dealer;
+    if (seat === d) return 'D';
+    if (seat === (d + 1) % 4) return 'MC';
+    if (seat === (d + 2) % 4) return 'DC';
+    return '';
+  };
+  function init() { return { chips: [1000, 1000, 1000, 1000], bet: [0, 0, 0, 0], pot: 0, folded: [], last: ['', '', '', ''], dealt: false, board: 0, winner: -1 }; }
+  function apply(st, acts, sc) {
+    const s = JSON.parse(JSON.stringify(st));
+    for (const [t, seat, amt] of acts || []) {
+      const max = Math.max(...s.bet);
+      if (t === 'post') { s.chips[seat] -= amt; s.bet[seat] += amt; s.last[seat] = (role(sc, seat) === 'MC' ? 'Mała ciemna ' : 'Duża ciemna ') + amt; }
+      if (t === 'call') { const d = max - s.bet[seat]; s.chips[seat] -= d; s.bet[seat] += d; s.last[seat] = s.bet[seat] > d && d > 0 ? `Dopłaca ${d}` : `Sprawdzam ${d}`; }
+      if (t === 'check') s.last[seat] = 'Czekam ✋';
+      if (t === 'bet') { const d = amt - s.bet[seat]; s.chips[seat] -= d; s.bet[seat] = amt; s.last[seat] = max === 0 ? `Stawiam ${amt}` : `Podbijam do ${amt}`; }
+      if (t === 'fold') { s.folded.push(seat); s.last[seat] = 'Pas 🏳️'; }
+      if (t === 'collect') { s.pot += s.bet.reduce((a, b) => a + b, 0); s.bet = [0, 0, 0, 0]; s.last = s.last.map((l, i) => s.folded.includes(i) ? l : ''); }
+      if (t === 'deal') s.dealt = true;
+      if (t === 'flop') s.board = 3;
+      if (t === 'win') { s.chips[seat] += s.pot; s.pot = 0; s.winner = seat; }
+    }
+    return s;
+  }
+  SCEN.forEach(sc => {
+    let st = init();
+    sc.steps.forEach(step => {
+      step.pre = apply(st, step.do, sc);
+      step.post = step.q ? apply(step.pre, step.q.then, sc) : step.pre;
+      st = step.post;
+    });
+  });
+
+  /* ---------- losowanie ---------- */
+  const KEY = 'dzidzia-bets-seen';
+  function pick() {
+    let seen = []; try { seen = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { }
+    let pool = SCEN.map((_, i) => i).filter(i => !seen.includes(i));
+    if (!pool.length) pool = SCEN.map((_, i) => i).filter(i => i !== seen[seen.length - 1]);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function mark(i) {
+    try { let seen = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!seen.includes(i)) seen.push(i); if (seen.length >= SCEN.length) seen = [i]; localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) { }
+  }
+
+  /* ---------- widok ---------- */
+  let S = null, prevShown = null;
+  const sc = () => SCEN[S.sc], step = () => sc().steps[S.i];
+  function start(lesson, i) {
+    if (i === undefined) i = pick();
+    mark(i);
+    S = { lesson, sc: i, i: 0, ans: null, anim: null };
+    prevShown = init();
+    render();
+  }
+  function shown() { const s = step(); return s.q && S.ans !== null ? s.post : s.pre; }
+
+  const badge = r => r === 'D' ? '<span class="dbtn inline">D</span>' : r === 'MC' ? '<span class="rb mc">Mała ciemna</span>' : r === 'DC' ? '<span class="rb dc">Duża ciemna</span>' : '';
+  function betHTML(st, seat) {
+    if (!st.bet[seat]) return '<div class="chipbet empty">&nbsp;</div>';
+    const changed = prevShown && prevShown.bet[seat] !== st.bet[seat];
+    return `<div class="chipbet${changed ? ' pop' : ''}">🪙 ${st.bet[seat]}</div>`;
+  }
+  function oppHTML(st, seat) {
+    const s = step(), folded = st.folded.includes(seat);
+    const cards = st.dealt ? [0, 1].map(k => `<span class="cw ${S.anim === 'deal' ? 'deal-in' : ''}" style="animation-delay:${(k * 4 + seat) * 0.12}s">${P.cardHTML(null, { back: true })}</span>`).join('') : '<span class="card slot"></span><span class="card slot"></span>';
+    const cls = ['opp', s.act === seat ? 'turn' : '', folded ? 'folded' : '', st.winner === seat ? 'win' : ''].join(' ');
+    return `<div class="${cls}"><div class="ohead"><span class="av">${WHO[seat][1]}</span><span class="nm">${WHO[seat][0]}</span></div>
+      <div class="roleline">${badge(role(sc(), seat)) || '&nbsp;'}</div>
+      <div class="cards">${cards}</div><div class="ch">🪙 ${st.chips[seat]}</div>${betHTML(st, seat)}
+      <div class="last">${st.last[seat] || '&nbsp;'}</div></div>`;
+  }
+
+  function render(keep = false) {
+    const s = step(), st = shown(), n = sc().steps.length;
+    const hero = cs(sc().hero), board = sc().board ? cs(sc().board) : [];
+    const mine = st.dealt
+      ? hero.map((c, k) => `<span class="cw ${S.anim === 'deal' ? 'deal-in' : ''}" style="animation-delay:${(k * 4) * 0.12}s">${P.cardHTML(c)}</span>`).join('')
+      : '<span class="card slot"></span><span class="card slot"></span>';
+    const boardHTML = [0, 1, 2, 3, 4].map(k => k < st.board
+      ? `<span class="cw ${S.anim === 'flop' ? 'flip-in' : ''}" style="animation-delay:${k * 0.4}s">${P.cardHTML(board[k])}</span>`
+      : '<span class="card slot"></span>').join('');
+    const potPop = prevShown && prevShown.pot !== st.pot ? ' pop' : '';
+
+    let ctrl;
+    if (s.q) {
+      ctrl = `<div class="gq"><div class="gqp">${s.q.prompt}</div><div class="gopts">${s.q.opts.map((o, k) => {
+        const cls = S.ans === null ? '' : k === s.q.a ? ' right' : k === S.ans ? ' wrong' : '';
+        return `<button class="opt${cls}" ${S.ans !== null ? 'disabled' : ''} onclick="Bets.answer(${k})">${o}</button>`;
+      }).join('')}</div>
+      ${S.ans !== null ? `<div class="feedback ${S.ans === s.q.a ? 'ok' : 'bad'}"><div>${S.ans === s.q.a ? s.q.ok : s.q.no}</div></div>` : ''}</div>`;
+      if (S.ans !== null) ctrl += `<button class="btn wide" onclick="Bets.next()">Dalej →</button>`;
+    } else if (s.end) {
+      ctrl = `<div class="gend"><button class="btn" onclick="Bets.start(${S.lesson})">Inne miejsce ▶</button><button class="btn ghost" onclick="App.quiz(${S.lesson})">Quiz ✏️</button></div>`;
+    } else ctrl = `<button class="btn wide" onclick="Bets.next()">${s.btn || 'Dalej →'}</button>`;
+
+    const txt = x => String(x).replace(/[♠♥♦♣](?!︎)/g, m => m + '︎');
+    App.go(() => {
+      document.getElementById('app').innerHTML = txt(`
+      <div class="table-screen guide bets">
+        <div class="ghead"><button class="link" onclick="App.home()">← Lekcje</button><span>${sc().title} · krok ${S.i + 1}/${n}</span></div>
+        <div class="opps">${[1, 2, 3].map(i => oppHTML(st, i)).join('')}</div>
+        <div class="rail"><div class="felt">
+          ${s.banner ? `<div class="banner ${S.anim === 'flop' ? 'pop' : ''}">${s.banner}</div>` : ''}
+          ${st.board ? `<div class="board">${boardHTML}</div>` : ''}
+          <div class="pot big${potPop}">Pula: <b>${st.pot}</b> 🪙</div>
+        </div></div>
+        <div class="me${s.act === 0 ? ' turn' : ''}${st.folded.includes(0) ? ' folded' : ''}">
+          <div class="mycards">${mine}</div>
+          <div class="myinfo"><div class="nm">💖 Dzidziunia</div><div class="roleline">${badge(role(sc(), 0)) || '<span class="rb none">Bez roli</span>'}</div>
+            <div class="ch">🪙 ${st.chips[0]}</div>${betHTML(st, 0)}<div class="last">${st.last[0] || '&nbsp;'}</div></div>
+        </div>
+        <div class="narr"><div class="ntext">🐾 ${s.text}</div>${ctrl}</div>
+      </div>`);
+    }, 'tablemode', keep);
+    prevShown = st; S.anim = null;
+    if (keep) requestAnimationFrame(() => { const el = document.querySelector('.narr'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'end' }); });
+  }
+
+  function answer(k) {
+    if (S.ans !== null) return;
+    S.ans = k;
+    render(true);
+    App.pet(k === step().q.a);
+  }
+  function next() {
+    S.i++; S.ans = null;
+    const acts = (step().do || []).map(a => a[0]);
+    S.anim = acts.includes('deal') ? 'deal' : acts.includes('flop') ? 'flop' : null;
+    render();
+  }
+
+  return { start, answer, next, _scen: SCEN };
+})();

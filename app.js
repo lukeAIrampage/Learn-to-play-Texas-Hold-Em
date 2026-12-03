@@ -243,7 +243,7 @@ const App = (function () {
       ], times(4, 0).map(genBest7))
     },
     {
-      id: 'zaklady', em: '🪙', icon: 'monety', title: 'Zakłady', sub: 'Pas, czekam, sprawdzam…',
+      id: 'zaklady', em: '🪙', icon: 'monety', title: 'Zakłady', sub: 'Krok po kroku: dealer, ciemne, pula', guide: 'bets',
       slides: [
         `<h2>Ciemne, czyli blindy 🕶️</h2><p>Przycisk <span class="dbtn inline">D</span> (dealer) przechodzi co rozdanie do kolejnej osoby.</p>
          <p>Dwie osoby po jego lewej wpłacają <b>obowiązkowe stawki</b>: <b>małą ciemną</b> (10) i <b>dużą ciemną</b> (20).</p>
@@ -315,6 +315,7 @@ const App = (function () {
 
   let L = null;
   function lesson(i, slide = 0) {
+    if (LESSONS[i].guide === 'bets') return Bets.start(i);
     if (LESSONS[i].guide) return Guide.start(i);
     go(() => {
       L = { i, slide };
@@ -389,7 +390,7 @@ const App = (function () {
     setFour: v => { prefs.set('four', v); settings(); },
     resetProgress: () => {
       if (!confirm('Na pewno wyzerować postępy? Gwiazdki z lekcji znikną.')) return;
-      try { localStorage.removeItem('dzidzia-poker'); localStorage.removeItem('dzidzia-guide-seen'); } catch (e) { }
+      try { ['dzidzia-poker', 'dzidzia-guide-seen', 'dzidzia-bets-seen'].forEach(k => localStorage.removeItem(k)); } catch (e) { }
       closeSettings(); home(); pet(true, true);
     },
     cheer: () => pick(CHEERS)

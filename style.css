@@ -289,3 +289,16 @@ body[data-mode=tablemode] .top nav button { white-space: nowrap; font-size: .8re
 
 .hero-cat img { width: 7.5rem; height: auto; display: block; filter: drop-shadow(0 4px 0 #b0124f66); }
 @media (max-width: 640px) { .hero-cat img { width: 6.5rem; } }
+
+/* lekcja zakładów */
+.roleline { min-height: 1.4em; display: flex; justify-content: center; align-items: center; }
+.myinfo .roleline { justify-content: flex-start; }
+.rb { font-size: .7rem; font-weight: 900; border-radius: 999px; padding: 1px 8px; color: #fff; white-space: nowrap; }
+.rb.mc { background: #ff8fc4; } .rb.dc { background: var(--pink-d); } .rb.none { background: #b8a6b0; }
+.chipbet { font-weight: 900; font-size: .85rem; color: #8a5a00; background: #fff3c4; border: 2px solid var(--gold); border-radius: 999px; padding: 0 8px; margin: 2px auto 0; width: fit-content; }
+.chipbet.empty { background: none; border-color: transparent; }
+.chipbet.pop { animation: chipPop .6s cubic-bezier(.3, 1.8, .5, 1) both; }
+.pot.big { font-size: 1.15rem; padding: 4px 18px; }
+.pot.pop { animation: chipPop .7s cubic-bezier(.3, 1.8, .5, 1) both; }
+.bets .felt { height: clamp(120px, 20vh, 230px); }
+@keyframes chipPop { 0% { transform: scale(.3) translateY(10px); opacity: 0; } 100% { transform: none; opacity: 1; } }
