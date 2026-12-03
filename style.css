@@ -81,7 +81,8 @@ body .two .card.s-c, body.four .two .card.s-c { color: #1b1b1b; } body .two .car
 .hero-cat { font-size: 5rem; animation: bob 2.2s ease-in-out infinite; }
 .lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .lcard { background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 5px 0 var(--pink2); cursor: pointer; border: 3px solid var(--pink3); transition: transform .15s; }
-.lcard:active, .lcard:hover { transform: translateY(-2px) rotate(-.6deg); border-color: var(--pink2); }
+.lcard:active { transform: translateY(-2px) rotate(-.6deg); border-color: var(--pink2); }
+@media (hover: hover) and (pointer: fine) { .lcard:hover { transform: translateY(-2px) rotate(-.6deg); border-color: var(--pink2); } }
 .lcard .em { font-size: 2.4rem; }
 .lcard .lt { font-weight: 900; font-size: 1.2rem; }
 .lcard .lp { margin-top: 8px; color: var(--pink-d); font-weight: 900; }
@@ -117,7 +118,7 @@ body .two .card.s-c, body.four .two .card.s-c { color: #1b1b1b; } body .two .car
 .opt { background: #fff; border: 3px solid var(--pink2); border-radius: 18px; padding: 12px; font: inherit; font-size: 1.15rem; font-weight: 900; color: var(--ink);
   cursor: pointer; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 60px; box-shadow: 0 4px 0 var(--pink3); }
 .opt .card { --cw: clamp(44px, 14.5vw, 84px); }
-.opt:hover:not(:disabled) { border-color: var(--pink); }
+@media (hover: hover) and (pointer: fine) { .opt:hover:not(:disabled) { border-color: var(--pink); } }
 .opt.right { border-color: #22c066; background: #e8fff0; animation: pop .35s; }
 .opt.wrong { border-color: #ff5a5a; background: #fff0f0; animation: shake .35s; }
 .opt:disabled { cursor: default; }

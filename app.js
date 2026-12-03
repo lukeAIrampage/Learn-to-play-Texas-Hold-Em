@@ -268,7 +268,7 @@ const App = (function () {
       ])
     },
     {
-      id: 'start', em: '🧠', title: 'Które karty grać', sub: 'Mądre wybory',
+      id: 'start', em: '🧠', icon: 'wybor', title: 'Które karty grać', sub: 'Mądre wybory',
       slides: [
         `<h2>Nie graj każdej ręki 🧐</h2><p>Nawet zawodowcy <b>pasują większość rozdań</b>. Liczą się dobre karty na start:</p>
          <div class="hrow"><div><b>🔥 Świetne</b><br><span class="small">wysokie pary, as z królem</span></div><div class="hands">${cardsSm('As Ah')}${cardsSm('Kd Ks')}${cardsSm('Ah Kh')}</div></div>
