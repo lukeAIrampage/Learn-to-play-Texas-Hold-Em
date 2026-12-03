@@ -297,7 +297,7 @@ const App = (function () {
       $app().innerHTML = `
       <section class="hero">
         <button class="gearbtn" onclick="App.settings()" aria-label="Ustawienia"><span class="gear">⚙️</span><span class="gear-lbl">Ustawienia</span></button>
-        <div class="hero-cat">😸</div>
+        <div class="hero-cat"><img src="icons/kowboj.svg" alt="Kotek kowboj"></div>
         <div><h1>Cześć, Dzidziunia! 💖</h1>
         <p>Nauczymy się grać w <b>Texas Hold'em</b>. Najpierw kilka krótkich lekcji z klikaniem, a potem siadamy do różowego stołu z kotem Bambkiem, psem Kleszczem i suczką Suzie.</p>
         <p class="small">Ukończone lekcje: ${done}/${LESSONS.length} ${'⭐'.repeat(done)}</p></div>

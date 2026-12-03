@@ -286,3 +286,6 @@ body[data-mode=tablemode] .top nav button { white-space: nowrap; font-size: .8re
 @keyframes grow { from { width: 0; } }
 @keyframes fadeIn { from { opacity: 0; } }
 @keyframes fall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(110vh) rotate(540deg); opacity: .8; } }
+
+.hero-cat img { width: 7.5rem; height: auto; display: block; filter: drop-shadow(0 4px 0 #b0124f66); }
+@media (max-width: 640px) { .hero-cat img { width: 6.5rem; } }
