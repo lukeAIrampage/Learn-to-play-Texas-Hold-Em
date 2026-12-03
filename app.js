@@ -371,16 +371,19 @@ const App = (function () {
   /* ---------- ekrany ---------- */
   function go(fn, mode = '', keep = false) { if (typeof Table !== 'undefined') Table.leave(); $app().className = mode; document.body.dataset.mode = mode; const y = window.scrollY; fn(); window.scrollTo(0, keep ? y : 0); }
 
+  // Dzień dobry od 3:00, dobry wieczór od 18:00
+  function greet(d = new Date()) { const h = d.getHours(); return h >= 3 && h < 18 ? 'Dzień dobry' : 'Dobry wieczór'; }
   function home() {
     go(() => {
       const prog = store.get();
       const done = LESSONS.filter(l => prog[l.id]).length;
       $app().innerHTML = `<section class="home2">
         <div class="h2-top">
-          <div><div class="h2-hi">Cześć, Dzidziunia! 💖</div><div class="h2-sub">Ukończone lekcje: ${done} z ${LESSONS.length}</div></div>
+          <div><div class="h2-hi">${greet()}, Dzidziunia! 💖</div><div class="h2-sub">Bluff n' Purr · nauka pokera</div></div>
           <button class="h2-gear" onclick="App.settings()" aria-label="Ustawienia"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         </div>
-        <div class="sec-h"><h2>Samouczki</h2><span>${done}/${LESSONS.length}</span></div>
+        <div class="sec-h"><h2>Samouczki</h2><span>${done} z ${LESSONS.length} ukończone</span></div>
+        <div class="hprog" role="progressbar" aria-valuemin="0" aria-valuemax="${LESSONS.length}" aria-valuenow="${done}"><span style="width:${Math.round(done / LESSONS.length * 100)}%"></span></div>
         <div class="hrail">${LESSONS.map((l, i) => {
           const p = prog[l.id];
           return `<button class="rcard${p ? ' done' : ''}" style="background-image:url(art/${l.id}.jpg)" onclick="App.lesson(${i})">
