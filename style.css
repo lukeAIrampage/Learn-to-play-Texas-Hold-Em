@@ -21,10 +21,11 @@ b { font-weight: 900; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: var(--hdr); padding: 0 12px;
   background: url(leopard.svg) 0 0 / 100px; box-shadow: 0 3px 0 var(--pink), 0 6px 14px #0004; position: sticky; top: 0; z-index: 30; }
 .brand { font-family: var(--display); font-weight: 800; font-size: 1.25rem; color: #fff; cursor: pointer; white-space: nowrap;
-  -webkit-text-stroke: 1px var(--brown); text-shadow: 0 2px 0 var(--pink-d), 0 0 8px var(--brown); }
+  text-shadow: 1.5px 0 0 var(--brown), -1.5px 0 0 var(--brown), 0 1.5px 0 var(--brown), 0 -1.5px 0 var(--brown),
+    1px 1px 0 var(--brown), -1px -1px 0 var(--brown), 1px -1px 0 var(--brown), -1px 1px 0 var(--brown), 0 3px 0 var(--pink-d); letter-spacing: .01em; }
 .top nav { display: flex; gap: 6px; }
 .top nav button { white-space: nowrap; font: inherit; font-weight: 800; font-size: .9rem; border: 2px solid var(--brown); border-radius: 999px; padding: 4px 12px; background: #fff; color: var(--pink-d); cursor: pointer; box-shadow: 0 2px 0 var(--brown); }
-main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
 
 /* ---------- buttons ---------- */
 .btn { background: var(--pink); color: #fff; border: 0; border-radius: 18px; padding: 12px 18px; font: inherit; font-weight: 900; font-size: 1.05rem;
@@ -109,7 +110,7 @@ body.four .card.s-d, .fourp .card.s-d { color: #1a5fd8; }
 .big-em { font-size: 4.5rem; animation: bob 2s ease-in-out infinite; }
 
 /* ---------- table ---------- */
-main.tablemode { max-width: min(980px, 100%); padding: 6px 6px 4px; }
+main.tablemode { max-width: min(980px, 100%); padding: 6px 6px calc(4px + env(safe-area-inset-bottom)); }
 body[data-mode=tablemode] { --hdr: 46px; }
 body[data-mode=tablemode] .brand { font-size: 1rem; }
 body[data-mode=tablemode] .top nav button { white-space: nowrap; font-size: .8rem; padding: 2px 9px; }
