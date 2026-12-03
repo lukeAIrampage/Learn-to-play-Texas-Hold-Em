@@ -38,14 +38,23 @@ const App = (function () {
     ['miedziana', 'Miedziana'], ['gepard', 'Gepard']
   ];
   const prefs = {
-    get() { try { return Object.assign({ back: 'rozowe-cetki', four: true, sound: true }, JSON.parse(localStorage.getItem('dzidzia-prefs') || '{}')); } catch (e) { return { back: 'rozowe-cetki', four: true, sound: true }; } },
+    get() { try { return Object.assign({ back: 'rozowe-cetki', four: true, sound: true, theme: 'light' }, JSON.parse(localStorage.getItem('dzidzia-prefs') || '{}')); } catch (e) { return { back: 'rozowe-cetki', four: true, sound: true }; } },
     set(k, v) { const p = prefs.get(); p[k] = v; try { localStorage.setItem('dzidzia-prefs', JSON.stringify(p)); } catch (e) { } applyPrefs(p); }
   };
   function applyPrefs(p = prefs.get()) {
     document.documentElement.style.setProperty('--back', `url(backs/${p.back}.svg)`);
     document.body.classList.toggle('four', !!p.four);
     if (typeof Sound !== 'undefined') Sound.setEnabled(p.sound !== false);
+    applyTheme(p);
   }
+  const darkMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme(p = prefs.get()) {
+    const dark = p.theme === 'dark' || (p.theme === 'auto' && darkMQ && darkMQ.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const m = document.querySelector('meta[name=theme-color]');
+    if (m) m.setAttribute('content', dark ? '#160d14' : '#ff3d8f');
+  }
+  if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener('change', () => applyTheme());
   const SAMPLE = 'Ah Ks Qd Jc';
   function settingsHTML() {
     const p = prefs.get();
@@ -59,6 +68,9 @@ const App = (function () {
       <div class="lbl">Tył karty</div>
       <div class="backs">${BACKS.map(([id, name]) => `<button class="bk${p.back === id ? ' on' : ''}" onclick="App.setBack('${id}')">
         <span class="card back" style="--back:url(backs/${id}.svg)"></span><span>${name}</span></button>`).join('')}</div>
+      <div class="lbl">Wygląd</div>
+      <div class="themes">${[['light', '☀️', 'Jasny'], ['dark', '🌙', 'Ciemny'], ['auto', '📱', 'Jak w telefonie']].map(([id, ic, name]) =>
+        `<button class="th${(p.theme || 'light') === id ? ' on' : ''}" onclick="App.setTheme('${id}')"><span class="th-ico">${ic}</span><b>${name}</b></button>`).join('')}</div>
       <div class="lbl">Dźwięki</div>
       <div class="decks snd">
         <button class="dk${p.sound !== false ? ' on' : ''}" onclick="App.setSound(true)"><span class="rs-ico">🔊</span><span><b>Włączone</b><br><span class="small">Klik, karty, żetony i brawa</span></span></button>
@@ -363,26 +375,19 @@ const App = (function () {
     go(() => {
       const prog = store.get();
       const done = LESSONS.filter(l => prog[l.id]).length;
-      $app().innerHTML = `
-      <section class="hero">
-        <button class="gearbtn" onclick="App.settings()" aria-label="Ustawienia"><span class="gear">⚙️</span><span class="gear-lbl">Ustawienia</span></button>
-        <div class="hero-cat"><img src="icons/kowboj.svg" alt="Kotek kowboj"></div>
-        <div><h1>Cześć, Dzidziunia! 💖</h1>
-        <p>Nauczymy się grać w <b>Texas Hold'em</b>. Najpierw kilka krótkich lekcji z klikaniem, a potem siadamy do różowego stołu z kotem Bambkiem, psem Kleszczem i suczką Suzie.</p>
-        <p class="small">Ukończone lekcje: ${done}/${LESSONS.length} ${'⭐'.repeat(done)}</p></div>
-      </section>
-      <div class="lessons tiles">${LESSONS.map((l, i) => {
-        const p = prog[l.id];
-        const next = !p && LESSONS.findIndex(x => !prog[x.id]) === i;
-        return `<button class="ltile${p ? ' done' : ''}${next ? ' next' : ''}" style="background-image:url(art/${l.id}.jpg)" onclick="App.lesson(${i})">
-          <span class="lt-num">${i + 1}</span>
-          ${p ? `<span class="lt-done">★ ${p.score}/${p.total}</span>` : next ? '<span class="lt-done lt-next">Następna</span>' : ''}
-          <span class="lt-txt"><b>${l.title}</b><span>${l.sub}</span></span></button>`;
-      }).join('')}
-        <button class="ttile" style="background-image:url(art/stol.jpg)" onclick="App.table()">
-          <span class="lt-txt"><b>Do stołu!</b><span>Bambek, Kleszcz i Suzie już czekają</span></span>
-          <span class="tt-go">Graj ▶</span></button>
-      </div>`;
+      $app().innerHTML = `<section class="home2">
+        <div class="h2-top">
+          <div><div class="h2-hi">Cześć, Dzidziunia! 💖</div><div class="h2-sub">Ukończone lekcje: ${done} z ${LESSONS.length}</div></div>
+          <button class="h2-gear" onclick="App.settings()" aria-label="Ustawienia"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        </div>
+        <div class="sec-h"><h2>Samouczki</h2><span>${done}/${LESSONS.length}</span></div>
+        <div class="hrail">${LESSONS.map((l, i) => {
+          const p = prog[l.id];
+          return `<button class="rcard${p ? ' done' : ''}" style="background-image:url(art/${l.id}.jpg)" onclick="App.lesson(${i})">
+            <span class="rc-lbl"><b>${l.title}</b><span>${p ? `★ ${p.score}/${p.total}` : i + 1}</span></span></button>`;
+        }).join('')}</div>
+        <button class="leo-btn" onclick="App.table()"><span class="leo-in"><span><b>Do stołu</b><small>Zagraj z Bambkiem, Kleszczem i Suzie</small></span><span class="leo-go">▶</span></span></button>
+      </section>`;
     });
   }
 
@@ -396,7 +401,7 @@ const App = (function () {
       $app().innerHTML = `<div class="lesson2${les.classic ? ' classic' : ''}">
         <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">${slide + 1}/${n}</span></div>
         <div class="gtitle">${les.icon ? `<img class="ichip big" src="icons/${les.icon}.svg" alt="">` : les.em} ${les.title}</div>
-        <div class="lcardx" key="${slide}">${slideHTML(les.slides[slide])}</div>
+        <div class="lcardx" key="${slide}">${slide === 0 ? `<div class="l-art" style="background-image:url(art/${les.id}.jpg)"></div>` : ''}${slideHTML(les.slides[slide])}</div>
         <div class="dots">${les.slides.map((_, k) => `<span class="${k === slide ? 'on' : ''}"></span>`).join('')}</div>
         <div class="nav2">
           ${slide > 0 ? `<button class="btn ghost" onclick="App.lesson(${i},${slide - 1})">←</button>` : ''}
@@ -468,6 +473,7 @@ const App = (function () {
     home, lesson, quiz, answer, nextQ, table, pet, settings, closeSettings, applyPrefs, go,
     setBack: id => { prefs.set('back', id); settings(); },
     setFour: v => { prefs.set('four', v); settings(); },
+    setTheme: v => { prefs.set('theme', v); settings(); },
     setSound: v => { prefs.set('sound', v); settings(); if (v) Sound.play('ok'); },
     resetProgress: () => {
       if (!confirm('Na pewno wyzerować postępy? Gwiazdki z lekcji znikną.')) return;
