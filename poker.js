@@ -143,7 +143,7 @@
   function cardHTML(c, opt = {}) {
     if (!c || opt.back) return `<span class="card back${opt.sm ? ' sm' : ''}"></span>`;
     const red = c.s === 'h' || c.s === 'd';
-    return `<span class="card${red ? ' red' : ''}${opt.sm ? ' sm' : ''}${opt.big ? ' big' : ''}"><span class="cr">${rch(c.r)}<br>${SYM[c.s]}</span><span class="cs">${SYM[c.s]}</span></span>`;
+    return `<span class="card s-${c.s}${red ? ' red' : ''}${opt.sm ? ' sm' : ''}${opt.big ? ' big' : ''}"><span class="cr${c.r === 10 ? ' ten' : ''}">${rch(c.r)}</span><span class="cs">${SYM[c.s]}\uFE0E</span></span>`;
   }
   function handHTML(cards, opt = {}) { return `<span class="hand">${cards.map(c => cardHTML(c, opt)).join('')}</span>`; }
   const sortHand = cards => cards.slice().sort((a, b) => b.r - a.r);

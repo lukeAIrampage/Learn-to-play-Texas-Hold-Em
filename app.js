@@ -6,10 +6,10 @@ const App = (function () {
   const cards = s => H(P.parse(s));
   const cardsSm = s => H(P.parse(s), { sm: true });
 
-  const CHEERS = ['Super Dzidzia! Brawo! 🎉', 'Brawo, Dzidziuniu! 💖', 'Dokładnie tak, Dzidzia! 👑', 'Mistrzyni! 🏆', 'Super Dzidzia! Kotek jest dumny! 😻', 'Hau hau! Brawo, Dzidzia! 🐶'];
-  const OOPS = ['Oj Dzidziuniu, nie tym razem 🙈', 'Prawie, Dzidzia! 😿', 'Ups! Spokojnie, dopiero się uczymy 🐾', 'Hmm… nie do końca, Dzidziunia 🙀'];
-  const PETS_HAPPY = [['😻', 'Miau! Brawo!'], ['🐶', 'Hau! Super Dzidzia!'], ['😹', 'Mrrr, mistrzyni!'], ['🐕', '*macha ogonem jak szalony*'], ['🐩', 'Ooo la la! Brawo!'], ['🐱', 'Miau, wiedziałem!'], ['🐶', 'HAU HAU HAU!!!']];
-  const PETS_SAD = [['🙀', 'Miau… następnym razem!'], ['🐶', 'Hau? Spróbuj jeszcze raz!'], ['😿', '*przytula się*'], ['🐕', 'Nie szkodzi! Daj łapę 🐾']];
+  const CHEERS = ['Waauu! Super, Dzidzia! 🎉', 'Ekstra! 💖', 'Brrrawo, Dzidziunia! 👑', 'Mistrzyni! 🏆', 'Dokładnie tak, Dzidzia! ✨', 'Ale jesteś dobra! 😻'];
+  const OOPS = ['Oj Dzidziunia! 🙈', 'Jeeezu, Dzidziuś! 😹', 'Ojojoj… prawie! 🙀', 'Nie tym razem, Dzidzia 😿'];
+  const PETS_HAPPY = [['😻', 'Waauu!'], ['🐶', 'Ekstra!'], ['🐩', 'Brrrawo!'], ['😼', 'Super, Dzidzia!'], ['🐕', 'No proszę! 😍'], ['🐱', 'Mistrzyni!']];
+  const PETS_SAD = [['🙀', 'Oj Dzidziunia!'], ['🐶', 'Jeeezu, Dzidziuś!'], ['😿', 'Ojojoj…'], ['🐩', 'Nic to, następnym razem!']];
 
   let petTimer = null;
   function pet(happy = true, force = false) {
@@ -30,6 +30,42 @@ const App = (function () {
       try { const s = store.get(); const prev = s[id]; if (!prev || score / total >= prev.score / prev.total) s[id] = { score, total }; localStorage.setItem('dzidzia-poker', JSON.stringify(s)); } catch (e) { }
     }
   };
+
+  /* ---------- wygląd kart ---------- */
+  const BACKS = [
+    ['rozowe-cetki', 'Różowe cętki'], ['klasyczna', 'Klasyczna'], ['hot-pink', 'Hot pink'], ['barbie', 'Barbie'],
+    ['lila', 'Lila'], ['teczowa', 'Tęczowa'], ['sniezna', 'Śnieżna pantera'], ['czarno-zlota', 'Czarno-złota'],
+    ['miedziana', 'Miedziana'], ['gepard', 'Gepard']
+  ];
+  const prefs = {
+    get() { try { return Object.assign({ back: 'rozowe-cetki', four: false }, JSON.parse(localStorage.getItem('dzidzia-prefs') || '{}')); } catch (e) { return { back: 'rozowe-cetki', four: false }; } },
+    set(k, v) { const p = prefs.get(); p[k] = v; try { localStorage.setItem('dzidzia-prefs', JSON.stringify(p)); } catch (e) { } applyPrefs(p); }
+  };
+  function applyPrefs(p = prefs.get()) {
+    document.documentElement.style.setProperty('--back', `url(backs/${p.back}.svg)`);
+    document.body.classList.toggle('four', !!p.four);
+  }
+  const SAMPLE = 'Ah Ks Qd Jc';
+  function settingsHTML() {
+    const p = prefs.get();
+    return `<div class="panel sheet" onclick="event.stopPropagation()">
+      <h2>🎴 Wygląd kart</h2>
+      <div class="lbl">Tył karty</div>
+      <div class="backs">${BACKS.map(([id, name]) => `<button class="bk${p.back === id ? ' on' : ''}" onclick="App.setBack('${id}')">
+        <span class="card back" style="--back:url(backs/${id}.svg)"></span><span>${name}</span></button>`).join('')}</div>
+      <div class="lbl">Kolory znaczków</div>
+      <div class="decks">
+        <button class="dk${!p.four ? ' on' : ''}" onclick="App.setFour(false)"><span class="two">${H(P.parse(SAMPLE), { sm: true })}</span><span>Klasyczne: 2 kolory</span></button>
+        <button class="dk${p.four ? ' on' : ''}" onclick="App.setFour(true)"><span class="fourp">${H(P.parse(SAMPLE), { sm: true })}</span><span>4 kolory: łatwiej odróżnić ♣ od ♠ i ♦ od ♥</span></button>
+      </div>
+      <button class="btn" onclick="App.closeSettings()">Gotowe ✨</button></div>`;
+  }
+  function settings() {
+    let m = document.getElementById('settings');
+    if (!m) { m = document.createElement('div'); m.id = 'settings'; m.className = 'modal'; m.onclick = closeSettings; document.body.appendChild(m); }
+    m.innerHTML = settingsHTML();
+  }
+  function closeSettings() { const m = document.getElementById('settings'); if (m) m.remove(); }
 
   /* ---------- pytania ---------- */
   function mkQ({ prompt, show = '', right, wrong, why }) {
@@ -216,6 +252,7 @@ const App = (function () {
           <div class="em">${l.em}</div><div class="lt">${i + 1}. ${l.title}</div><div class="small">${l.sub}</div>
           <div class="lp">${p ? `⭐ ${p.score}/${p.total}` : 'Zacznij ▶'}</div></div>`;
       }).join('')}
+        <div class="lcard" onclick="App.settings()"><div class="em">🎴</div><div class="lt">Wygląd kart</div><div class="small">Wybierz cętki, które lubisz</div><div class="lp">Zmień ▶</div></div>
         <div class="lcard table-card" onclick="App.table()"><div class="em">🐱🃏🐶</div><div class="lt">Do stołu!</div><div class="small">Zagraj z kotem i psem</div><div class="lp">Graj ▶</div></div>
       </div>`;
     });
@@ -290,7 +327,12 @@ const App = (function () {
 
   function table() { go(() => { $app().innerHTML = ''; }, 'tablemode'); Table.init($app()); }
 
-  return { home, lesson, quiz, answer, nextQ, table, pet, cheer: () => pick(CHEERS) };
+  return {
+    home, lesson, quiz, answer, nextQ, table, pet, settings, closeSettings, applyPrefs,
+    setBack: id => { prefs.set('back', id); settings(); },
+    setFour: v => { prefs.set('four', v); settings(); },
+    cheer: () => pick(CHEERS)
+  };
 })();
 
-document.addEventListener('DOMContentLoaded', App.home);
+document.addEventListener('DOMContentLoaded', () => { App.applyPrefs(); App.home(); });
