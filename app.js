@@ -220,7 +220,7 @@ const App = (function () {
       quiz: () => mix(times(3, 0).map(genWhatHand), [genTrap('flush'), genTrap('straight')], times(5, 0).map(genStronger))
     },
     {
-      id: 'rozdanie', em: '🎬', title: 'Rozdanie', sub: 'Flop, turn, river',
+      id: 'rozdanie', em: '🎬', title: 'Rozdanie', sub: 'Zagraj krok po kroku: flop, turn, river', guide: true,
       slides: [
         `<h2>Jak wygląda rozdanie 🎬</h2><ol class="steps">
           <li><b>Rozdanie:</b> każdy dostaje 2 zakryte karty → <i>zakłady</i></li>
@@ -313,6 +313,7 @@ const App = (function () {
 
   let L = null;
   function lesson(i, slide = 0) {
+    if (LESSONS[i].guide) return Guide.start(i);
     go(() => {
       L = { i, slide };
       const les = LESSONS[i], n = les.slides.length;
@@ -381,7 +382,7 @@ const App = (function () {
   function table() { go(() => { $app().innerHTML = ''; }, 'tablemode'); Table.init($app()); }
 
   return {
-    home, lesson, quiz, answer, nextQ, table, pet, settings, closeSettings, applyPrefs,
+    home, lesson, quiz, answer, nextQ, table, pet, settings, closeSettings, applyPrefs, go,
     setBack: id => { prefs.set('back', id); settings(); },
     setFour: v => { prefs.set('four', v); settings(); },
     cheer: () => pick(CHEERS)
