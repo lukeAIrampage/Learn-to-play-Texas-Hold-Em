@@ -44,8 +44,8 @@ const Sound = (function () {
     click: t => { tone(1700, t, 0.035, 'sine', 0.07); tone(850, t, 0.05, 'sine', 0.05); },
     ok: t => { tone(784, t, 0.14, 'sine', 0.13); tone(1047, t + 0.08, 0.16, 'sine', 0.13); tone(1319, t + 0.16, 0.32, 'sine', 0.14); tone(2637, t + 0.16, 0.2, 'sine', 0.03); },
     bad: t => { tone(330, t, 0.2, 'triangle', 0.14, 260); tone(262, t + 0.15, 0.32, 'triangle', 0.13, 196); },
-    deal: t => { noise(t, 0.16, 'bandpass', 1400, 650, 0.07, 0.035, 0.6); tone(190, t + 0.11, 0.07, 'sine', 0.025); },
-    flip: t => { noise(t, 0.07, 'bandpass', 1800, 1100, 0.045, 0.012, 0.7); tone(880, t + 0.01, 0.06, 'sine', 0.022, 660); },
+    deal: t => { noise(t, 0.22, 'lowpass', 900, 420, 0.05, 0.07, 0.4); },
+    flip: t => { noise(t, 0.14, 'lowpass', 1100, 520, 0.035, 0.045, 0.4); },
     chip: t => { for (let i = 0; i < 3; i++) { const tt = t + i * 0.055 + Math.random() * 0.02; tone(2300 + Math.random() * 700, tt, 0.09, 'sine', 0.07); tone(3500 + Math.random() * 900, tt, 0.06, 'sine', 0.04); } },
     cash: t => { for (let i = 0; i < 7; i++) { const tt = t + i * 0.045 + Math.random() * 0.02; tone(2200 + Math.random() * 1200, tt, 0.12, 'sine', 0.06); } SFX.ok(t + 0.3); },
     fold: t => { noise(t, 0.14, 'lowpass', 1200, 400, 0.12); }
