@@ -1,12 +1,12 @@
-/* Stół: Dzidziunia vs Mruczek, Burek i Pani Puszek */
+/* Stół: Dzidziunia vs Bambek, Kleszcz i Suzie */
 const Table = (function () {
   const P = Poker;
   const SB = 10, BB = 20, START = 1000;
   const SEATS = [
     { name: 'Dzidziunia', av: '💖', human: true },
-    { name: 'Mruczek', av: '😼', aggr: 0.2, loose: 0.02 },
-    { name: 'Burek', av: '🐶', aggr: 0.55, loose: 0.06 },
-    { name: 'Pani Puszek', av: '🐩', aggr: 0.35, loose: 0.12 }
+    { name: 'Bambek', av: '😼', aggr: 0.2, loose: 0.02 },
+    { name: 'Kleszcz', av: '🐶', aggr: 0.3, loose: 0.15 },
+    { name: 'Suzie', av: '🐩', aggr: 0.55, loose: 0.05 }
   ];
   let G = null, root = null, active = false, timer = null, pending = null, walkTimer = null;
   const next = i => (i + 1) % 4;
@@ -50,7 +50,7 @@ const Table = (function () {
     G.players.forEach(p => {
       if (p.chips <= 0) {
         p.chips = START; G.refills = (G.refills || 0) + 1;
-        notes.push(p.human ? 'Żetony się skończyły — Burek pożyczył Ci 1000! 🐶💸' : `${p.name} przynosi nowe żetony ${p.av}`);
+        notes.push(p.human ? 'Żetony się skończyły — Kleszcz pożyczył Ci 1000! 🐶💸' : `${p.name} przynosi nowe żetony ${p.av}`);
       }
       Object.assign(p, { hand: [], bet: 0, total: 0, folded: false, allIn: false, acted: false, last: '', win: false, desc: '' });
     });
@@ -62,7 +62,7 @@ const Table = (function () {
     G.currentBet = BB; G.minRaise = BB;
     for (let k = 0; k < 2; k++) G.players.forEach(p => p.hand.push(G.deck.pop()));
     G.toAct = next(bb); G.phase = 'betting';
-    G.msg = notes.join('<br>') || P.pick(['Nowe rozdanie! Powodzenia, Dzidziunia 🍀', 'Tasujemy… rozdajemy! 🃏', 'Karty w drodze! Mruczek już zaciera łapki 😼', 'Burek merda ogonem — nowe rozdanie! 🐶']);
+    G.msg = notes.join('<br>') || P.pick(['Nowe rozdanie! Powodzenia, Dzidziunia 🍀', 'Tasujemy… rozdajemy! 🃏', 'Karty w drodze! Bambek już zaciera łapki 😼', 'Kleszcz merda ogonem — nowe rozdanie! 🐶', 'Suzie poprawia fryzurkę 🐩💅']);
     step();
   }
 
@@ -147,9 +147,12 @@ const Table = (function () {
     const opp = G.players.filter(o => !o.human && !o.folded).length;
     const e = P.equity(me.hand, G.board, opp, 400);
     const toCall = G.currentBet - me.bet, pt = pot(), fair = 1 / (opp + 1);
-    const made = G.board.length
-      ? `Twój układ: <b>${P.describe(P.best(me.hand.concat(G.board)))}</b>`
-      : `Twoje karty: <b>${P.startLabel(me.hand)}</b>`;
+    let made = `Twoje karty: <b>${P.startLabel(me.hand)}</b>`;
+    if (G.board.length) {
+      const ev = P.best(me.hand.concat(G.board));
+      made = `Twój układ: <b>${P.describe(ev)}</b>`;
+      if (ev.cat >= 1 && ev.cat === boardCat(G.board)) made += ' <span class="small">(leży na stole — mają to wszyscy 😉)</span>';
+    }
     let tip;
     if (e > fair * 1.7) tip = toCall > 0 ? 'Mocna ręka! 💪 Podbij albo przynajmniej sprawdź.' : 'Mocna ręka! 💪 Postaw coś — niech inni płacą.';
     else if (toCall <= 0) tip = 'Nic nie kosztuje, więc kliknij <b>Czekam</b> ✋ (nie pasuj za darmo!).';
@@ -160,6 +163,13 @@ const Table = (function () {
         : 'Szanse małe, a stawka wysoka — najlepiej <b>spasować</b> 🏳️ i poczekać na lepsze karty.';
     }
     G.coach = { made, e, tip };
+  }
+
+  function boardCat(board) {
+    if (board.length >= 5) return P.best(board).cat;
+    const cnt = {}; board.forEach(c => cnt[c.r] = (cnt[c.r] || 0) + 1);
+    const v = Object.values(cnt).sort((x, y) => y - x);
+    return v[0] >= 3 ? 3 : v[0] === 2 && v[1] === 2 ? 2 : v[0] === 2 ? 1 : 0;
   }
 
   function winUncontested(w) {
@@ -206,44 +216,52 @@ const Table = (function () {
   function resetPot() { G.players.forEach(p => { p.total = 0; p.bet = 0; }); }
 
   /* ---------- widok ---------- */
-  function seatHTML(p, i) {
-    const face = p.human || (G.reveal && !p.folded);
+  function oppHTML(i) {
+    const p = G.players[i];
+    const face = G.reveal && !p.folded;
     const cards = p.hand.map(c => face ? P.cardHTML(c) : P.cardHTML(null, { back: true })).join('');
-    const turn = (G.humanTurn && i === 0) || G.thinking === i;
-    const cls = ['seat', 'seat-' + i, turn ? 'turn' : '', p.folded ? 'folded' : '', p.win ? 'win' : ''].join(' ');
+    const cls = ['opp', G.thinking === i ? 'turn' : '', p.folded ? 'folded' : '', p.win ? 'win' : ''].join(' ');
     return `<div class="${cls}">
-      <div class="cards">${cards}${i === G.dealer ? '<span class="dbtn" title="Dealer">D</span>' : ''}</div>
-      <div class="pod">
-        <div class="av">${p.av}${G.thinking === i ? '<span class="dots">💭</span>' : ''}</div>
-        <div class="nm">${p.name}</div>
+      <div class="ohead"><span class="av">${p.av}</span><span class="nm">${p.name}</span>${G.thinking === i ? '<span class="think">💭</span>' : ''}</div>
+      <div class="cards">${cards}${i === G.dealer ? '<span class="dbtn">D</span>' : ''}</div>
+      <div class="ch">🪙 ${p.chips}</div>
+      <div class="last">${G.reveal && !p.folded && p.desc ? `<b>${p.desc}</b>` : (p.last || '&nbsp;')}</div>
+    </div>`;
+  }
+
+  function meHTML() {
+    const p = G.players[0];
+    const cls = ['me', G.humanTurn ? 'turn' : '', p.folded ? 'folded' : '', p.win ? 'win' : ''].join(' ');
+    return `<div class="${cls}">
+      <div class="mycards">${p.hand.map(c => P.cardHTML(c)).join('')}${G.dealer === 0 ? '<span class="dbtn">D</span>' : ''}</div>
+      <div class="myinfo">
+        <div class="nm">💖 Dzidziunia</div>
         <div class="ch">🪙 ${p.chips}</div>
-        ${p.bet ? `<div class="bet">w tej rundzie: ${p.bet}</div>` : ''}
-        ${p.last ? `<div class="last">${p.last}</div>` : ''}
-        ${G.reveal && !p.folded && p.desc ? `<div class="desc">${p.desc}</div>` : ''}
+        <div class="last">${G.reveal && !p.folded && p.desc ? `<b>${p.desc}</b>` : (p.last || '&nbsp;')}</div>
+        <div class="tools"><button class="ico" onclick="Table.sheet()">📝 Ściągawka</button><button class="ico" onclick="Table.reset()" title="Nowa gra">🔄</button></div>
       </div>
     </div>`;
   }
 
   function controlsHTML() {
     const me = G.players[0];
-    if (G.phase === 'over') return `<button class="btn big" onclick="Table.deal()">Następne rozdanie ▶</button>`;
+    if (G.phase === 'over') return `<button class="btn wide" onclick="Table.deal()">Następne rozdanie ▶</button>`;
     if (!G.humanTurn) {
-      if (me.folded) return `<div class="waiting">Spasowałaś — patrzymy, kto wygra 👀</div>`;
+      if (me.folded) return `<div class="waiting wide">Spasowałaś — patrzymy, kto wygra 👀</div>`;
       const p = G.thinking >= 0 ? G.players[G.thinking] : null;
-      return `<div class="waiting">${p ? `${p.name} ${p.av} myśli… 🤔` : 'Chwileczkę… 🃏'}</div>`;
+      return `<div class="waiting wide">${p ? `${p.av} ${p.name} myśli… 🤔` : 'Chwileczkę… 🃏'}</div>`;
     }
     const toCall = G.currentBet - me.bet, maxTo = me.bet + me.chips;
-    let b = `<button class="btn gray" onclick="Table.human('fold')">Pas 🏳️</button>`;
+    let b = `<button class="btn gray" onclick="Table.human('fold')">Pas<small>🏳️</small></button>`;
     b += toCall <= 0
-      ? `<button class="btn" onclick="Table.human('call')">Czekam ✋</button>`
-      : `<button class="btn" onclick="Table.human('call')">Sprawdzam ${Math.min(toCall, me.chips)}${toCall >= me.chips ? ' (va banque)' : ''}</button>`;
+      ? `<button class="btn" onclick="Table.human('call')">Czekam<small>✋</small></button>`
+      : `<button class="btn" onclick="Table.human('call')">Sprawdzam<small>${Math.min(toCall, me.chips)}${toCall >= me.chips ? ' · va banque' : ''}</small></button>`;
     if (me.chips > toCall) {
       const minTo = G.currentBet + Math.max(G.minRaise, BB);
-      const potTo = G.currentBet + r10(pot() + toCall);
-      [...new Set([minTo, potTo])].filter(t => t < maxTo).forEach(t => {
-        b += `<button class="btn ghost" onclick="Table.human('raise',${t})">${G.currentBet === 0 ? 'Stawiam' : 'Podbijam do'} ${t}</button>`;
+      [minTo].filter(t => t < maxTo).forEach(t => {
+        b += `<button class="btn ghost" onclick="Table.human('raise',${t})">${G.currentBet === 0 ? 'Stawiam' : 'Podbijam'}<small>${G.currentBet === 0 ? '' : 'do '}${t}</small></button>`;
       });
-      b += `<button class="btn fire" onclick="Table.human('raise',${maxTo})">Va banque ${maxTo} 🔥</button>`;
+      b += `<button class="btn fire" onclick="Table.human('raise',${maxTo})">Va banque<small>🔥 ${maxTo}</small></button>`;
     }
     return b;
   }
@@ -251,42 +269,33 @@ const Table = (function () {
   function coachHTML() {
     if (G.humanTurn && G.coach) {
       const pc = Math.round(G.coach.e * 100);
-      return `<div class="coach"><div class="ct">🐾 Trener mówi:</div>
-        <div>${G.coach.made}</div>
+      return `<div class="coach"><div class="crow"><span>🐾 ${G.coach.made}</span><span class="pc">${pc}%</span></div>
         <div class="meter"><span style="width:${pc}%"></span></div>
-        <div class="small">Szansa na wygraną: ok. ${pc}%</div>
         <div class="tip">${G.coach.tip}</div></div>`;
     }
-    return `<div class="coach muted"><div class="ct">🐾 Trener</div><div>Podpowiem Ci, co zrobić, gdy będzie Twój ruch.</div></div>`;
+    return `<div class="coach muted"><div class="crow"><span>🐾 Trener podpowie, gdy będzie Twój ruch.</span></div></div>`;
   }
 
   function sheetHTML() {
     if (!G.sheet) return '';
     const rows = P.HAND_INFO.map((h, i) => ({ h, i })).reverse().map(({ h, i }) =>
-      `<div class="srow"><b>${10 - i}. ${P.HAND_NAMES[i]}</b>${P.handHTML(P.parse(h.ex), { sm: true })}<span>${h.desc}</span></div>`).join('');
+      `<div class="srow"><div><b>${10 - i}. ${P.HAND_NAMES[i]}</b> <span class="small">${h.desc}</span></div>${P.handHTML(P.parse(h.ex), { sm: true })}</div>`).join('');
     return `<div class="modal" onclick="Table.sheet()"><div class="panel sheet" onclick="event.stopPropagation()">
-      <h2>📝 Ściągawka: układy od najsilniejszego</h2>${rows}
+      <h2>📝 Ściągawka</h2><p class="small">Od najsilniejszego do najsłabszego</p>${rows}
       <button class="btn" onclick="Table.sheet()">Zamknij</button></div></div>`;
   }
 
   function render() {
     if (!active || !root) return;
-    const P_ = G.players;
     root.innerHTML = `
     <div class="table-screen">
-      <div class="tbar">
-        <button class="btn ghost sm" onclick="Table.sheet()">📝 Ściągawka</button>
-        <span class="blinds">Ciemne: ${SB}/${BB}</span>
-        <button class="btn ghost sm" onclick="Table.reset()">🔄 Nowa gra</button>
-      </div>
+      <div class="opps">${[1, 2, 3].map(oppHTML).join('')}</div>
       <div class="rail"><div class="felt">
-        <div class="center">
-          <div class="board">${[0, 1, 2, 3, 4].map(i => G.board[i] ? P.cardHTML(G.board[i]) : '<span class="card slot"></span>').join('')}</div>
-          <div class="pot">Pula: <b>${pot()}</b> 🪙</div>
-        </div>
-        ${P_.map(seatHTML).join('')}
+        <div class="board">${[0, 1, 2, 3, 4].map(i => G.board[i] ? P.cardHTML(G.board[i]) : '<span class="card slot"></span>').join('')}</div>
+        <div class="pot">Pula: <b>${pot()}</b> 🪙</div>
+        <div class="msg">${G.msg}</div>
       </div></div>
-      <div class="msg">${G.msg}</div>
+      ${meHTML()}
       <div class="controls">${controlsHTML()}</div>
       ${coachHTML()}
     </div>${sheetHTML()}`;

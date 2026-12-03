@@ -100,7 +100,7 @@ const App = (function () {
          <div class="suits"><span>♠ pik</span><span class="red">♥ kier</span><span class="red">♦ karo</span><span>♣ trefl</span></div>
          <p>Ważne: <b>żaden kolor nie jest lepszy</b> od innego. Kier nie bije pika. 😉</p>`,
         `<h2>Która karta wyższa? ⬆️</h2><p>Od najniższej do najwyższej:</p>
-         <div class="row-cards">${cardsSm('2s 3h 4c 5d 6s 7h 8c 9d Ts Jh Qc Kd As')}</div>
+         <div class="row-cards">${P.parse('2s 3h 4c 5d 6s 7h 8c 9d Ts Jh Qc Kd As').map(c => C(c, { sm: true })).join('')}</div>
          <p><b>J</b> = walet, <b>Q</b> = dama, <b>K</b> = król, <b>A</b> = as.</p>
          <p>As jest najwyższy. Ma jeden wyjątek: w stricie A-2-3-4-5 udaje jedynkę.</p>`,
         `<h2>O co chodzi w grze? 🎯</h2><p>W Texas Hold'em każda osoba dostaje <b>2 karty</b> tylko dla siebie. Na środek stołu wychodzi <b>5 kart wspólnych</b>.</p>
@@ -123,7 +123,7 @@ const App = (function () {
          <p>Poznamy je od najsłabszego do najsilniejszego. Nie musisz pamiętać wszystkiego, przy stole jest ściągawka 📝</p>`,
         ...[[0, 1, 2, 3], [4, 5, 6], [7, 8, 9]].map((grp, gi) =>
           `<h2>${['Słabsze', 'Średnie', 'Najmocniejsze'][gi]} ${['🐣', '🐱', '🦁'][gi]}</h2>` +
-          grp.map(i => `<div class="hrow"><div><b>${i + 1}. ${P.HAND_NAMES[i]}</b><br><span class="small">${P.HAND_INFO[i].desc}</span></div>${cardsSm(P.HAND_INFO[i].ex)}</div>`).join('')),
+          grp.map(i => `<div class="hrow"><div><b>${i + 1}. ${P.HAND_NAMES[i]}</b><br><span class="small">${P.HAND_INFO[i].desc}</span></div><div class="hands">${cardsSm(P.HAND_INFO[i].ex)}</div></div>`).join('')),
         `<h2>A jak jest remis? 🤝</h2><p>Gdy dwie osoby mają ten sam układ, wygrywa <b>wyższy</b>. Na przykład para króli bije parę siódemek:</p>
          <div class="row-cards">${cardsSm('Kh Kc 9s 6d 3c')} <b>&gt;</b> ${cardsSm('7h 7d As Qc 4s')}</div>
          <p>Jeśli i to jest równe, decyduje najwyższa pozostała karta (tzw. <i>kicker</i>).</p>`
@@ -169,10 +169,10 @@ const App = (function () {
       ],
       quiz: () => mix([
         mkQ({ prompt: 'Nikt jeszcze nic nie postawił w tej rundzie, a Ty nie chcesz dokładać. Co klikasz?', right: 'Czekam ✋', wrong: ['Pas 🏳️', 'Va banque 🔥', 'Podbijam 💪'], why: 'Czekanie nic nie kosztuje. Po co pasować za darmo? 😉' }),
-        mkQ({ prompt: 'Burek postawił 100, a Ty masz bardzo słabe karty. Co najrozsądniej zrobić?', right: 'Pas 🏳️', wrong: ['Va banque 🔥', 'Podbić do 300', 'Sprawdzić, bo szkoda'], why: 'Słabe karty + drogo = pas. Oszczędzasz żetony na lepsze rozdanie.' }),
+        mkQ({ prompt: 'Kleszcz postawił 100, a Ty masz bardzo słabe karty. Co najrozsądniej zrobić?', right: 'Pas 🏳️', wrong: ['Va banque 🔥', 'Podbić do 300', 'Sprawdzić, bo szkoda'], why: 'Słabe karty + drogo = pas. Oszczędzasz żetony na lepsze rozdanie.' }),
         mkQ({ prompt: 'Co to jest „duża ciemna”?', right: 'Obowiązkowa stawka przed rozdaniem', wrong: ['Ciemne okulary dealera 😎', 'Najsilniejsza karta', 'Kara za spóźnienie'], why: 'Duża ciemna (20) i mała ciemna (10) to obowiązkowe stawki dwóch osób po lewej od dealera.' }),
         mkQ({ prompt: 'Co znaczy „sprawdzam”?', right: 'Dokładam tyle, ile postawił ktoś inny', wrong: ['Podglądam karty innych 👀', 'Oddaję karty', 'Liczę żetony'], why: 'Sprawdzam = wyrównuję stawkę i gram dalej.' }),
-        mkQ({ prompt: 'Co to jest pula?', right: 'Wszystkie żetony postawione w rozdaniu', wrong: ['Moje żetony', 'Karty na stole', 'Miska Burka 🐶'], why: 'Pula to wszystko, co wszyscy postawili. Zwycięzca bierze całość.' }),
+        mkQ({ prompt: 'Co to jest pula?', right: 'Wszystkie żetony postawione w rozdaniu', wrong: ['Moje żetony', 'Karty na stole', 'Miska Kleszcza 🐶'], why: 'Pula to wszystko, co wszyscy postawili. Zwycięzca bierze całość.' }),
         mkQ({ prompt: 'Kiedy wygrywasz pulę bez pokazywania kart?', right: 'Gdy wszyscy inni spasują', wrong: ['Nigdy', 'Gdy mam parę', 'Gdy jestem dealerem'], why: 'Jeśli zostaniesz sama, pula jest Twoja, nawet ze słabymi kartami 😼' })
       ])
     },
@@ -180,24 +180,24 @@ const App = (function () {
       id: 'start', em: '🧠', title: 'Które karty grać', sub: 'Mądre wybory',
       slides: [
         `<h2>Nie graj każdej ręki 🧐</h2><p>Nawet zawodowcy <b>pasują większość rozdań</b>. Liczą się dobre karty na start:</p>
-         <div class="hrow"><div><b>🔥 Świetne</b><br><span class="small">wysokie pary, as z królem</span></div>${cardsSm('As Ah')}${cardsSm('Kd Ks')}${cardsSm('Ah Kh')}</div>
-         <div class="hrow"><div><b>👍 Dobre</b><br><span class="small">średnie pary, dwie wysokie karty</span></div>${cardsSm('Tc Td')}${cardsSm('Ad Qs')}${cardsSm('Kc Qc')}</div>
-         <div class="hrow"><div><b>🤔 Takie sobie</b><br><span class="small">małe pary, karty po kolei w jednym kolorze</span></div>${cardsSm('4s 4d')}${cardsSm('9h 8h')}</div>
-         <div class="hrow"><div><b>🙈 Słabe, pas!</b><br><span class="small">niskie i daleko od siebie</span></div>${cardsSm('7c 2d')}${cardsSm('Js 4d')}</div>`,
+         <div class="hrow"><div><b>🔥 Świetne</b><br><span class="small">wysokie pary, as z królem</span></div><div class="hands">${cardsSm('As Ah')}${cardsSm('Kd Ks')}${cardsSm('Ah Kh')}</div></div>
+         <div class="hrow"><div><b>👍 Dobre</b><br><span class="small">średnie pary, dwie wysokie karty</span></div><div class="hands">${cardsSm('Tc Td')}${cardsSm('Ad Qs')}${cardsSm('Kc Qc')}</div></div>
+         <div class="hrow"><div><b>🤔 Takie sobie</b><br><span class="small">małe pary, karty po kolei w jednym kolorze</span></div><div class="hands">${cardsSm('4s 4d')}${cardsSm('9h 8h')}</div></div>
+         <div class="hrow"><div><b>🙈 Słabe, pas!</b><br><span class="small">niskie i daleko od siebie</span></div><div class="hands">${cardsSm('7c 2d')}${cardsSm('Js 4d')}</div></div>`,
         `<h2>Masz trenera! 🐾</h2><p>Przy stole na dole ekranu jest <b>trener</b>. Gdy przyjdzie Twój ruch, powie Ci:</p>
          <ul><li>jaki masz układ,</li><li>ile mniej więcej masz szans na wygraną,</li><li>co warto kliknąć.</li></ul>
-         <p>Na początek słuchaj go, a z czasem zaczniesz to czuć sama. Mruczek i Burek już czekają! 😼🐶</p>`
+         <p>Na początek słuchaj go, a z czasem zaczniesz to czuć sama. Bambek, Kleszcz i Suzie już czekają! 😼🐶🐩</p>`
       ],
       quiz: () => mix([
         mkQ({ prompt: 'Która ręka startowa jest najsilniejsza?', right: cardsSm('As Ah'), wrong: [cardsSm('7c 2d'), cardsSm('Ks 9d'), cardsSm('Jh 4h')], why: 'Para asów to najlepsza możliwa ręka startowa! 🔥' }),
-        mkQ({ prompt: 'Masz 7♣ i 2♦, a Burek podbija. Co robisz?', right: 'Pas 🏳️', wrong: ['Va banque 🔥', 'Podbijam jeszcze wyżej'], why: '7-2 to jedna z najsłabszych rąk w pokerze. Pas i czekamy na lepsze.' }),
+        mkQ({ prompt: 'Masz 7♣ i 2♦, a Suzie podbija. Co robisz?', right: 'Pas 🏳️', wrong: ['Va banque 🔥', 'Podbijam jeszcze wyżej'], why: '7-2 to jedna z najsłabszych rąk w pokerze. Pas i czekamy na lepsze.' }),
         mkQ({ prompt: 'Czy trzeba grać każde rozdanie?', right: 'Nie, pasowanie słabych kart to klucz', wrong: ['Tak, inaczej się nie wygra', 'Tylko gdy jest się dealerem'], why: 'Cierpliwość wygrywa! Grasz dobre karty, słabe oddajesz.' })
       ], times(4, 0).map(genStartHand))
     }
   ];
 
   /* ---------- ekrany ---------- */
-  function go(fn) { if (typeof Table !== 'undefined') Table.leave(); window.scrollTo(0, 0); fn(); }
+  function go(fn, mode = '') { if (typeof Table !== 'undefined') Table.leave(); $app().className = mode; document.body.dataset.mode = mode; window.scrollTo(0, 0); fn(); }
 
   function home() {
     go(() => {
@@ -207,7 +207,7 @@ const App = (function () {
       <section class="hero panel">
         <div class="hero-cat">😸</div>
         <div><h1>Cześć, Dzidziunia! 💖</h1>
-        <p>Nauczymy się grać w <b>Texas Hold'em</b>. Najpierw kilka krótkich lekcji z klikaniem, a potem siadamy do różowego stołu z kotem Mruczkiem, psem Burkiem i Panią Puszek.</p>
+        <p>Nauczymy się grać w <b>Texas Hold'em</b>. Najpierw kilka krótkich lekcji z klikaniem, a potem siadamy do różowego stołu z kotem Bambkiem, psem Kleszczem i suczką Suzie.</p>
         <p class="small">Ukończone lekcje: ${done}/${LESSONS.length} ${'⭐'.repeat(done)}</p></div>
       </section>
       <div class="lessons">${LESSONS.map((l, i) => {
@@ -288,7 +288,7 @@ const App = (function () {
     pet(r >= 0.7, true);
   }
 
-  function table() { go(() => { $app().innerHTML = ''; }); Table.init($app()); }
+  function table() { go(() => { $app().innerHTML = ''; }, 'tablemode'); Table.init($app()); }
 
   return { home, lesson, quiz, answer, nextQ, table, pet, cheer: () => pick(CHEERS) };
 })();
