@@ -65,6 +65,7 @@ const Table = (function () {
     G.msg = notes.join('<br>') || P.pick(['Nowe rozdanie! Powodzenia, Dzidziunia 🍀', 'Tasujemy… rozdajemy! 🃏', 'Karty w drodze! Bambek już zaciera łapki 😼', 'Kleszcz merda ogonem — nowe rozdanie! 🐶', 'Suzie poprawia fryzurkę 🐩💅']);
     G.humanTurn = false; G.thinking = -1;
     G.anim = { deal: true };
+    Sound.many('deal', 8, 0.13);
     render();
     schedule(step, 1300);
   }
@@ -101,6 +102,7 @@ const Table = (function () {
     G.toAct = next(G.dealer);
     G.humanTurn = false; G.thinking = -1;
     G.anim = { board: G.board.length - n, msg: true };
+    Sound.many('flip', n, 0.45, 0.05);
     const me = G.players[0];
     if (G.peeked && !me.folded) { coach(); G.anim.meter = true; }
     render();
@@ -109,16 +111,16 @@ const Table = (function () {
 
   function doAct(p, type, to) {
     const toCall = G.currentBet - p.bet;
-    if (type === 'fold') { p.folded = true; p.last = 'Pas 🏳️'; }
+    if (type === 'fold') { p.folded = true; p.last = 'Pas 🏳️'; Sound.play('fold'); }
     else if (type === 'call') {
       if (toCall <= 0) p.last = 'Czekam ✋';
-      else { const a = put(p, toCall); p.last = p.allIn ? `Va banque ${a}! 🔥` : `Sprawdzam ${a}`; }
+      else { const a = put(p, toCall); Sound.play('chip'); p.last = p.allIn ? `Va banque ${a}! 🔥` : `Sprawdzam ${a}`; }
     } else if (type === 'raise') {
       to = Math.min(to, p.bet + p.chips);
       if (to <= G.currentBet) return doAct(p, 'call');
       const wasBet = G.currentBet === 0, size = to - G.currentBet;
       if (size >= G.minRaise) G.minRaise = size;
-      G.currentBet = to; put(p, to - p.bet); G.raises++;
+      G.currentBet = to; put(p, to - p.bet); G.raises++; Sound.play('chip');
       G.players.forEach(o => { if (o !== p && !o.folded && !o.allIn) o.acted = false; });
       p.last = p.allIn ? `Va banque ${to}! 🔥` : wasBet ? `Stawiam ${to}` : `Podbijam do ${to}`;
     }
@@ -198,6 +200,7 @@ const Table = (function () {
   function winUncontested(w) {
     const amt = pot(); w.chips += amt; w.win = true; resetPot();
     G.phase = 'over';
+    Sound.play(w.human ? 'cash' : 'chip');
     if (w.human) { G.msg = `${App.cheer()} Wszyscy spasowali — zgarniasz ${amt} <i class="coin"></i>`; App.pet(true); setTimeout(confetti, 200); }
     else G.msg = `${w.name} ${w.av} zgarnia ${amt} — reszta spasowała.`;
     render();
@@ -231,6 +234,8 @@ const Table = (function () {
     G.phase = 'over';
     const me = G.players[0];
     G.anim = { reveal: true };
+    Sound.many('flip', 4, 0.12);
+    if (humanWon > 0) Sound.play('cash', 0.6); else Sound.play('chip', 0.5);
     if (humanWon > 0) { G.msg = `${App.cheer()}<br>${lines.join('<br>')}`; App.pet(true); setTimeout(confetti, 700); }
     else if (!me.folded) { G.msg = `${lines.join('<br>')}<br>Twój układ: ${me.desc}. Następnym razem, Dzidziunia! 💪`; App.pet(false); }
     else G.msg = lines.join('<br>');
@@ -354,6 +359,7 @@ const Table = (function () {
   function peek() {
     if (G.peeked) return;
     G.peeked = true;
+    Sound.many('flip', 2, 0.18);
     coach();
     G.anim = { peek: true, meter: true };
     render();

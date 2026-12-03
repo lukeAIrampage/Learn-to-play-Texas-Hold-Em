@@ -348,6 +348,9 @@ const Guide = (function () {
     if (!s.action || S.done) return;
     S.done = true;
     S.anim = s.action === 'tap' ? 'flip' : s.action === 'reveal' ? 'board' : 'show';
+    if (s.action === 'tap') Sound.many('flip', 2, 0.2);
+    else if (s.action === 'reveal') { const prev = (sc().steps[S.i - 1] || {}).board || 0; Sound.many('flip', s.board - prev, 0.45, 0.1); }
+    else Sound.many('flip', 4, 0.12);
     render(true);
     if (s.action === 'show' && s.winner === 0) App.pet(true, true);
   }
@@ -355,6 +358,7 @@ const Guide = (function () {
     if (S.ans !== null) return;
     S.ans = k;
     const ok = k === st().q.a;
+    Sound.play(ok ? 'ok' : 'bad');
     render(true);
     App.pet(ok);
   }
@@ -362,6 +366,7 @@ const Guide = (function () {
     S.i++; S.done = false; S.ans = null;
     const s = st();
     S.anim = s.anim || (s.banner && !s.action ? 'enter' : null);
+    if (S.anim === 'deal') Sound.many('deal', 8, 0.12);
     render();
   }
 

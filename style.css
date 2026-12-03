@@ -502,3 +502,6 @@ body .classic .card.s-d, body.four .classic .card.s-d, body .classic .sym.s-d, b
   75% { transform: translate(calc(-50% + var(--x) * 1.05), calc(-50% + var(--y) * 1.05)) rotate(var(--r)) scale(1); opacity: 1; }
   100% { transform: translate(calc(-50% + var(--x) * 2.4), calc(-50% + var(--y) - 80vh)) rotate(calc(var(--r) * 3)) scale(.9); opacity: 0; }
 }
+
+.decks.snd { grid-template-columns: 1fr 1fr; }
+.decks.snd .dk { grid-template-columns: auto 1fr; }
