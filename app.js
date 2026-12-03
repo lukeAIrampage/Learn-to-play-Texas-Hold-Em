@@ -466,4 +466,20 @@ const App = (function () {
   };
 })();
 
-document.addEventListener('DOMContentLoaded', () => { App.applyPrefs(); App.home(); });
+function splash() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const P = Poker;
+  const list = [['As', -150, -120, -24], [null, -95, -175, -12], ['Kh', -35, -200, -3], [null, 35, -200, 5], ['Qd', 95, -175, 13], [null, 150, -120, 24], ['Jc', -175, -40, -34], ['Th', 175, -40, 34]];
+  const cards = list.map(([c, x, y, r], k) => `<span class="sp-card" style="--x:${x}px;--y:${y}px;--r:${r}deg;animation-delay:${0.45 + k * 0.09}s">${c ? P.cardHTML(P.parse(c)[0]) : P.cardHTML(null, { back: true })}</span>`).join('');
+  const el = document.createElement('div');
+  el.id = 'splash';
+  el.innerHTML = `<div class="sp-cards">${cards}</div>
+    <div class="sp-in"><img class="sp-cat" src="icons/kowboj.svg" alt=""><div class="sp-title">Poker<span>dla Dzidziuni</span></div></div>
+    <div class="sp-tap">dotknij, aby pominąć</div>`;
+  document.body.appendChild(el);
+  let done = false;
+  const close = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => el.remove(), 600); };
+  el.addEventListener('click', close);
+  setTimeout(close, 3300);
+}
+document.addEventListener('DOMContentLoaded', () => { App.applyPrefs(); App.home(); splash(); });
