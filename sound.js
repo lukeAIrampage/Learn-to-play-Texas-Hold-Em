@@ -30,12 +30,12 @@ const Sound = (function () {
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
   }
-  function noise(t, dur, ftype, f1, f2, vol) {
+  function noise(t, dur, ftype, f1, f2, vol, attack = 0.008, q = 0.9) {
     const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = noiseBuf; f.type = ftype; f.Q.value = 0.9;
+    s.buffer = noiseBuf; f.type = ftype; f.Q.value = q;
     f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(vol, t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
   }
@@ -44,8 +44,8 @@ const Sound = (function () {
     click: t => { tone(1700, t, 0.035, 'sine', 0.07); tone(850, t, 0.05, 'sine', 0.05); },
     ok: t => { tone(784, t, 0.14, 'sine', 0.13); tone(1047, t + 0.08, 0.16, 'sine', 0.13); tone(1319, t + 0.16, 0.32, 'sine', 0.14); tone(2637, t + 0.16, 0.2, 'sine', 0.03); },
     bad: t => { tone(330, t, 0.2, 'triangle', 0.14, 260); tone(262, t + 0.15, 0.32, 'triangle', 0.13, 196); },
-    deal: t => { noise(t, 0.09, 'bandpass', 3500, 1200, 0.22); tone(150, t + 0.05, 0.05, 'sine', 0.05); },
-    flip: t => { noise(t, 0.06, 'highpass', 2200, 4500, 0.18); tone(520, t, 0.035, 'triangle', 0.04); },
+    deal: t => { noise(t, 0.16, 'bandpass', 1400, 650, 0.07, 0.035, 0.6); tone(190, t + 0.11, 0.07, 'sine', 0.025); },
+    flip: t => { noise(t, 0.07, 'bandpass', 1800, 1100, 0.045, 0.012, 0.7); tone(880, t + 0.01, 0.06, 'sine', 0.022, 660); },
     chip: t => { for (let i = 0; i < 3; i++) { const tt = t + i * 0.055 + Math.random() * 0.02; tone(2300 + Math.random() * 700, tt, 0.09, 'sine', 0.07); tone(3500 + Math.random() * 900, tt, 0.06, 'sine', 0.04); } },
     cash: t => { for (let i = 0; i < 7; i++) { const tt = t + i * 0.045 + Math.random() * 0.02; tone(2200 + Math.random() * 1200, tt, 0.12, 'sine', 0.06); } SFX.ok(t + 0.3); },
     fold: t => { noise(t, 0.14, 'lowpass', 1200, 400, 0.12); }
