@@ -187,3 +187,16 @@ const Collection = (function () {
 if (/[?&]demo=liszka/.test(location.search)) window.addEventListener('load', () => setTimeout(() => {
   const sp = document.getElementById('splash'); if (sp) sp.remove(); Prize.finale(true);
 }, 300));
+
+/* podgląd galerii po zdobyciu Liszki: ?demo=kolekcja (nic nie zapisuje w prawdziwej kolekcji) */
+if (/[?&]demo=kolekcja/.test(location.search)) {
+  const t0 = Date.now();
+  const fake = PETS.filter(p => p.k === 'pies' || p.id === 'c1' || p.id === 'c2' || p.id === 'c3')
+    .map((p, i) => ({ k: p.k, id: p.id, name: p.name, src: p.src, t: t0 - (60 - i) * 3600e3 }))
+    .concat([{ k: 'gold', id: 'liszka', name: 'Liszka', t: t0 }]);
+  Collection.all = () => fake.map(x => Object.assign({}, x));
+  Collection.add = () => { };
+  window.addEventListener('load', () => setTimeout(() => {
+    const sp = document.getElementById('splash'); if (sp) sp.remove(); App.collection('all');
+  }, 300));
+}
