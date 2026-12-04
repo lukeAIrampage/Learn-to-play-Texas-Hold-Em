@@ -513,7 +513,7 @@ const App = (function () {
         legend: ['Nie masz jeszcze żadnego legendarnego pączka', `Legendarne pączki w panterkę dostaniesz tylko za wielką wygraną (pula od ${600} żetonów) albo gdy ograsz all in co najmniej dwóch rywali naraz.`]
       };
       const empty = (id, withBtn) => `<div class="cg-empty${id === 'legend' ? ' gold' : ''}"><b>${EMPTY[id][0]}</b><span>${EMPTY[id][1]}</span>${withBtn ? '<button class="l3-btn main" onclick="App.table()">Do stołu</button>' : ''}</div>`;
-      const tile = it => `<button class="cg-item${it.k === 'legend' ? ' legend' : ''}" onclick='Prize.view(${JSON.stringify(it)})'><img src="${it.src}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${({ pies: '🐶', kot: '🐱', paczek: '', legend: '' })[it.k]}'}))">${it.name ? `<em>${it.name}</em>` : ''}</button>`;
+      const tile = it => { const pp = (it.id && Prize.PETS.find(p => p.id === it.id)) || {}; return `<button class="cg-item${it.k === 'legend' ? ' legend' : ''}" onclick='Prize.view(${JSON.stringify(it)})'><img src="${it.thumb || pp.thumb || it.src}" data-w="${pp.web || ''}" alt="" loading="lazy" onerror="if(this.dataset.w){this.src=this.dataset.w;this.dataset.w=''}else this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${({ pies: '🐶', kot: '🐱', paczek: '', legend: '' })[it.k]}'}))">${it.name ? `<em>${it.name}</em>` : ''}</button>`; };
       const album = (arr, k, cls) => arr.map(d => {
         const it = list.find(x => x.k === k && x.f === d.f);
         return it ? tile(it) : `<div class="cg-item locked ${cls}" title="Jeszcze nie zdobyty"><span><i class="pz"></i></span><small>?</small></div>`;
@@ -524,9 +524,24 @@ const App = (function () {
       else {
         const gold = list.filter(x => x.k === 'gold');
         const shown = (collFilter === 'all' ? list : list.filter(x => x.k === collFilter)).filter(x => x.k !== 'gold');
-        const goldHTML = (collFilter === 'all' || collFilter === 'pies') && gold.length
-          ? gold.map(it => `<button class="cg-gold" onclick='Prize.view(${JSON.stringify(it)})'><img src="${Prize.LISZKA.thumb}" alt=""><span><small>★ ZŁOTY PIESEK ★</small><b>Liszka</b><em>Piesek, który Cię bardzo kocha</em></span></button>`).join('') : '';
-        body = goldHTML + (shown.length ? `<div class="cg-grid">${shown.map(tile).join('')}</div>` : empty(collFilter, true));
+        const dogsGot = cnt('pies');
+        // złota Liszka: zdobyta albo tajemnicze złote miejsce (żeby był cel!)
+        const goldHTML = (collFilter === 'all' || collFilter === 'pies')
+          ? (gold.length
+            ? `<button class="cg-gold" onclick='Prize.view(${JSON.stringify(gold[0])})'><img src="${Prize.LISZKA.thumb}" alt=""><span><small>★ ZŁOTY PIESEK ★</small><b>Liszka</b><em>Piesek, który Cię bardzo kocha</em></span></button>`
+            : `<div class="cg-gold locked"><i class="gq">?</i><span><small>★ ZŁOTY PIESEK ★</small><b>Tajemniczy piesek</b><em>Zbierz wszystkie pieski (${dogsGot}/50), a coś się wydarzy…</em></span></div>`)
+          : '';
+        if (collFilter === 'pies' || collFilter === 'kot') {
+          // album: zdobyte zwierzaki + puste miejsca na resztę
+          const own = new Map(list.filter(x => x.k === collFilter && x.id).map(x => [x.id, x]));
+          const extra = list.filter(x => x.k === collFilter && !x.id);
+          const cells = Prize.PETS.filter(p => p.k === collFilter).map(p => own.has(p.id)
+            ? tile(Object.assign({}, own.get(p.id), { thumb: p.thumb }))
+            : `<div class="cg-item locked lpet" title="Jeszcze nie zdobyty"><span>${collFilter === 'pies' ? '🐶' : '🐱'}</span><small>?</small></div>`).join('');
+          body = goldHTML + (own.size || extra.length ? '' : empty(collFilter)) + `<div class="cg-grid">${extra.map(tile).join('')}${cells}</div>`;
+        } else {
+          body = goldHTML + (shown.length ? `<div class="cg-grid">${shown.map(tile).join('')}</div>` : empty(collFilter, true));
+        }
       }
       $app().innerHTML = `<section class="home2 coll">
         <div class="h2-top"><div><div class="h2-hi">Kolekcja 💖</div><div class="h2-sub">Twoje zdobycze z wygranych rozdań</div></div></div>

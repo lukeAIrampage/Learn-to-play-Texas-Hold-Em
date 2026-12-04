@@ -82,7 +82,7 @@ const Prize = (function () {
     Promise.resolve(urlPromise).then(url => {
       const img = new Image(); img.alt = '';
       img.onload = () => open(img);
-      img.onerror = () => open(null);
+      img.onerror = () => { if (opts.fallback && img.src.indexOf(opts.fallback) < 0) { img.src = opts.fallback; } else open(null); };
       img.src = url;
     }).catch(() => open(null));
   }
@@ -95,8 +95,18 @@ const Prize = (function () {
   function finale(demo) {
     // stos zdjęć zdobytych piesków (rozrzucone polaroidy)
     const dogs = PETS.filter(p => p.k === 'pies').slice().sort(() => Math.random() - .5).slice(0, 8);
+    // najpierw wczytaj miniaturki (małe pliki), dopiero potem pokaż slajd
+    if (!finale.ready) {
+      finale.ready = true;
+      let left = dogs.length; const go = () => { if (--left === 0) finale(demo); };
+      dogs.forEach(p => { const im = new Image(); im.onload = im.onerror = go; im.src = p.thumb; });
+      setTimeout(() => { if (left > 0) { left = 1; go(); } }, 2500);
+      finale.dogs = dogs; return;
+    }
+    finale.ready = false;
+    dogs.splice(0, dogs.length, ...finale.dogs);
     const pos = [[-70, -60, -14], [60, -70, 11], [-90, 40, 8], [80, 35, -9], [-20, -10, -5], [30, 80, 14], [-55, 110, -12], [10, -120, 6]];
-    const stack = `<div class="pstack">${dogs.map((p, i) => `<span class="pol" style="--x:${pos[i][0]}px;--y:${pos[i][1]}px;--r:${pos[i][2]}deg;--d:${(i * .13).toFixed(2)}s"><img src="${p.src}" alt=""></span>`).join('')}</div>`;
+    const stack = `<div class="pstack">${dogs.map((p, i) => `<span class="pol" style="--x:${pos[i][0]}px;--y:${pos[i][1]}px;--r:${pos[i][2]}deg;--d:${(i * .13).toFixed(2)}s"><img src="${p.thumb}" alt="" onerror="if(this.dataset.w!=='x'){this.dataset.w='x';this.src='${p.web}'}"></span>`).join('')}</div>`;
     show({ kicker: '★ 50 / 50 ★', title: 'ŁAUUU!!', sub: '<b>Zdobyłaś wszystkie pieski!</b><br>Cała psia ferajna jest Twoja', em: stack,
       btn: 'Dalej', cls: 'legend finale', snd: 'cash', after: () => liszka(demo) }, null);
   }
@@ -118,7 +128,7 @@ const Prize = (function () {
     const p = pickPet(k.id);
     const haveDogs = new Set(Collection.all().filter(x => x.k === 'pies').map(x => x.id));
     const last = p.k === 'pies' && !haveDogs.has(p.id) && haveDogs.size === PETS.filter(x => x.k === 'pies').length - 1 && !hasLiszka();
-    show({ title: k.title, em: k.em, btn: 'Biorę!', sub: `Ma na imię <b>${p.name.toUpperCase()}</b>`, save: { k: p.k, id: p.id, name: p.name }, after: last ? () => finale(false) : null }, p.src);
+    show({ title: k.title, em: k.em, btn: 'Biorę!', sub: `Ma na imię <b>${p.name.toUpperCase()}</b>`, save: { k: p.k, id: p.id, name: p.name }, fallback: p.web, after: last ? () => finale(false) : null }, p.src);
   }
   // legendarny pączek: najpierw te, których jeszcze nie ma w kolekcji
   function legendary(reason) {
@@ -140,7 +150,7 @@ const Prize = (function () {
     }
     if (item.k === 'gold') return show({ kicker: '★ ZŁOTY PIESEK ★', title: 'Liszka', sub: `Twój najukochańszy piesek<br><small>zdobyta ${fmtDate(item.t)}</small>`, em: '🐶', btn: 'Zamknij', cls: 'legend liszka', snd: 'click' }, LISZKA.src);
     const who = item.k === 'pies' ? 'Twój piesek' : 'Twój kotek';
-    show({ title: `${who}<br><span class="pname">${(item.name || '').toUpperCase()}</span>`, sub: `zdobyty ${fmtDate(item.t)}`, em: item.k === 'pies' ? '🐶' : '🐱', btn: 'Zamknij', snd: 'click' }, item.src);
+    show({ title: `${who}<br><span class="pname">${(item.name || '').toUpperCase()}</span>`, sub: `zdobyty ${fmtDate(item.t)}`, em: item.k === 'pies' ? '🐶' : '🐱', btn: 'Zamknij', snd: 'click', fallback: (PETS.find(p => p.id === item.id) || {}).web }, item.src);
   }
   return { win, legendary, penalty, close, btn, view, finale, DONUTS, LEGENDARY, donutSrc, PETS, LISZKA };
 })();
@@ -150,10 +160,10 @@ const Collection = (function () {
   const KEY = 'dzidzia-kolekcja';
   const all = () => {
     try {
-      const byId = {}; (typeof PETS !== 'undefined' ? PETS : []).forEach(p => byId[p.id] = p.name);
+      const byId = {}, srcById = {}; (typeof PETS !== 'undefined' ? PETS : []).forEach(p => { byId[p.id] = p.name; srcById[p.id] = p.src; });
       return JSON.parse(localStorage.getItem(KEY) || '[]')
         .map(x => (x.k === 'paczek' && !x.f && x.n ? Object.assign(x, { f: 'p' + x.n }) : x))
-        .map(x => (x.id && byId[x.id] ? Object.assign(x, { name: byId[x.id] }) : x));
+        .map(x => (x.id && byId[x.id] ? Object.assign(x, { name: byId[x.id], src: srcById[x.id] }) : x));
     } catch (e) { return []; }
   };
   // starsze zwierzaki (sprzed stałej puli) dostają imię i zostają w kolekcji

@@ -871,3 +871,10 @@ html[data-theme=dark] .set-nav { background: linear-gradient(180deg, rgba(36,22,
 @media (max-height: 700px) { .prize-modal.liszka .prize-title { font-size: 1.3rem; } .prize-modal.liszka .prize-img { padding-top: 140px; padding-bottom: 225px; } .liszka-name { font-size: 2.1rem; } .pstack { transform: scale(.68) translateY(-40px); } }
 .prize-modal.liszka .prize-img img.fg { max-height: calc(100dvh - 380px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 @media (max-height: 700px) { .prize-modal.liszka .prize-img img.fg { max-height: calc(100dvh - 365px); } }
+
+.cg-item.locked.lpet span { filter: grayscale(1) opacity(.3); font-size: 2rem; }
+.cg-gold.locked { cursor: default; background: linear-gradient(135deg, #fffaf0, #fff1c8 50%, #ffe08a); }
+.cg-gold .gq { flex: none; width: 72px; height: 72px; border-radius: 16px; display: grid; place-items: center; font-style: normal; font-size: 2.4rem; font-weight: 900; color: #fff;
+  background: linear-gradient(160deg, #ffe08a, #f2b43a 60%, #c98a10); box-shadow: 0 0 0 3px #fff7d6, 0 6px 14px rgba(200,140,20,.45); animation: beat 2.2s ease-in-out infinite; }
+html[data-theme=dark] .cg-gold.locked { background: linear-gradient(135deg, #2a2010, #3a2c10 60%, #5a4212); }
+html[data-theme=dark] .cg-gold.locked span, html[data-theme=dark] .cg-gold.locked em { color: #ffe7a3; } html[data-theme=dark] .cg-gold.locked small { color: #f2c86b; }
