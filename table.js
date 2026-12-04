@@ -19,12 +19,17 @@ const Table = (function () {
     timer = setTimeout(() => { timer = null; if (!active) { pending = fn; return; } fn(); }, ms);
   }
 
+  // nagroda/kara tylko przy stole: jeśli ktoś zdążył wyjść, czeka na powrót do stołu
+  let prizeLater = null;
+  function reward(fn, ms) { setTimeout(() => { if (active) fn(); else prizeLater = fn; }, ms); }
+
   function init(el) {
     root = el; active = true;
     if (!G) newGame();
     else { render(); if (pending) { const f = pending; pending = null; f(); } }
     clearInterval(walkTimer);
     walkTimer = setInterval(walker, 40000);
+    if (prizeLater) { const f = prizeLater; prizeLater = null; setTimeout(() => { if (active) f(); else prizeLater = f; }, 700); }
     setTimeout(walker, 5000);
   }
   function leave() { active = false; clearInterval(walkTimer); }
@@ -202,8 +207,8 @@ const Table = (function () {
     const amt = pot(); w.chips += amt; w.win = true; resetPot();
     G.phase = 'over';
     Sound.play(w.human ? 'cash' : 'chip');
-    if (w.human) { G.msg = `<div class="res win">🎉 Wygrywasz! +${amt}</div><div class="res-sub">Wszyscy spasowali</div>`; G.result = 'win'; App.pet(true, true); setTimeout(confetti, 200); setTimeout(() => amt >= BIG_WIN ? Prize.legendary(`Wielka wygrana: +${amt}!`) : Prize.win(), 1400); }
-    else { G.msg = `<div class="res lose">${w.name} ${w.av} wygrywa</div><div class="res-sub">Reszta spasowała · pula ${amt}</div>`; G.result = 'lose'; if (G.players[0].chips <= 0) setTimeout(() => Prize.penalty(), 1400); }
+    if (w.human) { G.msg = `<div class="res win">🎉 Wygrywasz! +${amt}</div><div class="res-sub">Wszyscy spasowali</div>`; G.result = 'win'; App.pet(true, true); setTimeout(() => { if (active) confetti(); }, 200); reward(() => amt >= BIG_WIN ? Prize.legendary(`Wielka wygrana: +${amt}!`) : Prize.win(), 1400); }
+    else { G.msg = `<div class="res lose">${w.name} ${w.av} wygrywa</div><div class="res-sub">Reszta spasowała · pula ${amt}</div>`; G.result = 'lose'; if (G.players[0].chips <= 0) reward(() => Prize.penalty(), 1400); }
     render();
   }
 
@@ -242,16 +247,16 @@ const Table = (function () {
     if (humanWon > 0) {
       const title = others.length ? `Remis! Dzielisz pulę (+${humanWon})` : `Wygrywasz! +${humanWon}`;
       G.msg = `<div class="res win">🎉 ${title}</div><div class="res-sub">${lines.join('<br>')}</div>`; G.result = 'win';
-      App.pet(true, true); setTimeout(confetti, 700);
+      App.pet(true, true); setTimeout(() => { if (active) confetti(); }, 700);
       // legendarny pączek: wielka wygrana albo all in, po którym odpadło co najmniej dwóch rywali
       const busted = G.players.filter(p => !p.human && !p.folded && p.chips <= 0).length;
       const legend = busted >= 2 ? `Ograłaś all in ${busted} rywali naraz!` : humanWon >= BIG_WIN ? `Wielka wygrana: +${humanWon}!` : '';
-      setTimeout(() => legend ? Prize.legendary(legend) : Prize.win(), 1700);
+      reward(() => legend ? Prize.legendary(legend) : Prize.win(), 1700);
     } else {
       G.msg = `<div class="res lose">${others.join(' i ')} ${others.length > 1 ? 'wygrywają' : 'wygrywa'}</div><div class="res-sub">${lines.join('<br>')}${me.folded ? '' : `<br>Twój układ: ${me.desc}.${[...winners].some(w => w.desc === me.desc) ? ' Ten sam układ, ale rywal miał wyższą dodatkową kartę (kicker).' : ''} Następnym razem, Dzidziunia! 💪`}</div>`;
       G.result = 'lose';
       if (!me.folded) App.pet(false, true);
-      if (me.chips <= 0) setTimeout(() => Prize.penalty(), 1700);
+      if (me.chips <= 0) reward(() => Prize.penalty(), 1700);
     }
     render();
   }
