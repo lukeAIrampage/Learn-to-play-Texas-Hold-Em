@@ -358,6 +358,8 @@ const App = (function () {
         { v: pcard('🐩', 'Suzie', 'Odważna'), t: 'Suzie', b: 'Lubi podbijać i <b>czasem blefuje</b>.<br>Jej duża stawka nie zawsze znaczy mocne karty.' },
         { v: '<div class="big-emoji">⚡</div>', t: 'Zmiana = sygnał', b: 'Cichy gracz nagle stawia dużo?<br>Pewnie ma <b>mocne karty</b>.' },
         { v: '<div class="big-emoji">😐</div>', t: 'Poker face', b: 'Zawsze ta sama, <b>spokojna mina</b>,<br>czy masz asy, czy 7 i 2.' },
+        { v: '<div class="big-emoji">🎭</div>', t: 'Albo aktorstwo', b: 'Możesz też <b>grać</b>: udawać przerażenie albo rzucić<br>„Łaaał, no to macie pozamiatane!” czy „I co ja teraz mam zrobić?”.<br>Inni nie wiedzą, czy udajesz, że jest <b>źle</b>, czy że jest <b>dobrze</b>.' },
+        { v: '<div class="big-emoji">🔀</div>', t: 'Aktorstwo z głową', b: 'Rób to <b>z różnymi kartami</b>, raz z asami, raz z niczym.<br>Jeśli przerażenie zawsze znaczy asy, szybko Cię rozgryzą.<br>Prawdziwa radość zdradza zawsze 😍' },
         { v: `<div class="vs"><span class="chipbet">${icon('coin')} 60</span><span class="vs-op">=</span><span class="chipbet">${icon('coin')} 60</span></div>`, t: 'Podobne stawki', b: 'Stawiaj <b>podobnie</b> z różnymi kartami.<br>Wtedy stawka nic nie zdradza.' },
         { v: '<div class="big-emoji">⏱️</div>', t: 'Podobne tempo', b: 'Myśl zawsze <b>podobnie długo</b>.<br>Błyskawiczna decyzja tylko przy super kartach zdradza!' },
         { v: '<div class="big-emoji">🎲</div>', t: 'Bądź nieprzewidywalna', b: 'Czasem mały blef, czasem czekanie z mocną ręką.<br>Wtedy nikt Cię nie rozgryzie 😼' },
@@ -368,7 +370,8 @@ const App = (function () {
         mkQ({ prompt: 'Kiedy blef ma największy sens?', right: 'Gdy inni czekają, a ja mówię ostatnia', wrong: ['Gdy gram przeciwko 5 osobom', 'W każdym rozdaniu'], why: 'Najlepiej blefować przeciwko 1–2 osobom, które czekają (wyglądają na słabe), gdy mówisz ostatnia.' }),
         mkQ({ prompt: 'Ostrożna osoba, która prawie nigdy nie stawia, nagle stawia dużo. Co to zwykle znaczy?', right: 'Ma mocne karty', wrong: ['Blefuje', 'Nudzi się 😹'], why: 'Zmiana zachowania to sygnał. Cichy gracz, który nagle stawia dużo, zwykle ma coś mocnego.' }),
         mkQ({ prompt: 'Kleszcz sprawdza prawie wszystko. Co mówi Ci jego sprawdzenie?', right: 'Niewiele: on sprawdza zawsze', wrong: ['Że ma super karty', 'Że blefuje'], why: 'Jeśli ktoś robi coś zawsze, to nie jest wskazówka. Liczą się zmiany!' }),
-        mkQ({ prompt: 'Dostajesz dwa asy. Jaka mina?', right: 'Spokojna, jak zawsze 😐', wrong: ['Wielki uśmiech 😍', 'Udawany smutek 😢'], why: 'Poker face! Zawsze ta sama mina, bez względu na karty.' }),
+        mkQ({ prompt: 'Dostajesz dwa asy. Czego NIE robić?', right: 'Cieszyć się na całego 😍', wrong: ['Zrobić spokojną minę 😐', 'Udawać przerażenie 😰'], why: 'Prawdziwa radość od razu zdradza mocne karty. Spokojna mina albo udawane przerażenie to dobre sposoby.' }),
+        mkQ({ prompt: 'Mówisz przy stole: „I co ja teraz mam zrobić?”. Kiedy to działa?', right: 'Gdy mówię tak z różnymi kartami', wrong: ['Tylko gdy mam asy', 'Nigdy, przy stole trzeba milczeć'], why: 'Gadanie przy stole to fajna sztuczka, ale tylko gdy nikt nie wie, czy to blef. Mów tak raz z mocnymi, raz ze słabymi kartami 🎭' }),
         mkQ({ prompt: 'Czy warto blefować w każdym rozdaniu?', right: 'Nie, wtedy inni się połapią', wrong: ['Tak, im więcej, tym lepiej'], why: 'Blef działa, bo jest rzadki. Jeśli blefujesz ciągle, inni zaczną Cię sprawdzać.' }),
         mkQ({ prompt: 'Czemu warto stawiać podobne kwoty z różnymi kartami?', right: 'Żeby stawka nic nie zdradzała', wrong: ['Bo tak jest szybciej', 'Bo tak każe dealer'], why: 'Jeśli z asami stawiasz dużo, a ze słabymi mało, inni Cię szybko przeczytają.' })
       ])
