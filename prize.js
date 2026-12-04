@@ -132,7 +132,7 @@ const Collection = (function () {
   (function migrate() {
     let list; try { list = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return; }
     const used = new Set(list.map(x => x.name).filter(Boolean)); let changed = false;
-    const free = ['Bombel', 'Szczypior', 'Pikselek', 'Kluchson', 'Śledzik', 'Mordka', 'Gnocchi', 'Bigos'].filter(n => !used.has(n));
+    const free = ['Pikselek', 'Kluchson', 'Śledzik', 'Mordka', 'Gnocchi', 'Bigos'].filter(n => !used.has(n));
     list.forEach(x => { if ((x.k === 'pies' || x.k === 'kot') && !x.name) { x.name = free.shift() || 'Bingo'; changed = true; } });
     if (changed) try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { }
   })();
