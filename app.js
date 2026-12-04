@@ -379,7 +379,7 @@ const App = (function () {
   ];
 
   /* ---------- ekrany ---------- */
-  function go(fn, mode = '', keep = false) { document.body.classList.remove('teach'); if (typeof Table !== 'undefined') Table.leave(); closeCheat(); $app().className = mode; document.body.dataset.mode = mode; setTab(mode === 'tablemode' ? 'stol' : mode === 'kolekcja' ? 'kolekcja' : 'nauka'); const y = window.scrollY; fn(); window.scrollTo(0, keep ? y : 0); }
+  function go(fn, mode = '', keep = false) { document.body.classList.remove('teach', 'lzmode'); if (typeof Table !== 'undefined') Table.leave(); closeCheat(); $app().className = mode; document.body.dataset.mode = mode; setTab(mode === 'tablemode' ? 'stol' : mode === 'kolekcja' ? 'kolekcja' : 'nauka'); const y = window.scrollY; fn(); window.scrollTo(0, keep ? y : 0); }
 
   const ICO_FALLBACK = { karty: 'karty', uklady: 'podium', rozdanie: 'rozdanie', zaklady: 'monety', start: 'wybor', blef: 'blef' };
   const TILE_SUB = { karty: 'Talia, kolory i figury', uklady: 'Co bije co', rozdanie: 'Partia krok po kroku', zaklady: 'Żetony, blindy i pula', start: 'Z czym grać, co pasować', blef: 'Poker face i czytanie' };
@@ -423,29 +423,78 @@ const App = (function () {
   }
 
   let L = null;
+  /* ---------- ekran lekcji: sukno + stała góra i dół ---------- */
+  const KICIA = 'art/kicia.jpg?v=1';
+  const ICO = id => `art/ico-${id}.png?v=1796374259`;
+  const X_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const BACK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+  const NEXT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  // grupy kart w przykładzie układu: [ile kart, podpis, kolor klamry]
+  const HAND_GROUPS = [
+    [[1, 'najwyższa', 'gold'], [4]],
+    [[2, 'para', 'pink'], [3]],
+    [[2, 'para', 'pink'], [2, 'para', 'gold'], [1]],
+    [[3, 'trójka', 'pink'], [2]],
+    [[5, '5 po kolei', 'pink']],
+    [[5, 'ten sam znaczek', 'pink']],
+    [[3, 'trójka', 'pink'], [2, 'para', 'gold']],
+    [[4, 'kareta', 'pink'], [1]],
+    [[5, 'po kolei i ten sam znaczek', 'pink']],
+    [[5, 'od 10 do asa, ten sam znaczek', 'gold']]
+  ];
+  function handStage(i) {
+    const cs = P.parse(P.HAND_INFO[i].ex); let k = 0;
+    return `<div class="hgroups">${HAND_GROUPS[i].map(([n, lbl, col]) => {
+      const part = cs.slice(k, k + n); k += n;
+      return `<div class="hg${lbl ? '' : ' rest'}"><div class="hg-c">${part.map(c => C(c)).join('')}</div>${lbl ? `<i class="hg-br ${col}"></i><span class="hg-l ${col}">${lbl}</span>` : ''}</div>`;
+    }).join('')}</div>`;
+  }
+  const ukl = n => n === 1 ? 'układ' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'układy' : 'układów';
+  function meterHTML(i) {
+    const txt = i === 9 ? 'Nic go nie bije. Najmocniejszy układ w pokerze.' : i === 0 ? 'Najsłabszy: przegrywa z każdym innym układem.'
+      : `Bije ${i} ${ukl(i)} niżej, przegrywa z ${9 - i} ${ukl(9 - i)} wyżej.`;
+    return `<div class="lz-panel lz-meter"><div class="lzm-h"><b>Siła układu</b><span>słabszy → mocniejszy</span></div>
+      <div class="lzm-bars">${Array.from({ length: 10 }, (_, k) => `<span class="${k === i ? 'on' : ''}" style="height:${10 + k * 3}px">${k === i ? `<em>${P.HAND_NAMES[i]}</em>` : ''}</span>`).join('')}</div>
+      <p>${txt}</p></div>`;
+  }
+  const tipHTML = note => `<div class="lz-tip"><img src="${KICIA}" alt="Kicia"><div><span>KICIA RADZI</span>${note.replace(/^💡\s*/, '')}</div></div>`;
+  function progHTML(cur, n) {
+    if (n <= 12) return `<div class="lz-seg" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${cur + 1}">${Array.from({ length: n }, (_, k) => `<span class="${k <= cur ? 'on' : ''}"></span>`).join('')}</div>`;
+    return `<div class="lz-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${cur + 1}"><span style="width:${((cur + 1) / n) * 100}%"></span></div>`;
+  }
+  function lzShell({ cls = '', prog = '', body, nav }) {
+    document.body.classList.add('lzmode');
+    return `<div class="lz ${cls}">
+      <div class="lz-top"><button class="lz-x" onclick="App.home()" aria-label="Zamknij lekcję">${X_SVG}</button>${prog}</div>
+      <div class="lz-scroll"><div class="lz-in">${body}</div></div>
+      <div class="lz-nav">${nav}</div></div>`;
+  }
   function lesson(i, slide = 0) {
     if (LESSONS[i].guide) return Guide.start(i);
     go(() => {
       L = { i, slide };
-      const les = LESSONS[i], n = les.slides.length;
+      const les = LESSONS[i], n = les.slides.length, sl = les.slides[slide];
       const live = les.live ? `Bets.start(${i}, undefined, '${les.live}')` : '';
       const last = slide === n - 1;
       const next = !last ? `App.lesson(${i},${slide + 1})` : live || `App.quiz(${i})`;
       const nextLbl = !last ? 'Dalej' : live ? 'Zagraj przy stole' : 'Sprawdźmy się!';
-      $app().innerHTML = `<div class="lesson2 l3${les.classic ? ' classic' : ''}">
-        <div class="l3-head">
-          <button class="l3-back" onclick="App.home()" aria-label="Wróć do lekcji"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <div class="l3-title"><img src="art/ico-${les.id}.png?v=1796374259" alt="">${les.title}</div>
-          <span class="l3-step">${slide + 1}/${n}</span>
-        </div>
-        <div class="lcardx${slide === 0 ? " has-ico" : ""}" key="${slide}">${slide === 0 ? `<img class="l-ico" src="art/ico-${les.id}.png?v=1796374259" alt="">` : ''}${slideHTML(les.slides[slide])}</div>
-        <div class="l3-dots">${les.slides.map((_, k) => `<span class="${k === slide ? 'on' : k < slide ? 'past' : ''}"></span>`).join('')}</div>
-        <div class="l3-nav">
-          <button class="l3-btn ghost" onclick="${slide > 0 ? `App.lesson(${i},${slide - 1})` : 'App.home()'}">Wstecz</button>
-          <button class="l3-btn main" onclick="${next}">${nextLbl}</button>
-        </div>
-        ${live && !last ? `<button class="leo-pill" onclick="${live}"><span>Sprawdź się przy stole</span></button>` : ''}
-        </div>`;
+      const back = slide > 0 ? `App.lesson(${i},${slide - 1})` : 'App.home()';
+      let body;
+      if (typeof sl === 'string') body = `<div class="lz-raw">${sl}</div>`;
+      else {
+        // w lekcji „Układy” slajdy 1–10 to kolejne układy: rozkładamy karty na grupy i pokazujemy siłę
+        const hi = les.id === 'uklady' && slide >= 1 && slide <= 10 ? slide - 1 : -1;
+        const kick = hi >= 0 ? `${les.title} · ${hi === 9 ? 'najmocniejszy' : (10 - hi) + '. najmocniejszy'}` : les.title;
+        const stage = slide === 0 ? `<img class="lz-ico" src="${ICO(les.id)}" alt="">` : hi >= 0 ? handStage(hi) : (sl.v || '');
+        body = `<div class="lz-kick">${kick}</div><h1 class="lz-t">${sl.t}</h1><p class="lz-b">${sl.b}</p>
+          ${stage ? `<div class="lz-felt">${stage}</div>` : ''}${hi >= 0 ? meterHTML(hi) : ''}${sl.note ? tipHTML(sl.note) : ''}
+          ${live && !last ? `<button class="leo-pill lz-live" onclick="${live}"><span>Sprawdź się przy stole</span></button>` : ''}`;
+      }
+      $app().innerHTML = lzShell({
+        cls: les.classic || (sl && sl.classic) ? 'classic' : '', prog: progHTML(slide, n), body,
+        nav: `<button class="lz-back" onclick="${back}" aria-label="${slide > 0 ? 'Poprzedni krok' : 'Wróć do lekcji'}">${BACK_SVG}</button>
+          <button class="lz-next" onclick="${next}">${nextLbl}${NEXT_SVG}</button>`
+      });
     });
   }
 
@@ -455,19 +504,13 @@ const App = (function () {
     go(() => {
       const q = Q.qs[Q.n];
       const les = LESSONS[Q.i];
-      $app().innerHTML = `<div class="lesson2 l3${les.classic ? ' classic' : ''}">
-        <div class="l3-head">
-          <button class="l3-back" onclick="App.home()" aria-label="Wróć do lekcji"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <div class="l3-title"><img src="art/ico-${les.id}.png?v=1796374259" alt="">Quiz</div>
-          <span class="l3-step">${Q.n + 1}/${Q.qs.length}</span>
-        </div>
-        <div class="qbar l3-qbar"><span style="width:${(Q.n / Q.qs.length) * 100}%"></span></div>
-        <div class="lcardx quizcard">
-          <h2 class="qp">${q.prompt}</h2>
-          ${q.show ? `<div class="qshow">${q.show}</div>` : ''}
-          <div class="opts ${q.layout}">${q.opts.map((o, k) => `<button class="opt" onclick="App.answer(${k})">${o}</button>`).join('')}</div>
-          <div id="fb"></div>
-        </div></div>`;
+      $app().innerHTML = lzShell({
+        cls: 'lz-quiz' + (les.classic ? ' classic' : ''), prog: progHTML(Q.n - 1, Q.qs.length),
+        body: `<div class="lz-kick">Quiz · ${les.title} · ${Q.n + 1} z ${Q.qs.length}</div><h1 class="lz-t lz-qt qp">${q.prompt}</h1>
+          ${q.show ? `<div class="lz-felt qshow">${q.show}</div>` : ''}
+          <div class="opts ${q.layout}${q.layout === 'list' && q.opts.every(o => !/</.test(o) && o.length <= 18) ? ' grid2' : ''}">${q.opts.map((o, k) => `<button class="opt" onclick="App.answer(${k})">${o}</button>`).join('')}</div>`,
+        nav: `<button class="lz-next" id="qnext" disabled onclick="App.nextQ()">Wybierz odpowiedź</button>`
+      });
     });
   }
   function answer(k) {
@@ -481,28 +524,34 @@ const App = (function () {
       if (j === q.correct) b.classList.add('right'); else if (j === k) b.classList.add('wrong');
     });
     const last = Q.n === Q.qs.length - 1;
-    document.getElementById('fb').innerHTML = `<div class="feedback ${ok ? 'ok' : 'bad'}">
-      <div class="fbt">${ok ? pick(CHEERS) : pick(OOPS)}</div>${!ok && q.hints && q.hints[k] ? `<div class="hint">💡 ${q.hints[k]}</div>` : ''}<div>${q.why}</div>
-      <button class="l3-btn main fb-next" onclick="App.nextQ()">${last ? 'Zobacz wynik' : 'Dalej'}</button></div>`;
+    // odpowiedź Kici wjeżdża w stały dół ekranu (jak w Duolingo), treść u góry się nie przesuwa
+    const nav = document.querySelector('.lz-nav');
+    nav.classList.add('fbnav', ok ? 'ok' : 'bad');
+    nav.innerHTML = `<div class="lz-fb" id="fb"><img class="fb-av" src="${KICIA}" alt=""><div class="fb-tx"><div class="fbt">${ok ? pick(CHEERS) : pick(OOPS)}</div>${!ok && q.hints && q.hints[k] ? `<div class="hint">💡 ${q.hints[k]}</div>` : ''}<div>${q.why}</div></div></div>
+      <button class="lz-next" id="qnext" onclick="App.nextQ()">${last ? 'Zobacz wynik' : 'Dalej'}${NEXT_SVG}</button>`;
+    // progres: odpowiedź zaliczona
+    const segs = document.querySelectorAll('.lz-seg span'); if (segs[Q.n]) segs[Q.n].classList.add('on');
+    const bar = document.querySelector('.lz-bar span'); if (bar) bar.style.width = ((Q.n + 1) / Q.qs.length) * 100 + '%';
     pet(ok);
-    document.getElementById('fb').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   function nextQ() {
+    if (!Q.answered) return;
     Q.answered = false; Q.n++;
     if (Q.n < Q.qs.length) return renderQ();
     const { i, score } = Q, total = Q.qs.length;
     store.set(LESSONS[i].id, score, total);
     const r = score / total;
     const msg = r === 1 ? 'Perfekcyjnie, Dzidzia! Wszystko dobrze! 👑' : r >= 0.7 ? 'Super Dzidzia! Brawo! 🎉' : 'Nieźle! Powtórz lekcję, a będzie ekstra 💪';
+    const les = LESSONS[i];
     go(() => {
-      $app().innerHTML = `<div class="lesson2 l3"><div class="lcardx result">
-        <div class="big-em">${r === 1 ? '😻🏆🐶' : r >= 0.7 ? '😸🎉' : '🐶💪'}</div>
-        <div class="res-score">${score} / ${total}</div><h2 class="s-title">${msg}</h2>
-        <div class="nav2 col">
-          ${i < LESSONS.length - 1 ? `<button class="l3-btn main" onclick="App.lesson(${i + 1})">Następna lekcja</button>` : `<button class="l3-btn main" onclick="App.table()">Do stołu!</button>`}
-          <button class="l3-btn ghost" onclick="App.quiz(${i})">Jeszcze raz</button>
-          <button class="l3-link" onclick="App.home()">Wszystkie lekcje</button>
-        </div></div></div>`;
+      $app().innerHTML = lzShell({
+        cls: 'lz-res',
+        body: `<div class="lz-kick">${les.title} · wynik</div>
+          <div class="lz-felt res-felt"><div class="big-em">${r === 1 ? '😻🏆🐶' : r >= 0.7 ? '😸🎉' : '🐶💪'}</div><div class="res-score">${score} / ${total}</div></div>
+          <h1 class="lz-t">${msg}</h1>
+          <div class="lz-links"><button class="l3-btn ghost" onclick="App.quiz(${i})">Jeszcze raz</button><button class="l3-btn ghost" onclick="App.home()">Wszystkie lekcje</button></div>`,
+        nav: i < LESSONS.length - 1 ? `<button class="lz-next" onclick="App.lesson(${i + 1})">Następna lekcja${NEXT_SVG}</button>` : `<button class="lz-next" onclick="App.table()">Do stołu!${NEXT_SVG}</button>`
+      });
     });
     pet(r >= 0.7, true);
     if (r >= 0.7) Sound.play('cash', 0.15);
