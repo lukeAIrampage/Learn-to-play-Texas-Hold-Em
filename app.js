@@ -35,15 +35,23 @@ const App = (function () {
   const BACKS = [
     ['rozowe-cetki', 'Różowe cętki'], ['klasyczna', 'Klasyczna'], ['hot-pink', 'Hot pink'], ['barbie', 'Barbie'],
     ['lila', 'Lila'], ['teczowa', 'Tęczowa'], ['sniezna', 'Śnieżna pantera'], ['czarno-zlota', 'Czarno-złota'],
-    ['miedziana', 'Miedziana'], ['gepard', 'Gepard']
+    ['miedziana', 'Miedziana'], ['gepard', 'Gepard'],
+    ['romby-czerwona', 'Romby czerwone'], ['romby-fioletowa', 'Romby fioletowe'], ['kasyno-czerwona', 'Kasyno czerwone'], ['kasyno-fioletowa', 'Kasyno fioletowe']
+  ];
+  // sukno + rant stołu: [id, nazwa, podgląd sukna, podgląd rantu]
+  const WOOD = 'linear-gradient(180deg, #9a6532, #52300f)';
+  const FELTS = [
+    ['zielony', 'Zielony klasyk', '#1f6e50', WOOD], ['rozowy', 'Różowy', '#f679b4', WOOD], ['bordo', 'Bordowy', '#861340', WOOD],
+    ['granat', 'Granatowy', '#21468a', WOOD], ['lampart', 'Różowy w panterkę', '#f679b4', 'url(leopard.svg) 0 0 / 40px']
   ];
   const prefs = {
-    get() { try { return Object.assign({ back: 'rozowe-cetki', four: true, sound: true, theme: 'light' }, JSON.parse(localStorage.getItem('dzidzia-prefs') || '{}')); } catch (e) { return { back: 'rozowe-cetki', four: true, sound: true }; } },
+    get() { try { return Object.assign({ back: 'rozowe-cetki', four: true, sound: true, theme: 'light', felt: 'zielony' }, JSON.parse(localStorage.getItem('dzidzia-prefs') || '{}')); } catch (e) { return { back: 'rozowe-cetki', four: true, sound: true, felt: 'zielony' }; } },
     set(k, v) { const p = prefs.get(); p[k] = v; try { localStorage.setItem('dzidzia-prefs', JSON.stringify(p)); } catch (e) { } applyPrefs(p); }
   };
   function applyPrefs(p = prefs.get()) {
     document.documentElement.style.setProperty('--back', `url(backs/${p.back}.svg)`);
     document.body.classList.toggle('four', !!p.four);
+    document.documentElement.dataset.felt = p.felt || 'zielony';
     if (typeof Sound !== 'undefined') Sound.setEnabled(p.sound !== false);
     applyTheme(p);
   }
@@ -68,6 +76,9 @@ const App = (function () {
       <div class="lbl">Tył karty</div>
       <div class="backs">${BACKS.map(([id, name]) => `<button class="bk${p.back === id ? ' on' : ''}" onclick="App.setBack('${id}')">
         <span class="card back" style="--back:url(backs/${id}.svg)"></span><span>${name}</span></button>`).join('')}</div>
+      <div class="lbl">Stół</div>
+      <div class="felts">${FELTS.map(([id, name, f, r]) => `<button class="fl${(p.felt || 'zielony') === id ? ' on' : ''}" onclick="App.setFelt('${id}')">
+        <span class="fl-mini" style="background:${r}"><i style="background:${f}"></i></span><span>${name}</span></button>`).join('')}</div>
       <div class="lbl">Wygląd</div>
       <div class="themes">${[['light', '☀️', 'Jasny'], ['dark', '🌙', 'Ciemny'], ['auto', '📱', 'Jak w telefonie']].map(([id, ic, name]) =>
         `<button class="th${(p.theme || 'light') === id ? ' on' : ''}" onclick="App.setTheme('${id}')"><span class="th-ico">${ic}</span><b>${name}</b></button>`).join('')}</div>
@@ -645,6 +656,7 @@ const App = (function () {
   return {
     home, lesson, quiz, answer, nextQ, table, teach, moveLink, pet, settings, closeSettings, cancelSettings, applyPrefs, go, cheat, closeCheat, toggleSound, collection,
     setBack: id => { prefs.set('back', id); settings(); },
+    setFelt: id => { prefs.set('felt', id); settings(); },
     setFour: v => { prefs.set('four', v); settings(); },
     setTheme: v => { prefs.set('theme', v); settings(); },
     setSound: v => { prefs.set('sound', v); settings(); syncSound(); if (v) Sound.play('ok'); },
