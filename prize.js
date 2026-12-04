@@ -36,7 +36,15 @@ const Prize = (function () {
     }
     throw new Error('brak');
   }
-  const catUrl = () => `https://cataas.com/cat?width=640&_=${Date.now()}`;
+  // kotek ze stałym adresem (żeby dało się go zapisać w kolekcji)
+  async function catUrl() {
+    try {
+      const r = await fetch('https://cataas.com/cat?json=true&_=' + Date.now(), { cache: 'no-store' });
+      const j = await r.json(); const id = j._id || j.id;
+      if (id) return `https://cataas.com/cat/${id}`;
+    } catch (e) { }
+    return `https://cataas.com/cat?width=640&_=${Date.now()}`;
+  }
 
 
   // najpierw wczytujemy zdjęcie, a dopiero potem pokazujemy okienko (bez mignięcia ikonki)
@@ -46,6 +54,7 @@ const Prize = (function () {
     let done = false;
     const open = img => {
       if (done || my !== token) return; done = true;
+      if (img && opts.save) Collection.add(Object.assign({ src: img.src }, opts.save));
       close();
       const { title, sub, em, btn, cls } = opts;
       const m = document.createElement('div');
@@ -75,10 +84,30 @@ const Prize = (function () {
     let src, sub = '';
     if (k.id === 'paczek') { const n = Math.floor(Math.random() * DONUTS.length); src = `art/paczki/p${n + 1}.jpg`; sub = `Pączek ${DONUTS[n]} 🍩`; }
     else src = k.id === 'pies' ? dogUrl() : catUrl();
-    show({ title: k.title, em: k.em, btn: 'Biorę!', sub }, src);
+    show({ title: k.title, em: k.em, btn: 'Biorę!', sub, save: { k: k.id, n: k.id === 'paczek' ? +src.match(/p(\d+)\.jpg/)[1] : undefined } }, src);
   }
   function penalty() {
     show({ title: 'Noo Dzidziuś! 🙈', sub: 'Przewaliłaś całą kasę.<br>Za karę: <b>pączuszek RÓŻANY!</b>', em: '🍩', btn: 'Trudno, zjem', cls: 'penalty', snd: 'bad' }, `art/paczki/rozany${Math.random() < .5 ? '' : '-2'}.jpg`);
   }
-  return { win, penalty, close };
+  // podgląd zdobytej nagrody z galerii
+  function view(item) {
+    const k = KINDS.find(x => x.id === item.k) || KINDS[0];
+    const sub = item.k === 'paczek' && item.n ? `Pączek ${DONUTS[item.n - 1]} 🍩` : new Date(item.t).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+    const title = { pies: 'Twój piesek', kot: 'Twój kotek', paczek: 'Twój pączuszek' }[item.k];
+    show({ title, em: k.em, btn: 'Zamknij', sub, snd: 'click' }, item.src);
+  }
+  return { win, penalty, close, view, DONUTS, KINDS };
+})();
+
+/* Kolekcja zdobytych nagród — zapisana w pamięci telefonu (localStorage) */
+const Collection = (function () {
+  const KEY = 'dzidzia-kolekcja';
+  const all = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+  function add(item) {
+    const list = all();
+    if (list.some(x => x.src === item.src)) return;
+    list.push(Object.assign({ t: Date.now() }, item));
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { }
+  }
+  return { all, add };
 })();

@@ -369,7 +369,7 @@ const App = (function () {
   ];
 
   /* ---------- ekrany ---------- */
-  function go(fn, mode = '', keep = false) { if (typeof Table !== 'undefined') Table.leave(); closeCheat(); $app().className = mode; document.body.dataset.mode = mode; setTab(mode === 'tablemode' ? 'stol' : 'nauka'); const y = window.scrollY; fn(); window.scrollTo(0, keep ? y : 0); }
+  function go(fn, mode = '', keep = false) { if (typeof Table !== 'undefined') Table.leave(); closeCheat(); $app().className = mode; document.body.dataset.mode = mode; setTab(mode === 'tablemode' ? 'stol' : mode === 'kolekcja' ? 'kolekcja' : 'nauka'); const y = window.scrollY; fn(); window.scrollTo(0, keep ? y : 0); }
 
   const ICO_FALLBACK = { karty: 'karty', uklady: 'podium', rozdanie: 'rozdanie', zaklady: 'monety', start: 'wybor', blef: 'blef' };
   const TILE_SUB = { karty: 'Talia, kolory i figury', uklady: 'Co bije co', rozdanie: 'Partia krok po kroku', zaklady: 'Żetony, blindy i pula', start: 'Z czym grać, co pasować', blef: 'Poker face i czytanie' };
@@ -487,6 +487,36 @@ const App = (function () {
   }
 
 
+  /* ---------- kolekcja ---------- */
+  let collFilter = 'all';
+  function collection(f) {
+    if (f) collFilter = f;
+    go(() => {
+      const list = Collection.all().slice().reverse();
+      const cnt = k => list.filter(x => x.k === k).length;
+      const donutsGot = new Set(list.filter(x => x.k === 'paczek').map(x => x.n));
+      const tabs = [['all', 'Wszystko', list.length], ['pies', 'Pieski', cnt('pies')], ['kot', 'Kotki', cnt('kot')], ['paczek', 'Pączki', `${donutsGot.size}/${Prize.DONUTS.length}`]];
+      const shown = collFilter === 'all' ? list : list.filter(x => x.k === collFilter);
+      let grid;
+      if (collFilter === 'paczek') {
+        grid = Prize.DONUTS.map((name, i) => {
+          const it = list.find(x => x.k === 'paczek' && x.n === i + 1);
+          return it ? `<button class="cg-item" onclick='Prize.view(${JSON.stringify(it)})'><img src="${it.src}" alt="" loading="lazy"></button>`
+            : `<div class="cg-item locked" title="Jeszcze nie zdobyty"><span>🍩</span><small>?</small></div>`;
+        }).join('');
+      } else if (!shown.length) {
+        grid = `<div class="cg-empty"><div class="cg-empty-em">💖</div><b>Jeszcze pusto</b><span>Wygrywaj rozdania przy stole, a tu będą lądować zdobyte pieski, kotki i pączuszki.</span><button class="l3-btn main" onclick="App.table()">Do stołu</button></div>`;
+      } else {
+        grid = shown.map(it => `<button class="cg-item" onclick='Prize.view(${JSON.stringify(it)})'><img src="${it.src}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${({ pies: '🐶', kot: '🐱', paczek: '🍩' })[it.k]}'}))"></button>`).join('');
+      }
+      $app().innerHTML = `<section class="home2 coll">
+        <div class="h2-top"><div><div class="h2-hi">Kolekcja 💖</div><div class="h2-sub">Twoje zdobycze z wygranych rozdań</div></div></div>
+        <div class="cg-tabs">${tabs.map(([id, name, n]) => `<button class="${collFilter === id ? 'on' : ''}" onclick="App.collection('${id}')">${name}<span>${n}</span></button>`).join('')}</div>
+        <div class="cg-grid${collFilter === 'paczek' || shown.length ? '' : ' empty'}">${grid}</div>
+      </section>`;
+    }, 'kolekcja');
+  }
+
   /* ---------- dolne menu ---------- */
   function setTab(t) { document.querySelectorAll('#bnav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); syncSound(); }
   function syncSound() { const b = document.querySelector('#bnav [data-tab=dzwiek]'); if (b) b.classList.toggle('muted', prefs.get().sound === false); }
@@ -508,7 +538,7 @@ const App = (function () {
   function table() { go(() => { $app().innerHTML = ''; }, 'tablemode'); Table.init($app()); }
 
   return {
-    home, lesson, quiz, answer, nextQ, table, pet, settings, closeSettings, applyPrefs, go, cheat, closeCheat, toggleSound,
+    home, lesson, quiz, answer, nextQ, table, pet, settings, closeSettings, applyPrefs, go, cheat, closeCheat, toggleSound, collection,
     setBack: id => { prefs.set('back', id); settings(); },
     setFour: v => { prefs.set('four', v); settings(); },
     setTheme: v => { prefs.set('theme', v); settings(); },
