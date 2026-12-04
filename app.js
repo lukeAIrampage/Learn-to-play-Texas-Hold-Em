@@ -379,7 +379,7 @@ const App = (function () {
   ];
 
   /* ---------- ekrany ---------- */
-  function go(fn, mode = '', keep = false) { if (typeof Table !== 'undefined') Table.leave(); closeCheat(); $app().className = mode; document.body.dataset.mode = mode; setTab(mode === 'tablemode' ? 'stol' : mode === 'kolekcja' ? 'kolekcja' : 'nauka'); const y = window.scrollY; fn(); window.scrollTo(0, keep ? y : 0); }
+  function go(fn, mode = '', keep = false) { document.body.classList.remove('teach'); if (typeof Table !== 'undefined') Table.leave(); closeCheat(); $app().className = mode; document.body.dataset.mode = mode; setTab(mode === 'tablemode' ? 'stol' : mode === 'kolekcja' ? 'kolekcja' : 'nauka'); const y = window.scrollY; fn(); window.scrollTo(0, keep ? y : 0); }
 
   const ICO_FALLBACK = { karty: 'karty', uklady: 'podium', rozdanie: 'rozdanie', zaklady: 'monety', start: 'wybor', blef: 'blef' };
   const TILE_SUB = { karty: 'Talia, kolory i figury', uklady: 'Co bije co', rozdanie: 'Partia krok po kroku', zaklady: 'Żetony, blindy i pula', start: 'Z czym grać, co pasować', blef: 'Poker face i czytanie' };
@@ -572,10 +572,15 @@ const App = (function () {
   function closeCheat() { const m = document.getElementById('cheat'); if (m) m.remove(); document.querySelectorAll('#bnav .peek').forEach(b => b.classList.remove('peek')); }
   function toggleSound() { const on = prefs.get().sound === false; prefs.set('sound', on); syncSound(); if (on && typeof Sound !== 'undefined') Sound.play('ok'); }
 
+  // samouczek przy stole: chowamy dolne menu, akcja w przyklejonym pasku; po zmianie kroku pokaż dymek z tekstem
+  function teach(scroll) {
+    document.body.classList.add('teach');
+    if (scroll) requestAnimationFrame(() => { const el = document.querySelector('.narr'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+  }
   function table() { go(() => { $app().innerHTML = ''; }, 'tablemode'); Table.init($app()); }
 
   return {
-    home, lesson, quiz, answer, nextQ, table, pet, settings, closeSettings, cancelSettings, applyPrefs, go, cheat, closeCheat, toggleSound, collection,
+    home, lesson, quiz, answer, nextQ, table, teach, pet, settings, closeSettings, cancelSettings, applyPrefs, go, cheat, closeCheat, toggleSound, collection,
     setBack: id => { prefs.set('back', id); settings(); },
     setFour: v => { prefs.set('four', v); settings(); },
     setTheme: v => { prefs.set('theme', v); settings(); },

@@ -305,9 +305,9 @@ const Guide = (function () {
         return `<span class="cw ${S.anim === 'flip' ? 'flip-in' : ''}" style="animation-delay:${k * 0.2}s">${P.cardHTML(c)}</span>`;
       }).join('');
 
-    let ctrl = '';
+    let ctrl = '', dock;
     if (s.action && !S.done) {
-      ctrl = s.action === 'tap' ? '<div class="tapnote">👆 Dotknij swoich kart</div>'
+      dock = s.action === 'tap' ? '<div class="dock-hint tap">👆 Dotknij swoich kart</div>'
         : `<button class="btn wide" onclick="Guide.act()">${s.label}</button>`;
     } else if (s.q) {
       ctrl = `<div class="gq"><div class="gqp">${s.q.prompt}</div>
@@ -316,10 +316,11 @@ const Guide = (function () {
           return `<button class="opt${cls}" ${S.ans !== null ? 'disabled' : ''} onclick="Guide.answer(${k})">${o}</button>`;
         }).join('')}</div>
         ${S.ans !== null ? `<div class="feedback ${S.ans === s.q.a ? 'ok' : 'bad'}"><div>${S.ans === s.q.a ? s.q.ok : s.q.no}</div></div>` : ''}</div>`;
-      if (S.ans !== null) ctrl += `<button class="btn wide" onclick="Guide.next()">Dalej →</button>`;
+      dock = S.ans !== null ? `<button class="btn wide" onclick="Guide.next()">Dalej</button>` : '<div class="dock-hint">Wybierz odpowiedź ↑</div>';
     } else if (s.end) {
-      ctrl = `<div class="gend"><button class="btn" onclick="Guide.start(${S.lesson})">Następne rozdanie ▶</button><button class="btn ghost" onclick="App.quiz(${S.lesson})">Quiz ✏️</button></div>`;
-    } else ctrl = `<button class="btn wide" onclick="Guide.next()">${s.btn || 'Dalej →'}</button>`;
+      dock = `<div class="gend"><button class="btn ghost" onclick="App.quiz(${S.lesson})">Quiz ✏️</button><button class="btn" onclick="Guide.start(${S.lesson})">Następne rozdanie</button></div>`;
+    } else dock = `<button class="btn wide" onclick="Guide.next()">${(s.btn || 'Dalej').replace(/\s*→$/, '')}</button>`;
+    dock = `<div class="gdock">${dock}</div>`;
 
     const text = s.action && S.done && s.after ? `${s.after}` : s.text;
 
@@ -337,10 +338,11 @@ const Guide = (function () {
         <div class="me${v.winner === 0 ? ' win' : ''}"><div class="mycards">${mineHTML}</div>
           <div class="myinfo"><div class="nm">💖 Dzidziunia</div>${v.opps === 'face' ? `<div class="last"><b>${P.describe(P.best(hero.concat(board)))}</b></div>` : ''}</div></div>
         <div class="narr"><div class="ntext">🐾 ${text}</div>${ctrl}</div>
+        ${dock}
       </div>`));
     }, 'tablemode', keep);
     S.anim = null;
-    if (keep) requestAnimationFrame(() => { const el = document.querySelector('.narr'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'end' }); });
+    App.teach(keep);
   }
 
   function act() {
@@ -367,7 +369,7 @@ const Guide = (function () {
     const s = st();
     S.anim = s.anim || (s.banner && !s.action ? 'enter' : null);
     if (S.anim === 'deal') Sound.many('deal', 8, 0.12);
-    render();
+    render(true);
   }
 
   return { start, act, answer, next, _scen: SCEN };

@@ -294,19 +294,21 @@ const Bets = (function () {
       : '<span class="card slot"></span>').join('');
     const potPop = prevShown && prevShown.pot !== st.pot ? ' pop' : '';
 
-    let ctrl;
+    // pytanie zostaje w dymku, a główny przycisk siedzi w przyklejonym pasku na dole (zamiast menu)
+    let ctrl = '', dock;
     if (s.q) {
       ctrl = `<div class="gq"><div class="gqp">${s.q.prompt}</div><div class="gopts">${s.q.opts.map((o, k) => {
         const cls = S.ans === null ? '' : good(s.q, k) && (k === S.ans || !good(s.q, S.ans)) ? ' right' : k === S.ans ? ' wrong' : '';
         return `<button class="opt${cls}" ${S.ans !== null ? 'disabled' : ''} onclick="Bets.answer(${k})">${o}</button>`;
       }).join('')}</div>
       ${S.ans !== null ? `<div class="feedback ${good(s.q, S.ans) ? 'ok' : 'bad'}"><div>${fbText(s.q, S.ans)}</div></div>` : ''}</div>`;
-      if (S.ans !== null) ctrl += `<button class="btn wide" onclick="Bets.next()">Dalej →</button>`;
+      dock = S.ans !== null ? `<button class="btn wide" onclick="Bets.next()">Dalej</button>` : '<div class="dock-hint">Wybierz odpowiedź ↑</div>';
     } else if (s.end) {
-      ctrl = S.set === 'intro'
-        ? `<button class="btn wide" onclick="Bets.start(${S.lesson})">Zagrajmy! Losuj miejsce przy stole 🎲</button>`
-        : `<div class="gend"><button class="btn" onclick="Bets.start(${S.lesson}, undefined, '${S.set}')">${S.set === 'bluff' ? 'Następna historia ▶' : 'Inne miejsce ▶'}</button><button class="btn ghost" onclick="App.quiz(${S.lesson})">Quiz ✏️</button></div>`;
-    } else ctrl = `<button class="btn wide" onclick="Bets.next()">${s.btn || 'Dalej →'}</button>`;
+      dock = S.set === 'intro'
+        ? `<button class="btn wide" onclick="Bets.start(${S.lesson})">Zagrajmy! Losuj miejsce 🎲</button>`
+        : `<div class="gend"><button class="btn ghost" onclick="App.quiz(${S.lesson})">Quiz ✏️</button><button class="btn" onclick="Bets.start(${S.lesson}, undefined, '${S.set}')">${S.set === 'bluff' ? 'Następna historia' : 'Inne miejsce'}</button></div>`;
+    } else dock = `<button class="btn wide" onclick="Bets.next()">${(s.btn || 'Dalej').replace(/\s*→$/, '')}</button>`;
+    dock = `<div class="gdock">${dock}</div>`;
 
     const txt = x => String(x).replace(/[♠♥♦♣](?!︎)/g, m => m + '︎');
     if (s.card) {
@@ -314,10 +316,10 @@ const Bets = (function () {
         document.getElementById('app').innerHTML = `
         <div class="table-screen guide bets">
           <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">krok ${S.i + 1}/${n}</span></div>
-          <div class="introcard">${ICONS[s.card.img] ? icon(s.card.img, 'ic-img') : `<img class="ic-img" src="icons/${s.card.img}.svg" alt="">`}<div class="ic-title">${s.card.title}</div><div class="ic-cap">${s.card.cap}</div>
-          <button class="btn wide" onclick="Bets.next()">${s.btn || 'Dalej →'}</button></div>
+          <div class="introcard">${ICONS[s.card.img] ? icon(s.card.img, 'ic-img') : `<img class="ic-img" src="icons/${s.card.img}.svg" alt="">`}<div class="ic-title">${s.card.title}</div><div class="ic-cap">${s.card.cap}</div></div>
+          ${dock}
         </div>`;
-      }, 'tablemode');
+      }, 'tablemode'); App.teach();
       prevShown = st; S.anim = null;
       return;
     }
@@ -338,8 +340,10 @@ const Bets = (function () {
             <div class="ch"><i class="coin"></i> ${st.chips[0]}</div>${betHTML(st, 0)}<div class="last">${st.last[0] || '&nbsp;'}</div></div>
         </div>
         <div class="narr"><div class="ntext">🐾 ${s.text}</div>${ctrl}</div>
+        ${dock}
       </div>`);
     }, 'tablemode', keep);
+    App.teach(keep);
     if (prevShown) {
       if (st.winner >= 0 && prevShown.winner !== st.winner) Sound.play('cash', 0.1);
       else if (st.pot !== prevShown.pot || st.bet.some((b, k) => b !== prevShown.bet[k])) Sound.play('chip', 0.05);
@@ -364,7 +368,7 @@ const Bets = (function () {
     S.i++; S.ans = null;
     const acts = (step().do || []).map(a => a[0]);
     S.anim = acts.includes('deal') ? 'deal' : acts.includes('flop') ? 'flop' : null;
-    render();
+    render(true);
   }
 
   return { start, answer, next, _sets: SETS };
