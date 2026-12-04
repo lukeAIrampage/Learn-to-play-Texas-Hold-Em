@@ -66,7 +66,7 @@ const Prize = (function () {
     show({ title: k.title, em: k.em, btn: 'Biorę!', sub: '' }, src);
   }
   function penalty() {
-    show({ title: 'Noo Dzidziuś! 🙈', sub: 'Przewaliłaś całą kasę.<br>Za karę: <b>pączuszek RÓŻANY!</b> 🌹', em: '🍩', btn: 'Trudno, zjem', cls: 'penalty', snd: 'bad' }, 'art/paczki/rozany.jpg');
+    show({ title: 'Noo Dzidziuś! 🙈', sub: 'Przewaliłaś całą kasę.<br>Za karę: <b>pączuszek RÓŻANY!</b> 🌹', em: '🍩', btn: 'Trudno, zjem', cls: 'penalty', snd: 'bad' }, `art/paczki/rozany${Math.random() < .5 ? '' : '-2'}.jpg`);
   }
   return { win, penalty, close };
 })();
