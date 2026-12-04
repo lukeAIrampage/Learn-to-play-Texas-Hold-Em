@@ -522,8 +522,11 @@ const App = (function () {
       if (collFilter === 'paczek') body = (donutsGot.size ? '' : empty('paczek')) + `<div class="cg-grid">${album(Prize.DONUTS, 'paczek', '')}</div>`;
       else if (collFilter === 'legend') body = (legGot.size ? '' : empty('legend')) + `<div class="cg-grid legend-grid">${album(Prize.LEGENDARY, 'legend', 'gold')}</div>`;
       else {
-        const shown = collFilter === 'all' ? list : list.filter(x => x.k === collFilter);
-        body = shown.length ? `<div class="cg-grid">${shown.map(tile).join('')}</div>` : empty(collFilter, true);
+        const gold = list.filter(x => x.k === 'gold');
+        const shown = (collFilter === 'all' ? list : list.filter(x => x.k === collFilter)).filter(x => x.k !== 'gold');
+        const goldHTML = (collFilter === 'all' || collFilter === 'pies') && gold.length
+          ? gold.map(it => `<button class="cg-gold" onclick='Prize.view(${JSON.stringify(it)})'><img src="${Prize.LISZKA.thumb}" alt=""><span><small>★ ZŁOTY PIESEK ★</small><b>Liszka</b><em>Piesek, który Cię bardzo kocha</em></span></button>`).join('') : '';
+        body = goldHTML + (shown.length ? `<div class="cg-grid">${shown.map(tile).join('')}</div>` : empty(collFilter, true));
       }
       $app().innerHTML = `<section class="home2 coll">
         <div class="h2-top"><div><div class="h2-hi">Kolekcja 💖</div><div class="h2-sub">Twoje zdobycze z wygranych rozdań</div></div></div>

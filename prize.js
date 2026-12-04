@@ -55,9 +55,10 @@ const Prize = (function () {
   const findDonut = f => DONUTS.find(d => d.f === f) || LEGENDARY.find(d => d.f === f);
 
   // najpierw wczytujemy zdjęcie, a dopiero potem pokazujemy okienko (bez mignięcia ikonki)
-  let token = 0;
+  let token = 0, after = null;
   function show(opts, urlPromise) {
     const my = ++token;
+    after = opts.after || null;
     let done = false;
     const open = img => {
       if (done || my !== token) return; done = true;
@@ -69,12 +70,13 @@ const Prize = (function () {
       m.innerHTML = `<div class="prize-img">${img ? '' : `<span class="prize-em">${em}</span>`}</div>
         <div class="prize-top">${kicker ? `<div class="prize-kick">${kicker}</div>` : ''}<div class="prize-title">${title}</div></div>
         <div class="prize-bottom">${sub ? `<div class="prize-sub">${sub}</div>` : ''}
-          <button class="prize-btn" onclick="Prize.close()"><span class="heart">💖</span>${btn}</button></div>`;
+          <button class="prize-btn" onclick="Prize.btn()"><span class="heart">💖</span>${btn}</button></div>`;
       if (img) { const bg = img.cloneNode(); bg.className = 'bg'; img.className = 'fg'; const box = m.querySelector('.prize-img'); box.appendChild(bg); box.appendChild(img); }
       document.body.appendChild(m);
       requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add('in')));
       if (typeof Sound !== 'undefined') Sound.play(opts.snd || 'ok');
     };
+    if (!urlPromise) return open(null);
     // gdyby internet był bardzo wolny: po 4 s pokaż okienko z emotką
     setTimeout(() => open(null), 4000);
     Promise.resolve(urlPromise).then(url => {
@@ -85,6 +87,23 @@ const Prize = (function () {
     }).catch(() => open(null));
   }
   function close() { const m = document.getElementById('prize'); if (m) m.remove(); }
+  function btn() { const f = after; after = null; close(); if (f) setTimeout(f, 250); }
+
+  /* ---------- wielki finał: wszystkie pieski → złota Liszka ---------- */
+  const LISZKA = { k: 'gold', id: 'liszka', name: 'Liszka', src: 'art/liszka.jpg', thumb: 'art/liszka-sq.jpg' };
+  const hasLiszka = () => Collection.all().some(x => x.id === 'liszka');
+  function finale(demo) {
+    show({ kicker: '★ 50 / 50 ★', title: 'ŁAUUU!!', sub: '<b>Zdobyłaś wszystkie pieski!</b><br>Cała psia ferajna jest Twoja', em: '<span class="fin-dogs">🐶🐕🐩<br>🦮🐕‍🦺🐶</span>',
+      btn: 'Dalej', cls: 'legend finale', snd: 'cash', after: () => liszka(demo) }, null);
+  }
+  function liszka(demo) {
+    show({ kicker: '★ ZŁOTY PIESEK ★', title: 'Jest jeszcze jeden piesek,<br>który Cię bardzo kocha', em: '🐶',
+      sub: '<span class="liszka-name">LISZKA</span>', btn: 'Kocham!', cls: 'legend liszka', snd: 'cash',
+      save: demo ? null : { k: LISZKA.k, id: LISZKA.id, name: LISZKA.name }, after: demo ? demoEnd : null }, LISZKA.src);
+  }
+  function demoEnd() {
+    show({ title: 'To był podgląd', sub: 'W prawdziwej grze Liszka trafi na samą górę kolekcji jako złoty piesek.', em: '💛', btn: 'Jeszcze raz', snd: 'click', after: () => finale(true) }, null);
+  }
 
   function win() {
     const k = pickKind(); lastKind = k.id;
@@ -93,7 +112,9 @@ const Prize = (function () {
       return show({ title: k.title, em: k.em, btn: 'Biorę!', sub: `<b>${d.name}</b><br>${d.desc}`, save: { k: 'paczek', f: d.f } }, donutSrc(d));
     }
     const p = pickPet(k.id);
-    show({ title: k.title, em: k.em, btn: 'Biorę!', sub: `Ma na imię <b>${p.name.toUpperCase()}</b>`, save: { k: p.k, id: p.id, name: p.name } }, p.src);
+    const haveDogs = new Set(Collection.all().filter(x => x.k === 'pies').map(x => x.id));
+    const last = p.k === 'pies' && !haveDogs.has(p.id) && haveDogs.size === PETS.filter(x => x.k === 'pies').length - 1 && !hasLiszka();
+    show({ title: k.title, em: k.em, btn: 'Biorę!', sub: `Ma na imię <b>${p.name.toUpperCase()}</b>`, save: { k: p.k, id: p.id, name: p.name }, after: last ? () => finale(false) : null }, p.src);
   }
   // legendarny pączek: najpierw te, których jeszcze nie ma w kolekcji
   function legendary(reason) {
@@ -113,10 +134,11 @@ const Prize = (function () {
       return show({ title: d.name || 'Pączuszek', sub: `${d.desc}<br><small>zdobyty ${fmtDate(item.t)}</small>`, em: '<i class="pz"></i>', btn: 'Zamknij', snd: 'click',
         kicker: item.k === 'legend' ? '★ LEGENDARNY ★' : '', cls: item.k === 'legend' ? 'legend' : '' }, item.src);
     }
+    if (item.k === 'gold') return show({ kicker: '★ ZŁOTY PIESEK ★', title: 'Liszka', sub: `Twój najukochańszy piesek<br><small>zdobyta ${fmtDate(item.t)}</small>`, em: '🐶', btn: 'Zamknij', cls: 'legend liszka', snd: 'click' }, LISZKA.src);
     const who = item.k === 'pies' ? 'Twój piesek' : 'Twój kotek';
     show({ title: `${who}<br><span class="pname">${(item.name || '').toUpperCase()}</span>`, sub: `zdobyty ${fmtDate(item.t)}`, em: item.k === 'pies' ? '🐶' : '🐱', btn: 'Zamknij', snd: 'click' }, item.src);
   }
-  return { win, legendary, penalty, close, view, DONUTS, LEGENDARY, donutSrc, PETS };
+  return { win, legendary, penalty, close, btn, view, finale, DONUTS, LEGENDARY, donutSrc, PETS, LISZKA };
 })();
 
 /* Kolekcja zdobytych nagród — zapisana w pamięci telefonu (localStorage) */
@@ -146,3 +168,8 @@ const Collection = (function () {
   }
   return { all, add };
 })();
+
+/* podgląd finału: dodaj ?demo=liszka do adresu */
+if (/[?&]demo=liszka/.test(location.search)) window.addEventListener('load', () => setTimeout(() => {
+  const sp = document.getElementById('splash'); if (sp) sp.remove(); Prize.finale(true);
+}, 300));
