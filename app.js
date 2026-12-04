@@ -386,7 +386,7 @@ const App = (function () {
         <div class="hprog" role="progressbar" aria-valuemin="0" aria-valuemax="${LESSONS.length}" aria-valuenow="${done}"><span style="width:${Math.round(done / LESSONS.length * 100)}%"></span></div>
         <div class="hrail">${LESSONS.map((l, i) => {
           const p = prog[l.id];
-          return `<button class="rcard${p ? ' done' : ''}" style="background-image:url(art/${l.id}.jpg?v=1796340286)" onclick="App.lesson(${i})">
+          return `<button class="rcard${p ? ' done' : ''}" style="background-image:url(art/${l.id}.jpg?v=1796371388)" onclick="App.lesson(${i})">
             <span class="rc-lbl"><b>${l.title}</b><span>${p ? `★ ${p.score}/${p.total}` : i + 1}</span></span></button>`;
         }).join('')}</div>
         <button class="leo-btn" onclick="App.table()"><span class="leo-in"><span><b>Do stołu</b><small>Zagraj z Bambkiem, Kleszczem i Suzie</small></span><span class="leo-go">▶</span></span></button>
@@ -404,7 +404,7 @@ const App = (function () {
       $app().innerHTML = `<div class="lesson2${les.classic ? ' classic' : ''}">
         <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">${slide + 1}/${n}</span></div>
         <div class="gtitle">${les.icon ? `<img class="ichip big" src="icons/${les.icon}.svg" alt="">` : les.em} ${les.title}</div>
-        <div class="lcardx" key="${slide}">${slide === 0 ? `<div class="l-art" style="background-image:url(art/${les.id}.jpg?v=1796340286)"></div>` : ''}${slideHTML(les.slides[slide])}</div>
+        <div class="lcardx" key="${slide}">${slide === 0 ? `<div class="l-art" style="background-image:url(art/${les.id}.jpg?v=1796371388)"></div>` : ''}${slideHTML(les.slides[slide])}</div>
         <div class="dots">${les.slides.map((_, k) => `<span class="${k === slide ? 'on' : ''}"></span>`).join('')}</div>
         <div class="nav2">
           ${slide > 0 ? `<button class="btn ghost" onclick="App.lesson(${i},${slide - 1})">←</button>` : ''}
@@ -490,8 +490,8 @@ const App = (function () {
 function splash() {
   const el = document.createElement('div');
   el.id = 'splash';
-  el.innerHTML = `<div class="sp-bg" style="background-image:url(splash.jpg?v=1796340286)"></div>
-    <img class="sp-art" src="splash.jpg?v=1796340286" alt="Bluff n' Purr">
+  el.innerHTML = `<div class="sp-bg" style="background-image:url(splash.jpg?v=1796371388)"></div>
+    <img class="sp-art" src="splash.jpg?v=1796371388" alt="Bluff n' Purr">
     <button class="sp-tap" type="button">START</button>`;
   document.body.appendChild(el);
   let done = false;
