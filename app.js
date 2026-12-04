@@ -407,17 +407,22 @@ const App = (function () {
       L = { i, slide };
       const les = LESSONS[i], n = les.slides.length;
       const live = les.live ? `Bets.start(${i}, undefined, '${les.live}')` : '';
-      $app().innerHTML = `<div class="lesson2${les.classic ? ' classic' : ''}">
-        <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">${slide + 1}/${n}</span></div>
-        <div class="gtitle">${les.icon ? `<img class="ichip big" src="icons/${les.icon}.svg" alt="">` : les.em} ${les.title}</div>
-        <div class="lcardx${slide === 0 ? " has-ico" : ""}" key="${slide}">${slide === 0 ? `<img class="l-ico" src="art/ico-${les.id}.png?v=1796374259" alt="">` : ''}${slideHTML(les.slides[slide])}</div>
-        <div class="dots">${les.slides.map((_, k) => `<span class="${k === slide ? 'on' : ''}"></span>`).join('')}</div>
-        <div class="nav2">
-          ${slide > 0 ? `<button class="btn ghost" onclick="App.lesson(${i},${slide - 1})">←</button>` : ''}
-          ${slide < n - 1 ? `<button class="btn grow" onclick="App.lesson(${i},${slide + 1})">Dalej →</button>`
-          : live ? `<button class="btn grow" onclick="${live}">Sprawdź się przy stole 🎲</button>` : `<button class="btn grow" onclick="App.quiz(${i})">Sprawdźmy się! ✏️</button>`}
+      const last = slide === n - 1;
+      const next = !last ? `App.lesson(${i},${slide + 1})` : live || `App.quiz(${i})`;
+      const nextLbl = !last ? 'Dalej' : live ? 'Zagraj przy stole' : 'Sprawdźmy się!';
+      $app().innerHTML = `<div class="lesson2 l3${les.classic ? ' classic' : ''}">
+        <div class="l3-head">
+          <button class="l3-back" onclick="App.home()" aria-label="Wróć do lekcji"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="l3-title"><img src="art/ico-${les.id}.png?v=1796374259" alt="">${les.title}</div>
+          <span class="l3-step">${slide + 1}/${n}</span>
         </div>
-        ${live && slide < n - 1 ? `<button class="livebtn" onclick="${live}">🎲 Sprawdź się przy stole</button>` : ''}
+        <div class="lcardx${slide === 0 ? " has-ico" : ""}" key="${slide}">${slide === 0 ? `<img class="l-ico" src="art/ico-${les.id}.png?v=1796374259" alt="">` : ''}${slideHTML(les.slides[slide])}</div>
+        <div class="l3-dots">${les.slides.map((_, k) => `<span class="${k === slide ? 'on' : k < slide ? 'past' : ''}"></span>`).join('')}</div>
+        <div class="l3-nav">
+          <button class="l3-btn ghost" onclick="${slide > 0 ? `App.lesson(${i},${slide - 1})` : 'App.home()'}">Wstecz</button>
+          <button class="l3-btn main" onclick="${next}">${nextLbl}</button>
+        </div>
+        ${live && !last ? `<button class="leo-pill" onclick="${live}"><span>Sprawdź się przy stole</span></button>` : ''}
         </div>`;
     });
   }
@@ -427,9 +432,14 @@ const App = (function () {
   function renderQ() {
     go(() => {
       const q = Q.qs[Q.n];
-      $app().innerHTML = `<div class="lesson2${LESSONS[Q.i].classic ? ' classic' : ''}">
-        <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">Pytanie ${Q.n + 1}/${Q.qs.length} · ⭐ ${Q.score}</span></div>
-        <div class="qbar"><span style="width:${(Q.n / Q.qs.length) * 100}%"></span></div>
+      const les = LESSONS[Q.i];
+      $app().innerHTML = `<div class="lesson2 l3${les.classic ? ' classic' : ''}">
+        <div class="l3-head">
+          <button class="l3-back" onclick="App.home()" aria-label="Wróć do lekcji"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="l3-title"><img src="art/ico-${les.id}.png?v=1796374259" alt="">Quiz</div>
+          <span class="l3-step">${Q.n + 1}/${Q.qs.length}</span>
+        </div>
+        <div class="qbar l3-qbar"><span style="width:${(Q.n / Q.qs.length) * 100}%"></span></div>
         <div class="lcardx quizcard">
           <h2 class="qp">${q.prompt}</h2>
           ${q.show ? `<div class="qshow">${q.show}</div>` : ''}
@@ -451,7 +461,7 @@ const App = (function () {
     const last = Q.n === Q.qs.length - 1;
     document.getElementById('fb').innerHTML = `<div class="feedback ${ok ? 'ok' : 'bad'}">
       <div class="fbt">${ok ? pick(CHEERS) : pick(OOPS)}</div>${!ok && q.hints && q.hints[k] ? `<div class="hint">💡 ${q.hints[k]}</div>` : ''}<div>${q.why}</div>
-      <button class="btn" onclick="App.nextQ()">${last ? 'Wynik 🏁' : 'Dalej →'}</button></div>`;
+      <button class="l3-btn main fb-next" onclick="App.nextQ()">${last ? 'Zobacz wynik' : 'Dalej'}</button></div>`;
     pet(ok);
     document.getElementById('fb').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
@@ -463,13 +473,13 @@ const App = (function () {
     const r = score / total;
     const msg = r === 1 ? 'Perfekcyjnie, Dzidzia! Wszystko dobrze! 👑' : r >= 0.7 ? 'Super Dzidzia! Brawo! 🎉' : 'Nieźle! Powtórz lekcję, a będzie ekstra 💪';
     go(() => {
-      $app().innerHTML = `<div class="lesson2"><div class="lcardx result">
+      $app().innerHTML = `<div class="lesson2 l3"><div class="lcardx result">
         <div class="big-em">${r === 1 ? '😻🏆🐶' : r >= 0.7 ? '😸🎉' : '🐶💪'}</div>
         <div class="res-score">${score} / ${total}</div><h2 class="s-title">${msg}</h2>
         <div class="nav2 col">
-          ${i < LESSONS.length - 1 ? `<button class="btn grow" onclick="App.lesson(${i + 1})">Następna lekcja →</button>` : `<button class="btn grow" onclick="App.table()">Do stołu! 🃏</button>`}
-          <button class="btn ghost grow" onclick="App.quiz(${i})">🔁 Jeszcze raz</button>
-          <button class="backbtn" onclick="App.home()">Wszystkie lekcje</button>
+          ${i < LESSONS.length - 1 ? `<button class="l3-btn main" onclick="App.lesson(${i + 1})">Następna lekcja</button>` : `<button class="l3-btn main" onclick="App.table()">Do stołu!</button>`}
+          <button class="l3-btn ghost" onclick="App.quiz(${i})">Jeszcze raz</button>
+          <button class="l3-link" onclick="App.home()">Wszystkie lekcje</button>
         </div></div></div>`;
     });
     pet(r >= 0.7, true);
