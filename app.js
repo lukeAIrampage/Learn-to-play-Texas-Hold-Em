@@ -369,8 +369,9 @@ const App = (function () {
   ];
 
   /* ---------- ekrany ---------- */
-  function go(fn, mode = '', keep = false) { if (typeof Table !== 'undefined') Table.leave(); $app().className = mode; document.body.dataset.mode = mode; const y = window.scrollY; fn(); window.scrollTo(0, keep ? y : 0); }
+  function go(fn, mode = '', keep = false) { if (typeof Table !== 'undefined') Table.leave(); closeCheat(); $app().className = mode; document.body.dataset.mode = mode; setTab(mode === 'tablemode' ? 'stol' : 'nauka'); const y = window.scrollY; fn(); window.scrollTo(0, keep ? y : 0); }
 
+  const ICO_FALLBACK = { karty: 'karty', uklady: 'podium', rozdanie: 'rozdanie', zaklady: 'monety', start: 'wybor', blef: 'blef' };
   const TILE_SUB = { karty: 'Talia, kolory i figury', uklady: 'Co bije co', rozdanie: 'Partia krok po kroku', zaklady: 'Żetony, blindy i pula', start: 'Z czym grać, co pasować', blef: 'Poker face i czytanie' };
   // Dzień dobry od 3:00, dobry wieczór od 18:00
   function greet(d = new Date()) { const h = d.getHours(); return h >= 3 && h < 18 ? 'Dzień dobry' : 'Dobry wieczór'; }
@@ -381,18 +382,17 @@ const App = (function () {
       $app().innerHTML = `<section class="home2">
         <div class="h2-top">
           <div><div class="h2-hi">${greet()}, Dzidziunia! 💖</div><div class="h2-sub">Bluff n' Purr · nauka pokera</div></div>
-          <button class="h2-gear" onclick="App.settings()" aria-label="Ustawienia"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         </div>
         <div class="sec-h"><h2>Samouczki</h2><span>${done} z ${LESSONS.length} ukończone</span></div>
         <div class="hprog" role="progressbar" aria-valuemin="0" aria-valuemax="${LESSONS.length}" aria-valuenow="${done}"><span style="width:${Math.round(done / LESSONS.length * 100)}%"></span></div>
         <div class="tgrid">${LESSONS.map((l, i) => {
           const p = prog[l.id];
           return `<button class="tile${p ? ' done' : ''}" onclick="App.lesson(${i})">
-            <span class="t-img" style="background-image:url(art/${l.id}.jpg?v=1796371826)"></span>
+            <img class="t-ico" src="art/ico-${l.id}.png?v=1" alt="" onerror="this.onerror=null;this.src='icons/${ICO_FALLBACK[l.id]}.svg'">
             <span class="t-txt"><span class="t-kick">Lekcja ${i + 1}${p ? ` · <em>★ ${p.score}/${p.total}</em>` : ''}</span><b>${l.title}</b><span class="t-sub">${TILE_SUB[l.id] || l.sub}</span></span></button>`;
         }).join('')}
           <button class="tile wide" onclick="App.table()">
-            <span class="t-img" style="background-image:url(art/stol.jpg?v=1796371826)"></span>
+            <img class="t-ico" src="art/ico-stol.png?v=1" alt="" onerror="this.onerror=null;this.src='icons/monety.svg'">
             <span class="t-txt"><span class="t-kick">Gra</span><b>Do stołu</b><span class="t-sub">Bambek, Kleszcz i Suzie już czekają</span></span>
             <span class="t-go" aria-hidden="true">▶</span></button>
         </div>
@@ -476,14 +476,33 @@ const App = (function () {
     if (r >= 0.7) Sound.play('cash', 0.15);
   }
 
+
+  /* ---------- dolne menu ---------- */
+  function setTab(t) { document.querySelectorAll('#bnav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); syncSound(); }
+  function syncSound() { const b = document.querySelector('#bnav [data-tab=dzwiek]'); if (b) b.classList.toggle('muted', prefs.get().sound === false); }
+  function cheat() {
+    let m = document.getElementById('cheat');
+    if (m) { closeCheat(); return; }
+    m = document.createElement('div'); m.id = 'cheat'; m.className = 'modal sheet-modal'; m.onclick = closeCheat;
+    const rows = P.HAND_INFO.map((h, i) => ({ h, i })).reverse().map(({ h, i }) =>
+      `<div class="srow"><div><b>${10 - i}. ${P.HAND_NAMES[i]}</b> <span class="small">${h.desc}</span></div>${P.handHTML(P.parse(h.ex), { sm: true })}</div>`).join('');
+    m.innerHTML = `<div class="panel sheet" onclick="event.stopPropagation()"><div class="grab"></div>
+      <h2>📝 Ściągawka</h2><p class="small">Układy od najsilniejszego do najsłabszego</p>${rows}
+      <button class="btn" onclick="App.closeCheat()">Zamknij</button></div>`;
+    document.body.appendChild(m);
+    document.querySelectorAll('#bnav [data-tab]').forEach(b => b.classList.toggle('peek', b.dataset.tab === 'sciaga'));
+  }
+  function closeCheat() { const m = document.getElementById('cheat'); if (m) m.remove(); document.querySelectorAll('#bnav .peek').forEach(b => b.classList.remove('peek')); }
+  function toggleSound() { const on = prefs.get().sound === false; prefs.set('sound', on); syncSound(); if (on && typeof Sound !== 'undefined') Sound.play('ok'); }
+
   function table() { go(() => { $app().innerHTML = ''; }, 'tablemode'); Table.init($app()); }
 
   return {
-    home, lesson, quiz, answer, nextQ, table, pet, settings, closeSettings, applyPrefs, go,
+    home, lesson, quiz, answer, nextQ, table, pet, settings, closeSettings, applyPrefs, go, cheat, closeCheat, toggleSound,
     setBack: id => { prefs.set('back', id); settings(); },
     setFour: v => { prefs.set('four', v); settings(); },
     setTheme: v => { prefs.set('theme', v); settings(); },
-    setSound: v => { prefs.set('sound', v); settings(); if (v) Sound.play('ok'); },
+    setSound: v => { prefs.set('sound', v); settings(); syncSound(); if (v) Sound.play('ok'); },
     resetProgress: () => {
       if (!confirm('Na pewno wyzerować postępy? Gwiazdki z lekcji znikną.')) return;
       try { ['dzidzia-poker', 'dzidzia-guide-seen', 'dzidzia-bets-seen', 'dzidzia-intro-seen', 'dzidzia-bluff-seen'].forEach(k => localStorage.removeItem(k)); } catch (e) { }

@@ -269,7 +269,7 @@ const Table = (function () {
         <div class="nm">💖 Dzidziunia</div>
         <div class="ch"><i class="coin"></i> ${p.chips}</div>
         <div class="last">${G.reveal && !p.folded && p.desc ? `<b>${p.desc}</b>` : (p.last || '&nbsp;')}</div>
-        <div class="tools"><button class="ico" onclick="Table.sheet()">📝 Ściąga</button><button class="ico" onclick="App.settings()" title="Wygląd kart">🎴</button><button class="ico" onclick="Table.reset()" title="Nowa gra">🔄</button></div>
+        <div class="tools"><button class="ico" onclick="Table.reset()" title="Nowa gra">🔄</button></div>
       </div>
     </div>`;
   }
