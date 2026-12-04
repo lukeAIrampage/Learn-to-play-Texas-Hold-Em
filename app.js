@@ -38,14 +38,23 @@ const App = (function () {
     ['miedziana', 'Miedziana'], ['gepard', 'Gepard']
   ];
   const prefs = {
-    get() { try { return Object.assign({ back: 'rozowe-cetki', four: true, sound: true }, JSON.parse(localStorage.getItem('dzidzia-prefs') || '{}')); } catch (e) { return { back: 'rozowe-cetki', four: true, sound: true }; } },
+    get() { try { return Object.assign({ back: 'rozowe-cetki', four: true, sound: true, theme: 'light' }, JSON.parse(localStorage.getItem('dzidzia-prefs') || '{}')); } catch (e) { return { back: 'rozowe-cetki', four: true, sound: true }; } },
     set(k, v) { const p = prefs.get(); p[k] = v; try { localStorage.setItem('dzidzia-prefs', JSON.stringify(p)); } catch (e) { } applyPrefs(p); }
   };
   function applyPrefs(p = prefs.get()) {
     document.documentElement.style.setProperty('--back', `url(backs/${p.back}.svg)`);
     document.body.classList.toggle('four', !!p.four);
     if (typeof Sound !== 'undefined') Sound.setEnabled(p.sound !== false);
+    applyTheme(p);
   }
+  const darkMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme(p = prefs.get()) {
+    const dark = p.theme === 'dark' || (p.theme === 'auto' && darkMQ && darkMQ.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const m = document.querySelector('meta[name=theme-color]');
+    if (m) m.setAttribute('content', dark ? '#160d14' : '#ff3d8f');
+  }
+  if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener('change', () => applyTheme());
   const SAMPLE = 'Ah Ks Qd Jc';
   function settingsHTML() {
     const p = prefs.get();
@@ -59,6 +68,9 @@ const App = (function () {
       <div class="lbl">Tył karty</div>
       <div class="backs">${BACKS.map(([id, name]) => `<button class="bk${p.back === id ? ' on' : ''}" onclick="App.setBack('${id}')">
         <span class="card back" style="--back:url(backs/${id}.svg)"></span><span>${name}</span></button>`).join('')}</div>
+      <div class="lbl">Wygląd</div>
+      <div class="themes">${[['light', '☀️', 'Jasny'], ['dark', '🌙', 'Ciemny'], ['auto', '📱', 'Jak w telefonie']].map(([id, ic, name]) =>
+        `<button class="th${(p.theme || 'light') === id ? ' on' : ''}" onclick="App.setTheme('${id}')"><span class="th-ico">${ic}</span><b>${name}</b></button>`).join('')}</div>
       <div class="lbl">Dźwięki</div>
       <div class="decks snd">
         <button class="dk${p.sound !== false ? ' on' : ''}" onclick="App.setSound(true)"><span class="rs-ico">🔊</span><span><b>Włączone</b><br><span class="small">Klik, karty, żetony i brawa</span></span></button>
@@ -66,14 +78,21 @@ const App = (function () {
       </div>
       <div class="lbl">Postępy</div>
       <button class="dk reset" onclick="App.resetProgress()"><span class="rs-ico">🧹</span><span><b>Wyzeruj postępy</b><br><span class="small">Gwiazdki z lekcji i obejrzane rozdania. Wygląd kart zostaje.</span></span></button>
-      <button class="btn" onclick="App.closeSettings()">Gotowe ✨</button></div>`;
+      <button class="dk reset" onclick="App.resetCollection()"><span class="rs-ico">🗑️</span><span><b>Wyzeruj kolekcję</b><br><span class="small">Usuwa wszystkie zdobyte pieski, kotki i pączki (także legendarne). Postępy w lekcjach zostają.</span></span></button>
+      <div class="set-nav"><button class="l3-btn ghost" onclick="App.cancelSettings()">Anuluj</button><button class="l3-btn main" onclick="App.closeSettings()">Gotowe</button></div></div>`;
   }
+  let prefsSnap = null;
   function settings() {
     let m = document.getElementById('settings');
-    if (!m) { m = document.createElement('div'); m.id = 'settings'; m.className = 'modal'; m.onclick = closeSettings; document.body.appendChild(m); }
+    if (!m) { prefsSnap = JSON.stringify(prefs.get()); m = document.createElement('div'); m.id = 'settings'; m.className = 'modal'; m.onclick = closeSettings; document.body.appendChild(m); }
     m.innerHTML = settingsHTML();
   }
-  function closeSettings() { const m = document.getElementById('settings'); if (m) m.remove(); }
+  function closeSettings() { const m = document.getElementById('settings'); if (m) m.remove(); prefsSnap = null; }
+  // Anuluj: przywraca ustawienia sprzed otwarcia okna
+  function cancelSettings() {
+    if (prefsSnap) { try { localStorage.setItem('dzidzia-prefs', prefsSnap); } catch (e) { } applyPrefs(); if (typeof syncSound === 'function') syncSound(); }
+    closeSettings();
+  }
 
   /* ---------- pomocnicze do slajdów ---------- */
   const cardList = str => P.parse(str).map(c => C(c)).join('');
@@ -197,7 +216,7 @@ const App = (function () {
       id: 'karty', em: '🃏', icon: 'karty', title: 'Karty', sub: 'Talia, kolory i figury',
       slides: [
         { v: `<div class="deck52">${[0, 1, 2].map(k => `<span class="dk${k}">${C(null, { back: true })}</span>`).join('')}<span class="deck-n">52</span></div>`,
-          t: 'Talia kart', b: 'W pokerze gramy zwykłą talią <b>52 kart</b>.<br>Bez jokerów.' },
+          t: 'Talia kart', b: 'W pokerze gramy zwykłą talią<br><b>52 kart</b>. Bez jokerów.' },
         { classic: true, v: suitTiles(['s', 'h', 'd', 'c'], true),
           t: 'Cztery kolory', b: 'W kartach „kolor” to <b>znaczek</b>:<br>pik, kier, karo i trefl.' },
         { classic: true, v: `<div class="vs">${suitTiles(['h'])}<span class="vs-op">≠</span>${suitTiles(['d'])}</div>`,
@@ -207,7 +226,7 @@ const App = (function () {
           t: 'Wszystkie są równe', b: 'Żaden kolor nie jest lepszy.<br>Kier <b>nie bije</b> pika 😉' },
         { v: `<div class="fan">${cardList('2s 3h 4c 5d 6s 7h 8c 9d Ts')}</div>`,
           t: 'Karty z liczbami', b: 'Od <b>2</b> do <b>10</b>.<br>Im wyższa liczba, tym mocniejsza karta.' },
-        { v: `<div class="faces">${[['Jh', 'walet'], ['Qc', 'dama'], ['Kd', 'król'], ['As', 'as']].map(([c, n]) => `<div class="face">${C(P.parse(c)[0])}<span>${n}</span></div>`).join('')}</div>`,
+        { v: `<div class="faces">${[['Jh', 'walet'], ['Qc', 'dama'], ['Kd', 'król'], ['As', 'as']].map(([c, n]) => `<div class="face">${C(P.parse(c)[0])}<span class="fname">${n}</span></div>`).join('')}</div>`,
           t: 'Figury', b: 'Najwyższe są figury.<br><b>As</b> jest najwyższy ze wszystkich! 👑' },
         { v: `<div class="fan">${cardList('Ah 2c 3d 4s 5h')}</div>`,
           t: 'Ciekawostka o asie', b: 'W stricie <b>A-2-3-4-5</b><br>as udaje jedynkę 😉' },
@@ -287,13 +306,13 @@ const App = (function () {
         { v: '<div class="big-emoji">✋</div>', t: 'Czekam', b: 'Gdy <b>nikt nic nie postawił</b>, możesz nic nie dokładać i grać dalej.' },
         { v: '<div class="big-emoji">🤝</div>', t: 'Sprawdzam', b: 'Dokładasz <b>tyle samo</b>, ile postawił ktoś przed Tobą.' },
         { v: '<div class="big-emoji">💪</div>', t: 'Stawiam / podbijam', b: 'Stawiasz <b>więcej</b>.<br>Teraz inni muszą dorównać albo spasować.' },
-        { v: '<div class="big-emoji">🔥</div>', t: 'Va banque', b: '<b>Wszystkie</b> żetony na stół!<br>Tylko z bardzo mocnymi kartami 😉' },
+        { v: '<div class="big-emoji">🔥</div>', t: 'All in', b: '<b>Wszystkie</b> żetony na stół!<br>Tylko z bardzo mocnymi kartami 😉' },
         { v: icon('coin', 's-chip'), t: 'A nominały?', b: 'Tutaj <b>nie liczysz</b> żetonów: wybierasz akcję, a gra <b>sama</b> wystawia odpowiednią kwotę ✨' },
         { v: '<div class="big-emoji">🎲</div>', t: 'Gotowa?', b: 'Teraz na żywo: wylosujesz miejsce przy stole i krok po kroku zobaczysz, <b>kto ile płaci</b>.' }
       ],
       quiz: () => mix([
-        mkQ({ prompt: 'Nikt jeszcze nic nie postawił w tej rundzie, a Ty nie chcesz dokładać. Co klikasz?', right: 'Czekam ✋', wrong: ['Pas 🏳️', 'Va banque 🔥', 'Podbijam 💪'], why: 'Czekanie nic nie kosztuje. Po co pasować za darmo? 😉' }),
-        mkQ({ prompt: 'Kleszcz postawił 100, a Ty masz bardzo słabe karty. Co najrozsądniej zrobić?', right: 'Pas 🏳️', wrong: ['Va banque 🔥', 'Podbić do 300', 'Sprawdzić, bo szkoda'], why: 'Słabe karty + drogo = pas. Oszczędzasz żetony na lepsze rozdanie.' }),
+        mkQ({ prompt: 'Nikt jeszcze nic nie postawił w tej rundzie, a Ty nie chcesz dokładać. Co klikasz?', right: 'Czekam ✋', wrong: ['Pas 🏳️', 'All in 🔥', 'Podbijam 💪'], why: 'Czekanie nic nie kosztuje. Po co pasować za darmo? 😉' }),
+        mkQ({ prompt: 'Kleszcz postawił 100, a Ty masz bardzo słabe karty. Co najrozsądniej zrobić?', right: 'Pas 🏳️', wrong: ['All in 🔥', 'Podbić do 300', 'Sprawdzić, bo szkoda'], why: 'Słabe karty + drogo = pas. Oszczędzasz żetony na lepsze rozdanie.' }),
         mkQ({ prompt: 'Co to jest big blind?', right: 'Obowiązkowa stawka przed rozdaniem', wrong: ['Okulary dealera 😎', 'Najsilniejsza karta', 'Kara za spóźnienie'], why: 'Big blind (20) i small blind (10) to obowiązkowe stawki dwóch osób po lewej od dealera.' }),
         mkQ({ prompt: 'Co znaczy „sprawdzam”?', right: 'Dokładam tyle, ile postawił ktoś inny', wrong: ['Podglądam karty innych 👀', 'Oddaję karty', 'Liczę żetony'], why: 'Sprawdzam = wyrównuję stawkę i gram dalej.' }),
         mkQ({ prompt: 'Co to jest pula?', right: 'Wszystkie żetony postawione w rozdaniu', wrong: ['Moje żetony', 'Karty na stole', 'Miska Kleszcza 🐶'], why: 'Pula to wszystko, co wszyscy postawili. Zwycięzca bierze całość.' }),
@@ -319,7 +338,7 @@ const App = (function () {
       ],
       quiz: () => mix([
         mkQ({ prompt: 'Która ręka startowa jest najsilniejsza?', right: cardsSm('As Ah'), wrong: [cardsSm('7c 2d'), cardsSm('Ks 9d'), cardsSm('Jh 4h')], why: 'Para asów to najlepsza możliwa ręka startowa! 🔥' }),
-        mkQ({ prompt: 'Masz 7♣ i 2♦, a Suzie podbija. Co robisz?', right: 'Pas 🏳️', wrong: ['Va banque 🔥', 'Podbijam jeszcze wyżej'], why: '7-2 to jedna z najsłabszych rąk w pokerze. Pas i czekamy na lepsze.' }),
+        mkQ({ prompt: 'Masz 7♣ i 2♦, a Suzie podbija. Co robisz?', right: 'Pas 🏳️', wrong: ['All in 🔥', 'Podbijam jeszcze wyżej'], why: '7-2 to jedna z najsłabszych rąk w pokerze. Pas i czekamy na lepsze.' }),
         mkQ({ prompt: 'Czy trzeba grać każde rozdanie?', right: 'Nie, pasowanie słabych kart to klucz', wrong: ['Tak, inaczej się nie wygra', 'Tylko gdy jest się dealerem'], why: 'Cierpliwość wygrywa! Grasz dobre karty, słabe oddajesz.' })
       ], times(4, 0).map(genStartHand))
     }
@@ -339,6 +358,8 @@ const App = (function () {
         { v: pcard('🐩', 'Suzie', 'Odważna'), t: 'Suzie', b: 'Lubi podbijać i <b>czasem blefuje</b>.<br>Jej duża stawka nie zawsze znaczy mocne karty.' },
         { v: '<div class="big-emoji">⚡</div>', t: 'Zmiana = sygnał', b: 'Cichy gracz nagle stawia dużo?<br>Pewnie ma <b>mocne karty</b>.' },
         { v: '<div class="big-emoji">😐</div>', t: 'Poker face', b: 'Zawsze ta sama, <b>spokojna mina</b>,<br>czy masz asy, czy 7 i 2.' },
+        { v: '<div class="big-emoji">🎭</div>', t: 'Albo aktorstwo', b: 'Możesz też <b>grać</b>: udawać przerażenie albo rzucić<br>„Łaaał, no to macie pozamiatane!” czy „I co ja teraz mam zrobić?”.<br>Inni nie wiedzą, czy udajesz, że jest <b>źle</b>, czy że jest <b>dobrze</b>.' },
+        { v: '<div class="big-emoji">🔀</div>', t: 'Aktorstwo z głową', b: 'Rób to <b>z różnymi kartami</b>, raz z asami, raz z niczym.<br>Jeśli przerażenie zawsze znaczy asy, szybko Cię rozgryzą.<br>Prawdziwa radość zdradza zawsze 😍' },
         { v: `<div class="vs"><span class="chipbet">${icon('coin')} 60</span><span class="vs-op">=</span><span class="chipbet">${icon('coin')} 60</span></div>`, t: 'Podobne stawki', b: 'Stawiaj <b>podobnie</b> z różnymi kartami.<br>Wtedy stawka nic nie zdradza.' },
         { v: '<div class="big-emoji">⏱️</div>', t: 'Podobne tempo', b: 'Myśl zawsze <b>podobnie długo</b>.<br>Błyskawiczna decyzja tylko przy super kartach zdradza!' },
         { v: '<div class="big-emoji">🎲</div>', t: 'Bądź nieprzewidywalna', b: 'Czasem mały blef, czasem czekanie z mocną ręką.<br>Wtedy nikt Cię nie rozgryzie 😼' },
@@ -349,7 +370,8 @@ const App = (function () {
         mkQ({ prompt: 'Kiedy blef ma największy sens?', right: 'Gdy inni czekają, a ja mówię ostatnia', wrong: ['Gdy gram przeciwko 5 osobom', 'W każdym rozdaniu'], why: 'Najlepiej blefować przeciwko 1–2 osobom, które czekają (wyglądają na słabe), gdy mówisz ostatnia.' }),
         mkQ({ prompt: 'Ostrożna osoba, która prawie nigdy nie stawia, nagle stawia dużo. Co to zwykle znaczy?', right: 'Ma mocne karty', wrong: ['Blefuje', 'Nudzi się 😹'], why: 'Zmiana zachowania to sygnał. Cichy gracz, który nagle stawia dużo, zwykle ma coś mocnego.' }),
         mkQ({ prompt: 'Kleszcz sprawdza prawie wszystko. Co mówi Ci jego sprawdzenie?', right: 'Niewiele: on sprawdza zawsze', wrong: ['Że ma super karty', 'Że blefuje'], why: 'Jeśli ktoś robi coś zawsze, to nie jest wskazówka. Liczą się zmiany!' }),
-        mkQ({ prompt: 'Dostajesz dwa asy. Jaka mina?', right: 'Spokojna, jak zawsze 😐', wrong: ['Wielki uśmiech 😍', 'Udawany smutek 😢'], why: 'Poker face! Zawsze ta sama mina, bez względu na karty.' }),
+        mkQ({ prompt: 'Dostajesz dwa asy. Czego NIE robić?', right: 'Cieszyć się na całego 😍', wrong: ['Zrobić spokojną minę 😐', 'Udawać przerażenie 😰'], why: 'Prawdziwa radość od razu zdradza mocne karty. Spokojna mina albo udawane przerażenie to dobre sposoby.' }),
+        mkQ({ prompt: 'Mówisz przy stole: „I co ja teraz mam zrobić?”. Kiedy to działa?', right: 'Gdy mówię tak z różnymi kartami', wrong: ['Tylko gdy mam asy', 'Nigdy, przy stole trzeba milczeć'], why: 'Gadanie przy stole to fajna sztuczka, ale tylko gdy nikt nie wie, czy to blef. Mów tak raz z mocnymi, raz ze słabymi kartami 🎭' }),
         mkQ({ prompt: 'Czy warto blefować w każdym rozdaniu?', right: 'Nie, wtedy inni się połapią', wrong: ['Tak, im więcej, tym lepiej'], why: 'Blef działa, bo jest rzadki. Jeśli blefujesz ciągle, inni zaczną Cię sprawdzać.' }),
         mkQ({ prompt: 'Czemu warto stawiać podobne kwoty z różnymi kartami?', right: 'Żeby stawka nic nie zdradzała', wrong: ['Bo tak jest szybciej', 'Bo tak każe dealer'], why: 'Jeśli z asami stawiasz dużo, a ze słabymi mało, inni Cię szybko przeczytają.' })
       ])
@@ -357,29 +379,34 @@ const App = (function () {
   ];
 
   /* ---------- ekrany ---------- */
-  function go(fn, mode = '', keep = false) { if (typeof Table !== 'undefined') Table.leave(); $app().className = mode; document.body.dataset.mode = mode; const y = window.scrollY; fn(); window.scrollTo(0, keep ? y : 0); }
+  function go(fn, mode = '', keep = false) { document.body.classList.remove('teach'); if (typeof Table !== 'undefined') Table.leave(); closeCheat(); $app().className = mode; document.body.dataset.mode = mode; setTab(mode === 'tablemode' ? 'stol' : mode === 'kolekcja' ? 'kolekcja' : 'nauka'); const y = window.scrollY; fn(); window.scrollTo(0, keep ? y : 0); }
 
+  const ICO_FALLBACK = { karty: 'karty', uklady: 'podium', rozdanie: 'rozdanie', zaklady: 'monety', start: 'wybor', blef: 'blef' };
+  const TILE_SUB = { karty: 'Talia, kolory i figury', uklady: 'Co bije co', rozdanie: 'Partia krok po kroku', zaklady: 'Żetony, blindy i pula', start: 'Z czym grać, co pasować', blef: 'Poker face i czytanie' };
+  // Dzień dobry od 3:00, dobry wieczór od 18:00
+  function greet(d = new Date()) { const h = d.getHours(); return h >= 3 && h < 18 ? 'Dzień dobry' : 'Dobry wieczór'; }
   function home() {
     go(() => {
       const prog = store.get();
       const done = LESSONS.filter(l => prog[l.id]).length;
-      $app().innerHTML = `
-      <section class="hero">
-        <button class="gearbtn" onclick="App.settings()" aria-label="Ustawienia"><span class="gear">⚙️</span><span class="gear-lbl">Ustawienia</span></button>
-        <div class="hero-cat"><img src="icons/kowboj.svg" alt="Kotek kowboj"></div>
-        <div><h1>Cześć, Dzidziunia! 💖</h1>
-        <p>Nauczymy się grać w <b>Texas Hold'em</b>. Najpierw kilka krótkich lekcji z klikaniem, a potem siadamy do różowego stołu z kotem Bambkiem, psem Kleszczem i suczką Suzie.</p>
-        <p class="small">Ukończone lekcje: ${done}/${LESSONS.length} ${'⭐'.repeat(done)}</p></div>
-      </section>
-      <div class="lessons">${LESSONS.map((l, i) => {
-        const p = prog[l.id];
-        return `<button class="lrow${p ? ' done' : ''}" onclick="App.lesson(${i})">
-          <span class="lr-ico">${l.icon ? `<img src="icons/${l.icon}.svg" alt="">` : l.em}</span>
-          <span class="lr-txt"><b>${l.title}</b><span>${l.sub}</span></span>
-          <span class="lr-go">${p ? `<span class="lr-star">⭐ ${p.score}/${p.total}</span>` : '<span class="lr-arrow">›</span>'}</span></button>`;
-      }).join('')}
-        <button class="table-card" onclick="App.table()"><span class="tc-in"><span class="tc-em"><span>😼</span><span>🐶</span><span>🐩</span></span><span class="tc-txt"><b>Do stołu!</b><span>Bambek, Kleszcz i Suzie już czekają!</span></span><span class="tc-go">▶</span></span></button>
-      </div>`;
+      $app().innerHTML = `<section class="home2">
+        <div class="h2-top">
+          <div><div class="h2-hi">${greet()}, Dzidziunia! 💖</div><div class="h2-sub">Bluff n' Purr · nauka pokera</div></div>
+        </div>
+        <div class="sec-h"><h2>Samouczki</h2><span>${done} z ${LESSONS.length} ukończone</span></div>
+        <div class="hprog" role="progressbar" aria-valuemin="0" aria-valuemax="${LESSONS.length}" aria-valuenow="${done}"><span style="width:${Math.round(done / LESSONS.length * 100)}%"></span></div>
+        <div class="lrows">${LESSONS.map((l, i) => {
+          const p = prog[l.id];
+          return `<button class="lr2${p ? ' done' : ''}" onclick="App.lesson(${i})">
+            <span class="lr2-ico"><img src="art/ico-${l.id}.png?v=1796374259" alt="" onerror="this.onerror=null;this.src='icons/${ICO_FALLBACK[l.id]}.svg'"></span>
+            <span class="lr2-txt"><b>${l.title}</b><span>${TILE_SUB[l.id] || l.sub}</span></span>
+            ${p ? `<span class="lr2-star">★ ${p.score}/${p.total}</span>` : `<span class="lr2-num">${i + 1}</span>`}</button>`;
+        }).join('')}</div>
+        <button class="lr2 play" onclick="App.table()">
+          <span class="lr2-ico"><img src="art/ico-stol.png?v=1796374259" alt="" onerror="this.onerror=null;this.src='icons/monety.svg'"></span>
+          <span class="lr2-txt"><b>Do stołu</b><span>Ekipa już czeka 🐾</span></span>
+          <span class="lr2-go" aria-hidden="true">▶</span></button>
+      </section>`;
     });
   }
 
@@ -390,17 +417,22 @@ const App = (function () {
       L = { i, slide };
       const les = LESSONS[i], n = les.slides.length;
       const live = les.live ? `Bets.start(${i}, undefined, '${les.live}')` : '';
-      $app().innerHTML = `<div class="lesson2${les.classic ? ' classic' : ''}">
-        <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">${slide + 1}/${n}</span></div>
-        <div class="gtitle">${les.icon ? `<img class="ichip big" src="icons/${les.icon}.svg" alt="">` : les.em} ${les.title}</div>
-        <div class="lcardx" key="${slide}">${slideHTML(les.slides[slide])}</div>
-        <div class="dots">${les.slides.map((_, k) => `<span class="${k === slide ? 'on' : ''}"></span>`).join('')}</div>
-        <div class="nav2">
-          ${slide > 0 ? `<button class="btn ghost" onclick="App.lesson(${i},${slide - 1})">←</button>` : ''}
-          ${slide < n - 1 ? `<button class="btn grow" onclick="App.lesson(${i},${slide + 1})">Dalej →</button>`
-          : live ? `<button class="btn grow" onclick="${live}">Sprawdź się przy stole 🎲</button>` : `<button class="btn grow" onclick="App.quiz(${i})">Sprawdźmy się! ✏️</button>`}
+      const last = slide === n - 1;
+      const next = !last ? `App.lesson(${i},${slide + 1})` : live || `App.quiz(${i})`;
+      const nextLbl = !last ? 'Dalej' : live ? 'Zagraj przy stole' : 'Sprawdźmy się!';
+      $app().innerHTML = `<div class="lesson2 l3${les.classic ? ' classic' : ''}">
+        <div class="l3-head">
+          <button class="l3-back" onclick="App.home()" aria-label="Wróć do lekcji"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="l3-title"><img src="art/ico-${les.id}.png?v=1796374259" alt="">${les.title}</div>
+          <span class="l3-step">${slide + 1}/${n}</span>
         </div>
-        ${live && slide < n - 1 ? `<button class="livebtn" onclick="${live}">🎲 Sprawdź się przy stole</button>` : ''}
+        <div class="lcardx${slide === 0 ? " has-ico" : ""}" key="${slide}">${slide === 0 ? `<img class="l-ico" src="art/ico-${les.id}.png?v=1796374259" alt="">` : ''}${slideHTML(les.slides[slide])}</div>
+        <div class="l3-dots">${les.slides.map((_, k) => `<span class="${k === slide ? 'on' : k < slide ? 'past' : ''}"></span>`).join('')}</div>
+        <div class="l3-nav">
+          <button class="l3-btn ghost" onclick="${slide > 0 ? `App.lesson(${i},${slide - 1})` : 'App.home()'}">Wstecz</button>
+          <button class="l3-btn main" onclick="${next}">${nextLbl}</button>
+        </div>
+        ${live && !last ? `<button class="leo-pill" onclick="${live}"><span>Sprawdź się przy stole</span></button>` : ''}
         </div>`;
     });
   }
@@ -410,9 +442,14 @@ const App = (function () {
   function renderQ() {
     go(() => {
       const q = Q.qs[Q.n];
-      $app().innerHTML = `<div class="lesson2${LESSONS[Q.i].classic ? ' classic' : ''}">
-        <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">Pytanie ${Q.n + 1}/${Q.qs.length} · ⭐ ${Q.score}</span></div>
-        <div class="qbar"><span style="width:${(Q.n / Q.qs.length) * 100}%"></span></div>
+      const les = LESSONS[Q.i];
+      $app().innerHTML = `<div class="lesson2 l3${les.classic ? ' classic' : ''}">
+        <div class="l3-head">
+          <button class="l3-back" onclick="App.home()" aria-label="Wróć do lekcji"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="l3-title"><img src="art/ico-${les.id}.png?v=1796374259" alt="">Quiz</div>
+          <span class="l3-step">${Q.n + 1}/${Q.qs.length}</span>
+        </div>
+        <div class="qbar l3-qbar"><span style="width:${(Q.n / Q.qs.length) * 100}%"></span></div>
         <div class="lcardx quizcard">
           <h2 class="qp">${q.prompt}</h2>
           ${q.show ? `<div class="qshow">${q.show}</div>` : ''}
@@ -434,7 +471,7 @@ const App = (function () {
     const last = Q.n === Q.qs.length - 1;
     document.getElementById('fb').innerHTML = `<div class="feedback ${ok ? 'ok' : 'bad'}">
       <div class="fbt">${ok ? pick(CHEERS) : pick(OOPS)}</div>${!ok && q.hints && q.hints[k] ? `<div class="hint">💡 ${q.hints[k]}</div>` : ''}<div>${q.why}</div>
-      <button class="btn" onclick="App.nextQ()">${last ? 'Wynik 🏁' : 'Dalej →'}</button></div>`;
+      <button class="l3-btn main fb-next" onclick="App.nextQ()">${last ? 'Zobacz wynik' : 'Dalej'}</button></div>`;
     pet(ok);
     document.getElementById('fb').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
@@ -446,26 +483,115 @@ const App = (function () {
     const r = score / total;
     const msg = r === 1 ? 'Perfekcyjnie, Dzidzia! Wszystko dobrze! 👑' : r >= 0.7 ? 'Super Dzidzia! Brawo! 🎉' : 'Nieźle! Powtórz lekcję, a będzie ekstra 💪';
     go(() => {
-      $app().innerHTML = `<div class="lesson2"><div class="lcardx result">
+      $app().innerHTML = `<div class="lesson2 l3"><div class="lcardx result">
         <div class="big-em">${r === 1 ? '😻🏆🐶' : r >= 0.7 ? '😸🎉' : '🐶💪'}</div>
         <div class="res-score">${score} / ${total}</div><h2 class="s-title">${msg}</h2>
         <div class="nav2 col">
-          ${i < LESSONS.length - 1 ? `<button class="btn grow" onclick="App.lesson(${i + 1})">Następna lekcja →</button>` : `<button class="btn grow" onclick="App.table()">Do stołu! 🃏</button>`}
-          <button class="btn ghost grow" onclick="App.quiz(${i})">🔁 Jeszcze raz</button>
-          <button class="backbtn" onclick="App.home()">Wszystkie lekcje</button>
+          ${i < LESSONS.length - 1 ? `<button class="l3-btn main" onclick="App.lesson(${i + 1})">Następna lekcja</button>` : `<button class="l3-btn main" onclick="App.table()">Do stołu!</button>`}
+          <button class="l3-btn ghost" onclick="App.quiz(${i})">Jeszcze raz</button>
+          <button class="l3-link" onclick="App.home()">Wszystkie lekcje</button>
         </div></div></div>`;
     });
     pet(r >= 0.7, true);
     if (r >= 0.7) Sound.play('cash', 0.15);
   }
 
+
+  /* ---------- kolekcja ---------- */
+  let collFilter = 'all';
+  function collection(f) {
+    if (f) collFilter = f;
+    go(() => {
+      const list = Collection.all().slice().reverse();
+      const cnt = k => list.filter(x => x.k === k).length;
+      const got = k => new Set(list.filter(x => x.k === k).map(x => x.f));
+      const donutsGot = got('paczek'), legGot = got('legend');
+      const tabs = [['all', 'Wszystko', list.length], ['legend', '★ Legendarne', `${legGot.size}/${Prize.LEGENDARY.length}`], ['pies', 'Pieski', `${cnt('pies')}/50`],
+        ['kot', 'Kotki', `${cnt('kot')}/50`], ['paczek', 'Pączki', `${donutsGot.size}/${Prize.DONUTS.length}`]];
+      const EMPTY = {
+        all: ['Nie masz jeszcze żadnych piesków, kotków ani pączuszków', 'Wygrywaj rozdania przy stole, a tu będą lądować Twoje zdobycze.'],
+        pies: ['Nie masz jeszcze żadnych piesków', 'Każda wygrana przy stole to szansa na nowego pieska.'],
+        kot: ['Nie masz jeszcze żadnych kotków', 'Każda wygrana przy stole to szansa na nowego kotka.'],
+        paczek: ['Nie masz jeszcze żadnych pączuszków', 'Zbierz wszystkie smaki! Pączuszki trafiają się rzadziej niż zwierzaki.'],
+        legend: ['Nie masz jeszcze żadnego legendarnego pączka', `Legendarne pączki w panterkę dostaniesz tylko za wielką wygraną (pula od ${600} żetonów) albo gdy ograsz all in co najmniej dwóch rywali naraz.`]
+      };
+      const empty = (id, withBtn) => `<div class="cg-empty${id === 'legend' ? ' gold' : ''}"><b>${EMPTY[id][0]}</b><span>${EMPTY[id][1]}</span>${withBtn ? '<button class="l3-btn main" onclick="App.table()">Do stołu</button>' : ''}</div>`;
+      const tile = it => { const pp = (it.id && Prize.PETS.find(p => p.id === it.id)) || {}; return `<button class="cg-item${it.k === 'legend' ? ' legend' : ''}" onclick='Prize.view(${JSON.stringify(it)})'><img src="${it.thumb || pp.thumb || it.src}" data-w="${pp.web || ''}" alt="" loading="lazy" onerror="if(this.dataset.w){this.src=this.dataset.w;this.dataset.w=''}else this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${({ pies: '🐶', kot: '🐱', paczek: '', legend: '' })[it.k]}'}))">${it.name ? `<em>${it.name}</em>` : ''}</button>`; };
+      const album = (arr, k, cls) => arr.map(d => {
+        const it = list.find(x => x.k === k && x.f === d.f);
+        return it ? tile(it) : `<div class="cg-item locked ${cls}" title="Jeszcze nie zdobyty"><span><i class="pz"></i></span><small>?</small></div>`;
+      }).join('');
+      let body;
+      if (collFilter === 'paczek') body = (donutsGot.size ? '' : empty('paczek')) + `<div class="cg-grid">${album(Prize.DONUTS, 'paczek', '')}</div>`;
+      else if (collFilter === 'legend') body = (legGot.size ? '' : empty('legend')) + `<div class="cg-grid legend-grid">${album(Prize.LEGENDARY, 'legend', 'gold')}</div>`;
+      else {
+        const gold = list.filter(x => x.k === 'gold');
+        const shown = (collFilter === 'all' ? list : list.filter(x => x.k === collFilter)).filter(x => x.k !== 'gold');
+        const dogsGot = cnt('pies');
+        // złota Liszka: zdobyta albo tajemnicze złote miejsce (żeby był cel!)
+        const goldHTML = (collFilter === 'all' || collFilter === 'pies')
+          ? (gold.length
+            ? `<button class="cg-gold" onclick='Prize.view(${JSON.stringify(gold[0])})'><img src="${Prize.LISZKA.thumb}" alt=""><span><small>★ ZŁOTY PIESEK ★</small><b>Liszka</b><em>Piesek, który Cię bardzo kocha</em></span></button>`
+            : `<div class="cg-gold locked"><i class="gq">?</i><span><small>★ ZŁOTY PIESEK ★</small><b>Tajemniczy piesek</b><em>Zbierz wszystkie pieski (${dogsGot}/50), a coś się wydarzy…</em></span></div>`)
+          : '';
+        if (collFilter === 'pies' || collFilter === 'kot') {
+          // album: zdobyte zwierzaki + puste miejsca na resztę
+          const own = new Map(list.filter(x => x.k === collFilter && x.id).map(x => [x.id, x]));
+          const extra = list.filter(x => x.k === collFilter && !x.id);
+          const cells = Prize.PETS.filter(p => p.k === collFilter).map(p => own.has(p.id)
+            ? tile(Object.assign({}, own.get(p.id), { thumb: p.thumb }))
+            : `<div class="cg-item locked lpet" title="Jeszcze nie zdobyty"><span>${collFilter === 'pies' ? '🐶' : '🐱'}</span><small>?</small></div>`).join('');
+          body = goldHTML + (own.size || extra.length ? '' : empty(collFilter)) + `<div class="cg-grid">${extra.map(tile).join('')}${cells}</div>`;
+        } else {
+          body = goldHTML + (shown.length ? `<div class="cg-grid">${shown.map(tile).join('')}</div>` : empty(collFilter, true));
+        }
+      }
+      $app().innerHTML = `<section class="home2 coll">
+        <div class="h2-top"><div><div class="h2-hi">Kolekcja 💖</div><div class="h2-sub">Twoje zdobycze z wygranych rozdań</div></div></div>
+        <div class="cg-tabs">${tabs.map(([id, name, n]) => `<button class="${collFilter === id ? 'on' : ''}${id === 'legend' ? ' lg' : ''}" onclick="App.collection('${id}')">${name}<span>${n}</span></button>`).join('')}</div>
+        ${body}
+      </section>`;
+    }, 'kolekcja');
+  }
+
+  /* ---------- dolne menu ---------- */
+  function setTab(t) { document.querySelectorAll('#bnav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); syncSound(); }
+  function syncSound() { const b = document.querySelector('#bnav [data-tab=dzwiek]'); if (b) b.classList.toggle('muted', prefs.get().sound === false); }
+  function cheat() {
+    let m = document.getElementById('cheat');
+    if (m) { closeCheat(); return; }
+    m = document.createElement('div'); m.id = 'cheat'; m.className = 'modal sheet-modal'; m.onclick = closeCheat;
+    const rows = P.HAND_INFO.map((h, i) => ({ h, i })).reverse().map(({ h, i }) =>
+      `<div class="srow"><div><b>${10 - i}. ${P.HAND_NAMES[i]}</b> <span class="small">${h.desc}</span></div>${P.handHTML(P.parse(h.ex), { sm: true })}</div>`).join('');
+    m.innerHTML = `<div class="panel sheet" onclick="event.stopPropagation()"><div class="sh-head"><div class="grab"></div>
+      <div><h2>📝 Ściągawka</h2><p class="small">Układy od najsilniejszego do najsłabszego</p></div>
+      <button class="sh-x" onclick="App.closeCheat()" aria-label="Zamknij"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></div>${rows}</div>`;
+    document.body.appendChild(m);
+    document.querySelectorAll('#bnav [data-tab]').forEach(b => b.classList.toggle('peek', b.dataset.tab === 'sciaga'));
+  }
+  function closeCheat() { const m = document.getElementById('cheat'); if (m) m.remove(); document.querySelectorAll('#bnav .peek').forEach(b => b.classList.remove('peek')); }
+  function toggleSound() { const on = prefs.get().sound === false; prefs.set('sound', on); syncSound(); if (on && typeof Sound !== 'undefined') Sound.play('ok'); }
+
+  // samouczek przy stole: chowamy dolne menu, akcja w przyklejonym pasku; po zmianie kroku pokaż dymek z tekstem
+  function teach(scroll) {
+    document.body.classList.add('teach');
+    if (scroll) requestAnimationFrame(() => { const el = document.querySelector('.narr'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+  }
   function table() { go(() => { $app().innerHTML = ''; }, 'tablemode'); Table.init($app()); }
 
   return {
-    home, lesson, quiz, answer, nextQ, table, pet, settings, closeSettings, applyPrefs, go,
+    home, lesson, quiz, answer, nextQ, table, teach, pet, settings, closeSettings, cancelSettings, applyPrefs, go, cheat, closeCheat, toggleSound, collection,
     setBack: id => { prefs.set('back', id); settings(); },
     setFour: v => { prefs.set('four', v); settings(); },
-    setSound: v => { prefs.set('sound', v); settings(); if (v) Sound.play('ok'); },
+    setTheme: v => { prefs.set('theme', v); settings(); },
+    setSound: v => { prefs.set('sound', v); settings(); syncSound(); if (v) Sound.play('ok'); },
+    resetCollection: () => {
+      const n = Collection.all().length;
+      if (!n) { alert('Kolekcja jest pusta.'); return; }
+      if (!confirm(`Na pewno usunąć całą kolekcję (${n} nagród)? Tego nie da się cofnąć.`)) return;
+      try { localStorage.removeItem('dzidzia-kolekcja'); } catch (e) { }
+      closeSettings(); collection('all');
+    },
     resetProgress: () => {
       if (!confirm('Na pewno wyzerować postępy? Gwiazdki z lekcji znikną.')) return;
       try { ['dzidzia-poker', 'dzidzia-guide-seen', 'dzidzia-bets-seen', 'dzidzia-intro-seen', 'dzidzia-bluff-seen'].forEach(k => localStorage.removeItem(k)); } catch (e) { }
@@ -478,8 +604,8 @@ const App = (function () {
 function splash() {
   const el = document.createElement('div');
   el.id = 'splash';
-  el.innerHTML = `<div class="sp-bg" style="background-image:url(splash.jpg?v=1796320455)"></div>
-    <img class="sp-art" src="splash.jpg?v=1796320455" alt="Bluff n' Purr">
+  el.innerHTML = `<div class="sp-bg" style="background-image:url(splash.jpg?v=1796371826)"></div>
+    <img class="sp-art" src="splash.jpg?v=1796371826" alt="Bluff n' Purr">
     <button class="sp-tap" type="button">START</button>`;
   document.body.appendChild(el);
   let done = false;

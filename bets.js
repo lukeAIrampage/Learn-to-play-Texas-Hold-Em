@@ -53,8 +53,8 @@ const Bets = (function () {
         { do: [['collect']], text: 'Wszyscy dali po 20. Żetony jadą do <b>puli</b> <i class="coin"></i>' },
         { do: [['flop']], banner: 'FLOP!', text: 'Flop: <b>K♦ 5♥ 2♠</b>. Nic nie trafiłaś 😕<br>Po flopie zaczyna osoba po lewej od dealera, czyli… <b>Ty!</b> Small blind mówi pierwszy. To trudne, bo nie wiesz jeszcze, co zrobią inni.' },
         { act: 0, text: 'Nikt jeszcze nic nie postawił.',
-          q: { prompt: 'Nic nie masz. Co robisz?', opts: ['Czekam ✋', 'Pas 🏳️', 'Va banque 🔥'], a: 0,
-            ok: 'Tak! Czekanie <b>nic nie kosztuje</b>. Zobaczmy, co zrobią inni.', no: 'Najlepiej <b>czekać</b>, bo to nic nie kosztuje! Pas za darmo marnuje szansę, a va banque z niczym to szaleństwo 😹',
+          q: { prompt: 'Nic nie masz. Co robisz?', opts: ['Czekam ✋', 'Pas 🏳️', 'All in 🔥'], a: 0,
+            ok: 'Tak! Czekanie <b>nic nie kosztuje</b>. Zobaczmy, co zrobią inni.', no: 'Najlepiej <b>czekać</b>, bo to nic nie kosztuje! Pas za darmo marnuje szansę, a all in z niczym to szaleństwo 😹',
             then: [['check', 0]] } },
         { do: [['bet', 1, 40], ['fold', 2], ['fold', 3]], act: 1, text: 'Bambek <b>stawia 40</b>! Kleszcz i Suzie <b>pasują</b> 🏳️' },
         { act: 0, text: 'Zostaliście tylko Ty i Bambek. On postawił 40, a Ty masz tylko 9 i 8.',
@@ -146,9 +146,9 @@ const Bets = (function () {
         { do: [['flop']], banner: 'FLOP!', text: 'Flop: <b>K♥ 9♥ 4♥</b>. Trzy serduszka! Ty nic nie masz… ale <b>inni o tym nie wiedzą</b> 🤫' },
         { do: [['check', 1], ['check', 2]], text: 'Bambek czeka ✋, Kleszcz czeka ✋.<br>Kiedy ktoś czeka, często znaczy to: <b>nie mam nic wielkiego</b>.' },
         { act: 0, text: 'Mówisz ostatnia. Wszyscy czekali, a na stole leżą 3 serduszka…',
-          q: { prompt: 'Co, jeśli postawisz?', opts: ['Stawiam 40: blef! 😎', 'Czekam ✋', 'Va banque 🔥'], a: 0,
+          q: { prompt: 'Co, jeśli postawisz?', opts: ['Stawiam 40: blef! 😎', 'Czekam ✋', 'All in 🔥'], a: 0,
             ok: 'Super blef! Wyglądasz, jakbyś miała <b>kolor</b> ♥. Inni czekali, więc pewnie są słabi, a przy trzech serduszkach na stole mało kto zaryzykuje.',
-            no: 'Czekać też można, ale to <b>świetna okazja na blef</b>: inni czekali (są słabi), na stole straszne serduszka, a Ty mówisz ostatnia. Va banque to za dużo, bo blef ma być <b>mały i przekonujący</b>!',
+            no: 'Czekać też można, ale to <b>świetna okazja na blef</b>: inni czekali (są słabi), na stole straszne serduszka, a Ty mówisz ostatnia. All in to za dużo, bo blef ma być <b>mały i przekonujący</b>!',
             then: [['bet', 0, 40]] } },
         { do: [['fold', 1], ['fold', 2], ['collect'], ['win', 0]], text: 'Bambek pasuje… Kleszcz pasuje… <b>Wygrałaś z 7 i 2!</b> 🎉<br>I nikt nie zobaczy Twoich kart: gdy wszyscy spasują, <b>nie musisz ich pokazywać</b> 🤫' },
         { end: true, text: '<b>Kiedy blef ma sens?</b><br>✔ gdy inni <b>czekają</b> (wyglądają na słabych)<br>✔ gdy na stole leżą <b>straszne karty</b>: 3 w jednym kolorze, as, karty po kolei<br>✔ gdy masz <b>mało przeciwników</b> (1–2, nie 5!)<br>✔ gdy mówisz <b>ostatnia</b><br>❌ i <b>nie za często</b>, bo inni się połapią! 😉' }
@@ -183,20 +183,24 @@ const Bets = (function () {
         { text: 'Inni też próbują <b>czytać Ciebie</b>! 👀<br>Dlatego musisz być jak kot w ciemnych okularach: <b>spokojna i nieprzewidywalna</b> 😎', btn: 'Dalej →' },
         { do: [['post', 2, 10], ['post', 3, 20], ['deal']], text: 'Rozdajemy… Masz <b>DWA ASY</b>!!! 🔥🔥' },
         { text: 'Wszyscy patrzą na Ciebie…',
-          q: { prompt: 'Jak zareagujesz?', opts: ['😐 Spokojna mina, jakby nic', '😍 Wielki uśmiech i piszczenie', '😰 Udaję przerażenie'], a: 0,
-            ok: 'Tak! <b>Poker face</b> to zawsze ta sama, spokojna mina, czy masz asy, czy 7 i 2. Wtedy nikt nic nie wyczyta 😎',
-            no: 'Uśmiech od razu zdradza, że masz coś super. Przesadne udawanie przerażenia też jest podejrzane, bo to typowy blef. Najlepiej zawsze <b>spokojna mina</b> 😐' } },
+          q: { prompt: 'Jak zareagujesz?', opts: ['😐 Spokojna mina, jakby nic', '😍 Wielki uśmiech i piszczenie', '😰 Udaję przerażenie', '🎭 Gadam: „Łaaał, no to macie pozamiatane!”'], a: [0, 2, 3],
+            fb: [
+              'Tak! <b>Poker face</b>: zawsze ta sama, spokojna mina, czy masz asy, czy 7 i 2. Nikt nic nie wyczyta 😎<br>Inny dobry sposób to <b>aktorstwo</b> 🎭',
+              'Prawdziwy, radosny uśmiech od razu zdradza, że masz coś super 😍 Wszyscy spasują i wygrasz malutką pulę. Lepiej <b>spokojna mina</b> albo <b>aktorstwo</b> 🎭',
+              'Też dobrze! 🎭 Udawane przerażenie to sprytna gra: inni <b>nie wiedzą</b>, czy naprawdę jest źle, czy tylko udajesz. Działa najlepiej, gdy czasem robisz to samo ze słabymi kartami.',
+              'Też dobrze! 🎭 Gadanie przy stole to stara sztuczka. Takie „Łaaał, pozamiatane!” brzmi jak blef, więc ktoś może sprawdzić, a Ty masz asy 😼 Działa, gdy czasem mówisz tak samo ze słabymi kartami.'
+            ] } },
         { act: 0, text: 'Wyobraź sobie, że zwykle, gdy masz dobre karty, podbijasz do 60.',
-          q: { prompt: 'Ile postawisz teraz, z asami?', opts: ['Tak jak zwykle: podbijam do 60', 'Va banque, żeby na pewno wygrać!', 'Tylko sprawdzam 20, żeby nikt się nie domyślił'], a: 0,
-            ok: 'Świetnie! Stawiaj <b>podobnie</b> z różnymi kartami, wtedy Twoja stawka nic nie zdradza. Va banque z asami wystraszy wszystkich i pula będzie malutka.',
-            no: 'Najlepiej grać <b>tak jak zwykle</b>. Nagłe va banque krzyczy: MAM COŚ SUPER! A samo sprawdzanie z asami to marnowanie super kart.',
+          q: { prompt: 'Ile postawisz teraz, z asami?', opts: ['Tak jak zwykle: podbijam do 60', 'All in, żeby na pewno wygrać!', 'Tylko sprawdzam 20, żeby nikt się nie domyślił'], a: 0,
+            ok: 'Świetnie! Stawiaj <b>podobnie</b> z różnymi kartami, wtedy Twoja stawka nic nie zdradza. All in z asami wystraszy wszystkich i pula będzie malutka.',
+            no: 'Najlepiej grać <b>tak jak zwykle</b>. Nagłe all in krzyczy: MAM COŚ SUPER! A samo sprawdzanie z asami to marnowanie super kart.',
             then: [['bet', 0, 60]] } },
         { do: [['call', 1], ['fold', 2], ['call', 3], ['collect']], text: 'Bambek sprawdza, Kleszcz pasuje, Suzie dopłaca 40. <b>Nikt nie wie, że masz asy</b> 🤫 A pula urosła!' },
         { text: 'Ostatnia sztuczka: <b>nieprzewidywalność</b> 🎲',
           q: { prompt: 'Co jest lepsze?', opts: ['Czasem stawiam ze słabymi kartami, a czasem czekam z mocnymi', 'Zawsze stawiam tylko z mocnymi kartami'], a: 0,
             ok: 'Tak! Jeśli stawiasz <b>tylko</b> z mocnymi kartami, inni szybko się połapią i będą pasować. Trochę <b>mieszaj</b>, a nikt Cię nie rozgryzie 😼',
             no: 'Jeśli zawsze stawiasz tylko z mocnymi kartami, <b>łatwo Cię przeczytać</b>: inni spasują za każdym razem, gdy postawisz. Trzeba trochę <b>mieszać</b>!' } },
-        { end: true, text: '<b>Bądź kotem w okularach 😎</b><br>😐 zawsze ta sama, spokojna mina<br><i class="coin"></i> podobne stawki z różnymi kartami<br>⏱️ myśl zawsze podobnie długo, nie odpowiadaj błyskawicznie tylko z super kartami<br>🎲 czasem zaskocz: mały blef albo czekanie z mocną ręką' }
+        { end: true, text: '<b>Bądź kotem w okularach 😎</b><br>😐 spokojna mina albo 🎭 aktorstwo, ale zawsze z różnymi kartami<br><i class="coin"></i> podobne stawki z różnymi kartami<br>⏱️ myśl zawsze podobnie długo, nie odpowiadaj błyskawicznie tylko z super kartami<br>🎲 czasem zaskocz: mały blef albo czekanie z mocną ręką' }
       ]
     }
   ];
@@ -290,19 +294,21 @@ const Bets = (function () {
       : '<span class="card slot"></span>').join('');
     const potPop = prevShown && prevShown.pot !== st.pot ? ' pop' : '';
 
-    let ctrl;
+    // pytanie zostaje w dymku, a główny przycisk siedzi w przyklejonym pasku na dole (zamiast menu)
+    let ctrl = '', dock;
     if (s.q) {
       ctrl = `<div class="gq"><div class="gqp">${s.q.prompt}</div><div class="gopts">${s.q.opts.map((o, k) => {
-        const cls = S.ans === null ? '' : k === s.q.a ? ' right' : k === S.ans ? ' wrong' : '';
+        const cls = S.ans === null ? '' : good(s.q, k) && (k === S.ans || !good(s.q, S.ans)) ? ' right' : k === S.ans ? ' wrong' : '';
         return `<button class="opt${cls}" ${S.ans !== null ? 'disabled' : ''} onclick="Bets.answer(${k})">${o}</button>`;
       }).join('')}</div>
-      ${S.ans !== null ? `<div class="feedback ${S.ans === s.q.a ? 'ok' : 'bad'}"><div>${S.ans === s.q.a ? s.q.ok : s.q.no}</div></div>` : ''}</div>`;
-      if (S.ans !== null) ctrl += `<button class="btn wide" onclick="Bets.next()">Dalej →</button>`;
+      ${S.ans !== null ? `<div class="feedback ${good(s.q, S.ans) ? 'ok' : 'bad'}"><div>${fbText(s.q, S.ans)}</div></div>` : ''}</div>`;
+      dock = S.ans !== null ? `<button class="btn wide" onclick="Bets.next()">Dalej</button>` : '<div class="dock-hint">Wybierz odpowiedź ↑</div>';
     } else if (s.end) {
-      ctrl = S.set === 'intro'
-        ? `<button class="btn wide" onclick="Bets.start(${S.lesson})">Zagrajmy! Losuj miejsce przy stole 🎲</button>`
-        : `<div class="gend"><button class="btn" onclick="Bets.start(${S.lesson}, undefined, '${S.set}')">${S.set === 'bluff' ? 'Następna historia ▶' : 'Inne miejsce ▶'}</button><button class="btn ghost" onclick="App.quiz(${S.lesson})">Quiz ✏️</button></div>`;
-    } else ctrl = `<button class="btn wide" onclick="Bets.next()">${s.btn || 'Dalej →'}</button>`;
+      dock = S.set === 'intro'
+        ? `<button class="btn wide" onclick="Bets.start(${S.lesson})">Zagrajmy! Losuj miejsce 🎲</button>`
+        : `<div class="gend"><button class="btn ghost" onclick="App.quiz(${S.lesson})">Quiz ✏️</button><button class="btn" onclick="Bets.start(${S.lesson}, undefined, '${S.set}')">${S.set === 'bluff' ? 'Następna historia' : 'Inne miejsce'}</button></div>`;
+    } else dock = `<button class="btn wide" onclick="Bets.next()">${(s.btn || 'Dalej').replace(/\s*→$/, '')}</button>`;
+    dock = `<div class="gdock">${dock}</div>`;
 
     const txt = x => String(x).replace(/[♠♥♦♣](?!︎)/g, m => m + '︎');
     if (s.card) {
@@ -310,10 +316,10 @@ const Bets = (function () {
         document.getElementById('app').innerHTML = `
         <div class="table-screen guide bets">
           <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">krok ${S.i + 1}/${n}</span></div>
-          <div class="introcard">${ICONS[s.card.img] ? icon(s.card.img, 'ic-img') : `<img class="ic-img" src="icons/${s.card.img}.svg" alt="">`}<div class="ic-title">${s.card.title}</div><div class="ic-cap">${s.card.cap}</div>
-          <button class="btn wide" onclick="Bets.next()">${s.btn || 'Dalej →'}</button></div>
+          <div class="introcard">${ICONS[s.card.img] ? icon(s.card.img, 'ic-img') : `<img class="ic-img" src="icons/${s.card.img}.svg" alt="">`}<div class="ic-title">${s.card.title}</div><div class="ic-cap">${s.card.cap}</div></div>
+          ${dock}
         </div>`;
-      }, 'tablemode');
+      }, 'tablemode'); App.teach();
       prevShown = st; S.anim = null;
       return;
     }
@@ -334,8 +340,10 @@ const Bets = (function () {
             <div class="ch"><i class="coin"></i> ${st.chips[0]}</div>${betHTML(st, 0)}<div class="last">${st.last[0] || '&nbsp;'}</div></div>
         </div>
         <div class="narr"><div class="ntext">🐾 ${s.text}</div>${ctrl}</div>
+        ${dock}
       </div>`);
     }, 'tablemode', keep);
+    App.teach(keep);
     if (prevShown) {
       if (st.winner >= 0 && prevShown.winner !== st.winner) Sound.play('cash', 0.1);
       else if (st.pot !== prevShown.pot || st.bet.some((b, k) => b !== prevShown.bet[k])) Sound.play('chip', 0.05);
@@ -347,18 +355,20 @@ const Bets = (function () {
     if (keep) requestAnimationFrame(() => { const el = document.querySelector('.narr'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'end' }); });
   }
 
+  const good = (q, k) => Array.isArray(q.a) ? q.a.includes(k) : k === q.a;
+  const fbText = (q, k) => (q.fb && q.fb[k]) || (good(q, k) ? q.ok : q.no);
   function answer(k) {
     if (S.ans !== null) return;
     S.ans = k;
-    Sound.play(k === step().q.a ? 'ok' : 'bad');
+    Sound.play(good(step().q, k) ? 'ok' : 'bad');
     render(true);
-    App.pet(k === step().q.a);
+    App.pet(good(step().q, k));
   }
   function next() {
     S.i++; S.ans = null;
     const acts = (step().do || []).map(a => a[0]);
     S.anim = acts.includes('deal') ? 'deal' : acts.includes('flop') ? 'flop' : null;
-    render();
+    render(true);
   }
 
   return { start, answer, next, _sets: SETS };
