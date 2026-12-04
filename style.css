@@ -911,3 +911,19 @@ html[data-theme=dark] .dock-hint { background: #24161f; color: #c4a3b6; box-shad
   background: linear-gradient(135deg, #ff3d8f, #c2185b); box-shadow: 0 10px 24px -12px rgba(194, 24, 91, .7); }
 .move-card b { font-size: 1.15rem; font-weight: 900; } .move-card span { font-weight: 700; opacity: .95; line-height: 1.35; }
 .move-card.done { background: linear-gradient(135deg, #2bb673, #1a8f5a); box-shadow: 0 10px 24px -12px rgba(26, 143, 90, .7); }
+
+/* stół: stała wysokość dolnych pasków, żeby stół nie skakał ani się nie skalował przy zmianie podpowiedzi/przycisków */
+.table-screen:not(.guide) { height: calc(100svh - var(--hdr) - 10px); min-height: 0; }
+.table-screen:not(.guide) > .controls { flex: none; height: 54px; align-content: stretch; }
+.table-screen:not(.guide) > .controls .btn { height: 100%; padding-top: 0; padding-bottom: 0; }
+.table-screen:not(.guide) > .controls > .waiting { box-sizing: border-box; height: 100%; padding: 0 12px; display: grid; place-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.table-screen:not(.guide) > .coach { flex: none; box-sizing: border-box; height: 84px; overflow-y: auto; align-content: start; overscroll-behavior: contain; }
+.table-screen:not(.guide) > .me { flex: none; box-sizing: border-box; height: 142px; }
+body[data-mode=tablemode]:not(.teach) main { padding-bottom: calc(var(--bnav) + env(safe-area-inset-bottom) + 4px) !important; }
+.table-screen:not(.guide) > .opps { flex: none; }
+.table-screen:not(.guide) .opp .last { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .72rem; }
+@media (max-height: 700px) {
+  .table-screen:not(.guide) > .coach { height: 70px; font-size: .8rem; }
+  .table-screen:not(.guide) > .me { height: 126px; }
+  .table-screen:not(.guide) > .controls { height: 48px; }
+}
