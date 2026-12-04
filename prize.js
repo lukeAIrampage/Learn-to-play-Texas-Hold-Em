@@ -2,7 +2,6 @@
 const Prize = (function () {
   // zwykłe pączuszki: art/paczki/<f>.jpg
   const DONUTS = [
-    { f: 'p1', name: 'Pączek z różą', desc: 'w cukrze pudrze' },
     { f: 'p2', name: 'Pączek z powidłami', desc: 'w lukrze ze skórką pomarańczową' },
     { f: 'p3', name: 'Pączek z budyniem', desc: 'w cukrze pudrze' },
     { f: 'p4', name: 'Pączek z wiśnią', desc: 'w różowym lukrze' },
@@ -125,7 +124,10 @@ const Collection = (function () {
   const KEY = 'dzidzia-kolekcja';
   const all = () => {
     try {
-      return JSON.parse(localStorage.getItem(KEY) || '[]').map(x => (x.k === 'paczek' && !x.f && x.n ? Object.assign(x, { f: 'p' + x.n }) : x));
+      const byId = {}; (typeof PETS !== 'undefined' ? PETS : []).forEach(p => byId[p.id] = p.name);
+      return JSON.parse(localStorage.getItem(KEY) || '[]')
+        .map(x => (x.k === 'paczek' && !x.f && x.n ? Object.assign(x, { f: 'p' + x.n }) : x))
+        .map(x => (x.id && byId[x.id] ? Object.assign(x, { name: byId[x.id] }) : x));
     } catch (e) { return []; }
   };
   // starsze zwierzaki (sprzed stałej puli) dostają imię i zostają w kolekcji
