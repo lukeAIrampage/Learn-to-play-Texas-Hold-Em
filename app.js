@@ -388,11 +388,11 @@ const App = (function () {
         <div class="tgrid">${LESSONS.map((l, i) => {
           const p = prog[l.id];
           return `<button class="tile${p ? ' done' : ''}" onclick="App.lesson(${i})">
-            <img class="t-ico" src="art/ico-${l.id}.png?v=1" alt="" onerror="this.onerror=null;this.src='icons/${ICO_FALLBACK[l.id]}.svg'">
+            <img class="t-ico" src="art/ico-${l.id}.png?v=1796372856" alt="" onerror="this.onerror=null;this.src='icons/${ICO_FALLBACK[l.id]}.svg'">
             <span class="t-txt"><span class="t-kick">Lekcja ${i + 1}${p ? ` · <em>★ ${p.score}/${p.total}</em>` : ''}</span><b>${l.title}</b><span class="t-sub">${TILE_SUB[l.id] || l.sub}</span></span></button>`;
         }).join('')}
           <button class="tile wide" onclick="App.table()">
-            <img class="t-ico" src="art/ico-stol.png?v=1" alt="" onerror="this.onerror=null;this.src='icons/monety.svg'">
+            <img class="t-ico" src="art/ico-stol.png?v=1796372856" alt="" onerror="this.onerror=null;this.src='icons/monety.svg'">
             <span class="t-txt"><span class="t-kick">Gra</span><b>Do stołu</b><span class="t-sub">Bambek, Kleszcz i Suzie już czekają</span></span>
             <span class="t-go" aria-hidden="true">▶</span></button>
         </div>
@@ -410,7 +410,7 @@ const App = (function () {
       $app().innerHTML = `<div class="lesson2${les.classic ? ' classic' : ''}">
         <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">${slide + 1}/${n}</span></div>
         <div class="gtitle">${les.icon ? `<img class="ichip big" src="icons/${les.icon}.svg" alt="">` : les.em} ${les.title}</div>
-        <div class="lcardx" key="${slide}">${slide === 0 ? `<div class="l-art" style="background-image:url(art/${les.id}.jpg?v=1796371826)"></div>` : ''}${slideHTML(les.slides[slide])}</div>
+        <div class="lcardx${slide === 0 ? " has-ico" : ""}" key="${slide}">${slide === 0 ? `<img class="l-ico" src="art/ico-${les.id}.png?v=1796372856" alt="">` : ''}${slideHTML(les.slides[slide])}</div>
         <div class="dots">${les.slides.map((_, k) => `<span class="${k === slide ? 'on' : ''}"></span>`).join('')}</div>
         <div class="nav2">
           ${slide > 0 ? `<button class="btn ghost" onclick="App.lesson(${i},${slide - 1})">←</button>` : ''}

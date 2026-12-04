@@ -646,3 +646,8 @@ html[data-theme=dark] .tile.wide { background: linear-gradient(120deg, #24161f 0
 .tile.wide .t-txt { left: 82px; right: 70px; padding: 0; }
 .tile.wide .t-txt b { font-size: 1.15rem; }
 .t-img { display: none; }
+
+.l-ico { display: block; width: min(46vw, 170px); height: auto; aspect-ratio: 1; object-fit: contain; margin: -10px auto 2px; filter: drop-shadow(0 12px 16px rgba(120, 20, 70, .22)); animation: popIn .45s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes popIn { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+.t-ico { width: 58px; height: 58px; top: 10px; left: 10px; }
+.has-ico .s-visual { display: none; }
