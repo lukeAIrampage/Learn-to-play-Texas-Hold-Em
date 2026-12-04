@@ -30,11 +30,6 @@ const Prize = (function () {
     { f: 'l4', name: 'Czekoladowy Leopard', desc: 'czekoladowa panterka, krem czekoladowy' },
     { f: 'l5', name: 'Kinder Bueno Leopard', desc: 'mleczna panterka, krem orzechowy z wafelkiem' }
   ];
-  const NAMES = ['Bingo', 'Bubel', 'Dżudi', 'Suzie', 'Bongo', 'Jessie', 'Flapper', 'Trampek', 'Kluska', 'Pimpuś', 'Fikoł', 'Bąbel',
-    'Dyzio', 'Gucio', 'Pusia', 'Fredek', 'Kapsel', 'Klapek', 'Bajtek', 'Ziutek', 'Mela', 'Tosia', 'Rumcajs', 'Biszkopt', 'Ogórek',
-    'Szprotka', 'Pyza', 'Fasolka', 'Bobo', 'Ramzes', 'Lulu', 'Bambo', 'Muffin', 'Benek', 'Gizmo', 'Feluś', 'Wafel', 'Kropka',
-    'Plamka', 'Dixi', 'Kajtek', 'Zgredek', 'Bimbuś', 'Pipi', 'Frytka', 'Kokos', 'Florek', 'Mimi', 'Teodor', 'Bzyk', 'Czesio',
-    'Lola', 'Pchełka', 'Kiełbaska', 'Bruno', 'Gaja', 'Pikuś', 'Tofik', 'Dropsik', 'Mufka'];
   const KINDS = [
     { id: 'pies', w: 4, title: 'Wygrywasz pieska!', em: '🐶' },
     { id: 'kot', w: 4, title: 'Wygrywasz kotka!', em: '🐱' },
@@ -49,29 +44,14 @@ const Prize = (function () {
     for (const k of pool) { if ((r -= k.w) < 0) return k; }
     return pool[0];
   }
-  function pickName() {
-    const used = new Set(Collection.all().map(x => x.name));
-    const free = NAMES.filter(n => !used.has(n));
-    return rnd(free.length ? free : NAMES);
+  // zwierzak z puli 100: najpierw te, których jeszcze nie ma w kolekcji
+  function pickPet(kind) {
+    const have = new Set(Collection.all().map(x => x.id));
+    const pool = PETS.filter(p => p.k === kind);
+    const fresh = pool.filter(p => !have.has(p.id));
+    return rnd(fresh.length ? fresh : pool);
   }
-  // losowy prawdziwy piesek z random.dog (tylko zdjęcia, bez filmików)
-  async function dogUrl() {
-    for (let i = 0; i < 4; i++) {
-      const r = await fetch('https://random.dog/woof.json?filter=mp4,webm', { cache: 'no-store' });
-      const j = await r.json();
-      if (/\.(jpe?g|png|gif)$/i.test(j.url)) return j.url;
-    }
-    throw new Error('brak');
-  }
-  // prawdziwy kotek z cataas.com, ze stałym adresem (żeby dało się go zapisać w kolekcji)
-  async function catUrl() {
-    try {
-      const r = await fetch('https://cataas.com/cat?json=true&_=' + Date.now(), { cache: 'no-store' });
-      const j = await r.json(); const id = j._id || j.id;
-      if (id) return `https://cataas.com/cat/${id}`;
-    } catch (e) { }
-    return `https://cataas.com/cat?width=640&_=${Date.now()}`;
-  }
+  const fmtDate = t => new Date(t).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
   const donutSrc = d => `art/paczki/${d.f}.jpg`;
   const findDonut = f => DONUTS.find(d => d.f === f) || LEGENDARY.find(d => d.f === f);
 
@@ -113,8 +93,8 @@ const Prize = (function () {
       const d = rnd(DONUTS);
       return show({ title: k.title, em: k.em, btn: 'Biorę!', sub: `<b>${d.name}</b><br>${d.desc}`, save: { k: 'paczek', f: d.f } }, donutSrc(d));
     }
-    const name = pickName();
-    show({ title: k.title, em: k.em, btn: 'Biorę!', sub: `Ma na imię <b>${name}</b>`, save: { k: k.id, name } }, k.id === 'pies' ? dogUrl() : catUrl());
+    const p = pickPet(k.id);
+    show({ title: k.title, em: k.em, btn: 'Biorę!', sub: `Ma na imię <b>${p.name.toUpperCase()}</b>`, save: { k: p.k, id: p.id, name: p.name } }, p.src);
   }
   // legendarny pączek: najpierw te, których jeszcze nie ma w kolekcji
   function legendary(reason) {
@@ -131,13 +111,13 @@ const Prize = (function () {
   function view(item) {
     if (item.k === 'paczek' || item.k === 'legend') {
       const d = findDonut(item.f) || {};
-      return show({ title: d.name || 'Pączuszek', sub: d.desc, em: '<i class="pz"></i>', btn: 'Zamknij', snd: 'click',
+      return show({ title: d.name || 'Pączuszek', sub: `${d.desc}<br><small>zdobyty ${fmtDate(item.t)}</small>`, em: '<i class="pz"></i>', btn: 'Zamknij', snd: 'click',
         kicker: item.k === 'legend' ? '★ LEGENDARNY ★' : '', cls: item.k === 'legend' ? 'legend' : '' }, item.src);
     }
-    const date = new Date(item.t).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
-    show({ title: item.name || (item.k === 'pies' ? 'Twój piesek' : 'Twój kotek'), sub: `Zdobyty ${date}`, em: item.k === 'pies' ? '🐶' : '🐱', btn: 'Zamknij', snd: 'click' }, item.src);
+    const who = item.k === 'pies' ? 'Twój piesek' : 'Twój kotek';
+    show({ title: `${who}<br><span class="pname">${(item.name || '').toUpperCase()}</span>`, sub: `zdobyty ${fmtDate(item.t)}`, em: item.k === 'pies' ? '🐶' : '🐱', btn: 'Zamknij', snd: 'click' }, item.src);
   }
-  return { win, legendary, penalty, close, view, DONUTS, LEGENDARY, donutSrc };
+  return { win, legendary, penalty, close, view, DONUTS, LEGENDARY, donutSrc, PETS };
 })();
 
 /* Kolekcja zdobytych nagród — zapisana w pamięci telefonu (localStorage) */
@@ -148,9 +128,17 @@ const Collection = (function () {
       return JSON.parse(localStorage.getItem(KEY) || '[]').map(x => (x.k === 'paczek' && !x.f && x.n ? Object.assign(x, { f: 'p' + x.n }) : x));
     } catch (e) { return []; }
   };
+  // starsze zwierzaki (sprzed stałej puli) dostają imię i zostają w kolekcji
+  (function migrate() {
+    let list; try { list = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return; }
+    const used = new Set(list.map(x => x.name).filter(Boolean)); let changed = false;
+    const free = ['Bombel', 'Szczypior', 'Pikselek', 'Kluchson', 'Śledzik', 'Mordka', 'Gnocchi', 'Bigos'].filter(n => !used.has(n));
+    list.forEach(x => { if ((x.k === 'pies' || x.k === 'kot') && !x.name) { x.name = free.shift() || 'Bingo'; changed = true; } });
+    if (changed) try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { }
+  })();
   function add(item) {
     const list = all();
-    if (list.some(x => x.src === item.src)) return;
+    if (list.some(x => x.src === item.src || (item.id && x.id === item.id))) return;
     list.push(Object.assign({ t: Date.now() }, item));
     try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { }
   }

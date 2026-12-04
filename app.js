@@ -496,8 +496,8 @@ const App = (function () {
       const cnt = k => list.filter(x => x.k === k).length;
       const got = k => new Set(list.filter(x => x.k === k).map(x => x.f));
       const donutsGot = got('paczek'), legGot = got('legend');
-      const tabs = [['all', 'Wszystko', list.length], ['legend', '★ Legendarne', `${legGot.size}/${Prize.LEGENDARY.length}`], ['pies', 'Pieski', cnt('pies')],
-        ['kot', 'Kotki', cnt('kot')], ['paczek', 'Pączki', `${donutsGot.size}/${Prize.DONUTS.length}`]];
+      const tabs = [['all', 'Wszystko', list.length], ['legend', '★ Legendarne', `${legGot.size}/${Prize.LEGENDARY.length}`], ['pies', 'Pieski', `${cnt('pies')}/50`],
+        ['kot', 'Kotki', `${cnt('kot')}/50`], ['paczek', 'Pączki', `${donutsGot.size}/${Prize.DONUTS.length}`]];
       const EMPTY = {
         all: ['Nie masz jeszcze żadnych piesków, kotków ani pączuszków', 'Wygrywaj rozdania przy stole, a tu będą lądować Twoje zdobycze.'],
         pies: ['Nie masz jeszcze żadnych piesków', 'Każda wygrana przy stole to szansa na nowego pieska.'],

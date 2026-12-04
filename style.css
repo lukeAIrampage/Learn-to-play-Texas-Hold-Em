@@ -831,3 +831,6 @@ html[data-theme=dark] .cg-item.locked.gold { background: repeating-linear-gradie
 .cg-item.locked span .pz { font-size: 2.2rem; filter: grayscale(1); }
 .prize-modal.legend .prize-img { background: radial-gradient(circle at 50% 45%, #6b4a12, #2a1a05 70%); }
 .cg-item.locked span .pz { filter: grayscale(1) opacity(.45); }
+
+.prize-title .pname { display: inline-block; margin-top: 4px; font-size: 1.15em; letter-spacing: .04em; color: #ffd6ea; }
+.prize-sub small { font-size: .85em; opacity: .8; }
