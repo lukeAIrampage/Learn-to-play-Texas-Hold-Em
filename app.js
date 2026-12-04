@@ -78,6 +78,7 @@ const App = (function () {
       </div>
       <div class="lbl">Postępy</div>
       <button class="dk reset" onclick="App.resetProgress()"><span class="rs-ico">🧹</span><span><b>Wyzeruj postępy</b><br><span class="small">Gwiazdki z lekcji i obejrzane rozdania. Wygląd kart zostaje.</span></span></button>
+      <button class="dk reset" onclick="App.resetCollection()"><span class="rs-ico">🗑️</span><span><b>Wyzeruj kolekcję</b><br><span class="small">Usuwa wszystkie zdobyte pieski, kotki i pączki (także legendarne). Postępy w lekcjach zostają.</span></span></button>
       <button class="btn" onclick="App.closeSettings()">Gotowe ✨</button></div>`;
   }
   function settings() {
@@ -552,6 +553,13 @@ const App = (function () {
     setFour: v => { prefs.set('four', v); settings(); },
     setTheme: v => { prefs.set('theme', v); settings(); },
     setSound: v => { prefs.set('sound', v); settings(); syncSound(); if (v) Sound.play('ok'); },
+    resetCollection: () => {
+      const n = Collection.all().length;
+      if (!n) { alert('Kolekcja jest pusta.'); return; }
+      if (!confirm(`Na pewno usunąć całą kolekcję (${n} nagród)? Tego nie da się cofnąć.`)) return;
+      try { localStorage.removeItem('dzidzia-kolekcja'); } catch (e) { }
+      closeSettings(); collection('all');
+    },
     resetProgress: () => {
       if (!confirm('Na pewno wyzerować postępy? Gwiazdki z lekcji znikną.')) return;
       try { ['dzidzia-poker', 'dzidzia-guide-seen', 'dzidzia-bets-seen', 'dzidzia-intro-seen', 'dzidzia-bluff-seen'].forEach(k => localStorage.removeItem(k)); } catch (e) { }
