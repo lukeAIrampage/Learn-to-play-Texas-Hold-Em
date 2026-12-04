@@ -93,7 +93,11 @@ const Prize = (function () {
   const LISZKA = { k: 'gold', id: 'liszka', name: 'Liszka', src: 'art/liszka.jpg', thumb: 'art/liszka-sq.jpg' };
   const hasLiszka = () => Collection.all().some(x => x.id === 'liszka');
   function finale(demo) {
-    show({ kicker: '★ 50 / 50 ★', title: 'ŁAUUU!!', sub: '<b>Zdobyłaś wszystkie pieski!</b><br>Cała psia ferajna jest Twoja', em: '<span class="fin-dogs">🐶🐕🐩<br>🦮🐕‍🦺🐶</span>',
+    // stos zdjęć zdobytych piesków (rozrzucone polaroidy)
+    const dogs = PETS.filter(p => p.k === 'pies').slice().sort(() => Math.random() - .5).slice(0, 8);
+    const pos = [[-70, -60, -14], [60, -70, 11], [-90, 40, 8], [80, 35, -9], [-20, -10, -5], [30, 80, 14], [-55, 110, -12], [10, -120, 6]];
+    const stack = `<div class="pstack">${dogs.map((p, i) => `<span class="pol" style="--x:${pos[i][0]}px;--y:${pos[i][1]}px;--r:${pos[i][2]}deg;--d:${(i * .13).toFixed(2)}s"><img src="${p.src}" alt=""></span>`).join('')}</div>`;
+    show({ kicker: '★ 50 / 50 ★', title: 'ŁAUUU!!', sub: '<b>Zdobyłaś wszystkie pieski!</b><br>Cała psia ferajna jest Twoja', em: stack,
       btn: 'Dalej', cls: 'legend finale', snd: 'cash', after: () => liszka(demo) }, null);
   }
   function liszka(demo) {

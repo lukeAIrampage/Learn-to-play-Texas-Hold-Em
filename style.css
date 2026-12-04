@@ -856,3 +856,18 @@ html[data-theme=dark] .set-nav { background: linear-gradient(180deg, rgba(36,22,
 .liszka-name { display: inline-block; font-size: 2.6rem; font-weight: 900; letter-spacing: .08em; background: linear-gradient(180deg, #fff6cf, #f2c24a 55%, #d18f12); -webkit-background-clip: text;
   background-clip: text; color: transparent; filter: drop-shadow(0 2px 8px rgba(0,0,0,.5)); animation: popIn .8s .6s cubic-bezier(.3, 1.5, .5, 1) both; }
 .prize-modal.liszka .prize-img img.fg { border-radius: 24px; max-width: 86%; }
+
+/* finał: stos polaroidów z pieskami */
+.prize-modal.finale .prize-em { animation: none; font-size: 1rem; }
+.pstack { position: relative; width: 300px; height: 360px; }
+.pol { position: absolute; left: 50%; top: 50%; width: 150px; padding: 7px 7px 26px; background: #fffdf7; border-radius: 4px; box-shadow: 0 10px 24px rgba(0,0,0,.45);
+  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)); animation: polIn .55s var(--d) cubic-bezier(.25, 1.4, .5, 1) both; }
+.pol img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #e9e1d6; }
+@keyframes polIn { from { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y) - 60px)) rotate(calc(var(--r) * 3)) scale(1.3); } }
+/* Liszka: zdjęcie niżej, żeby tytuł na nie nie wchodził */
+.prize-modal.liszka .prize-img { padding: calc(190px + env(safe-area-inset-top)) 0 calc(190px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.prize-modal.liszka .prize-img img.fg { max-height: 100%; width: auto; max-width: 86%; }
+.prize-modal.liszka .prize-top { padding-bottom: 20px; }
+@media (max-height: 700px) { .prize-modal.liszka .prize-title { font-size: 1.3rem; } .prize-modal.liszka .prize-img { padding-top: 140px; padding-bottom: 225px; } .liszka-name { font-size: 2.1rem; } .pstack { transform: scale(.68) translateY(-40px); } }
+.prize-modal.liszka .prize-img img.fg { max-height: calc(100dvh - 380px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+@media (max-height: 700px) { .prize-modal.liszka .prize-img img.fg { max-height: calc(100dvh - 365px); } }
