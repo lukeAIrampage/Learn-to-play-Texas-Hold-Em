@@ -878,3 +878,12 @@ html[data-theme=dark] .set-nav { background: linear-gradient(180deg, rgba(36,22,
   background: linear-gradient(160deg, #ffe08a, #f2b43a 60%, #c98a10); box-shadow: 0 0 0 3px #fff7d6, 0 6px 14px rgba(200,140,20,.45); animation: beat 2.2s ease-in-out infinite; }
 html[data-theme=dark] .cg-gold.locked { background: linear-gradient(135deg, #2a2010, #3a2c10 60%, #5a4212); }
 html[data-theme=dark] .cg-gold.locked span, html[data-theme=dark] .cg-gold.locked em { color: #ffe7a3; } html[data-theme=dark] .cg-gold.locked small { color: #f2c86b; }
+
+/* ściąga: przyklejony nagłówek z krzyżykiem */
+.sheet-modal .sheet.panel { padding: 0 16px 18px; }
+.sh-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 -16px 6px; padding: 14px 16px 10px; background: #fff; border-radius: 24px 24px 0 0; box-shadow: 0 8px 12px -12px rgba(0,0,0,.35); }
+.sh-head .grab { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); margin: 0; }
+.sh-head h2 { margin: 6px 0 2px; } .sh-head p { margin: 0; }
+.sh-x { flex: none; width: 38px; height: 38px; margin-top: 4px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #f6e3ec; color: #6a3550; cursor: pointer; }
+.sh-x:active { transform: scale(.92); }
+html[data-theme=dark] .sh-head { background: #24161f; } html[data-theme=dark] .sh-x { background: #3a2431; color: #f6d6e6; }

@@ -560,9 +560,9 @@ const App = (function () {
     m = document.createElement('div'); m.id = 'cheat'; m.className = 'modal sheet-modal'; m.onclick = closeCheat;
     const rows = P.HAND_INFO.map((h, i) => ({ h, i })).reverse().map(({ h, i }) =>
       `<div class="srow"><div><b>${10 - i}. ${P.HAND_NAMES[i]}</b> <span class="small">${h.desc}</span></div>${P.handHTML(P.parse(h.ex), { sm: true })}</div>`).join('');
-    m.innerHTML = `<div class="panel sheet" onclick="event.stopPropagation()"><div class="grab"></div>
-      <h2>📝 Ściągawka</h2><p class="small">Układy od najsilniejszego do najsłabszego</p>${rows}
-      <button class="btn" onclick="App.closeCheat()">Zamknij</button></div>`;
+    m.innerHTML = `<div class="panel sheet" onclick="event.stopPropagation()"><div class="sh-head"><div class="grab"></div>
+      <div><h2>📝 Ściągawka</h2><p class="small">Układy od najsilniejszego do najsłabszego</p></div>
+      <button class="sh-x" onclick="App.closeCheat()" aria-label="Zamknij"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></div>${rows}</div>`;
     document.body.appendChild(m);
     document.querySelectorAll('#bnav [data-tab]').forEach(b => b.classList.toggle('peek', b.dataset.tab === 'sciaga'));
   }
