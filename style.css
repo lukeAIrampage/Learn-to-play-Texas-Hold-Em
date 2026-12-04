@@ -887,3 +887,6 @@ html[data-theme=dark] .cg-gold.locked span, html[data-theme=dark] .cg-gold.locke
 .sh-x { flex: none; width: 38px; height: 38px; margin-top: 4px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #f6e3ec; color: #6a3550; cursor: pointer; }
 .sh-x:active { transform: scale(.92); }
 html[data-theme=dark] .sh-head { background: #24161f; } html[data-theme=dark] .sh-x { background: #3a2431; color: #f6d6e6; }
+/* ciemny motyw: czarne kolory (pik, trefl) na ciemnych kafelkach jasne — także na slajdach "klasycznych" */
+html[data-theme=dark] body .classic .sym.s-c, html[data-theme=dark] body.four .classic .sym.s-c,
+html[data-theme=dark] body .classic .sym.s-s, html[data-theme=dark] body.four .classic .sym.s-s { color: #f2e6ec; }

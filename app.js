@@ -216,7 +216,7 @@ const App = (function () {
       id: 'karty', em: '🃏', icon: 'karty', title: 'Karty', sub: 'Talia, kolory i figury',
       slides: [
         { v: `<div class="deck52">${[0, 1, 2].map(k => `<span class="dk${k}">${C(null, { back: true })}</span>`).join('')}<span class="deck-n">52</span></div>`,
-          t: 'Talia kart', b: 'W pokerze gramy zwykłą talią <b>52 kart</b>.<br>Bez jokerów.' },
+          t: 'Talia kart', b: 'W pokerze gramy zwykłą talią<br><b>52 kart</b>. Bez jokerów.' },
         { classic: true, v: suitTiles(['s', 'h', 'd', 'c'], true),
           t: 'Cztery kolory', b: 'W kartach „kolor” to <b>znaczek</b>:<br>pik, kier, karo i trefl.' },
         { classic: true, v: `<div class="vs">${suitTiles(['h'])}<span class="vs-op">≠</span>${suitTiles(['d'])}</div>`,
