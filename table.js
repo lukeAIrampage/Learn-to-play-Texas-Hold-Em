@@ -201,8 +201,8 @@ const Table = (function () {
     const amt = pot(); w.chips += amt; w.win = true; resetPot();
     G.phase = 'over';
     Sound.play(w.human ? 'cash' : 'chip');
-    if (w.human) { G.msg = `<div class="res win">🎉 Wygrywasz! +${amt}</div><div class="res-sub">Wszyscy spasowali</div>`; G.result = 'win'; App.pet(true, true); setTimeout(confetti, 200); }
-    else { G.msg = `<div class="res lose">${w.name} ${w.av} wygrywa</div><div class="res-sub">Reszta spasowała · pula ${amt}</div>`; G.result = 'lose'; }
+    if (w.human) { G.msg = `<div class="res win">🎉 Wygrywasz! +${amt}</div><div class="res-sub">Wszyscy spasowali</div>`; G.result = 'win'; App.pet(true, true); setTimeout(confetti, 200); setTimeout(() => Prize.win(), 1400); }
+    else { G.msg = `<div class="res lose">${w.name} ${w.av} wygrywa</div><div class="res-sub">Reszta spasowała · pula ${amt}</div>`; G.result = 'lose'; if (G.players[0].chips <= 0) setTimeout(() => Prize.penalty(), 1400); }
     render();
   }
 
@@ -241,11 +241,12 @@ const Table = (function () {
     if (humanWon > 0) {
       const title = others.length ? `Remis! Dzielisz pulę (+${humanWon})` : `Wygrywasz! +${humanWon}`;
       G.msg = `<div class="res win">🎉 ${title}</div><div class="res-sub">${lines.join('<br>')}</div>`; G.result = 'win';
-      App.pet(true, true); setTimeout(confetti, 700);
+      App.pet(true, true); setTimeout(confetti, 700); setTimeout(() => Prize.win(), 1700);
     } else {
       G.msg = `<div class="res lose">${others.join(' i ')} ${others.length > 1 ? 'wygrywają' : 'wygrywa'}</div><div class="res-sub">${lines.join('<br>')}${me.folded ? '' : `<br>Twój układ: ${me.desc}.${[...winners].some(w => w.desc === me.desc) ? ' Ten sam układ, ale rywal miał wyższą dodatkową kartę (kicker).' : ''} Następnym razem, Dzidziunia! 💪`}</div>`;
       G.result = 'lose';
       if (!me.folded) App.pet(false, true);
+      if (me.chips <= 0) setTimeout(() => Prize.penalty(), 1700);
     }
     render();
   }

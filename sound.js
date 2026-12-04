@@ -14,12 +14,18 @@ const Sound = (function () {
     return ctx;
   }
   // iOS: dźwięk można włączyć dopiero po dotknięciu ekranu
+  // iPhone: dźwięk ma grać także przy wyciszonym telefonie (przełącznik z boku), jak w grach
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+  // Safari po zablokowaniu ekranu / wyjściu z aplikacji ustawia stan 'interrupted' (nie 'suspended')
+  function wake(c) { if (c && c.state !== 'running') { try { c.resume(); } catch (e) { } } }
   function unlock() {
     const c = init();
-    if (c && c.state === 'suspended') c.resume();
+    wake(c);
     if (c && !unlock.done) { const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(master); s.start(0); unlock.done = true; }
   }
-  ['pointerdown', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { passive: true }));
+  ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { passive: true, capture: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx) wake(ctx); });
+  window.addEventListener('pageshow', () => { if (ctx) wake(ctx); });
 
   function tone(freq, t, dur, type = 'sine', vol = 0.15, glide) {
     const o = ctx.createOscillator(), g = ctx.createGain();
@@ -55,8 +61,9 @@ const Sound = (function () {
     if (!enabled) return;
     const c = init();
     if (!c || !SFX[name]) return;
-    if (c.state === 'suspended') c.resume();
-    try { SFX[name](c.currentTime + 0.01 + delay); } catch (e) { }
+    const go = () => { try { SFX[name](c.currentTime + 0.01 + delay); } catch (e) { } };
+    if (c.state !== 'running') { try { c.resume().then(go, go); } catch (e) { go(); } return; }
+    go();
   }
   function many(name, n, step, start = 0) { for (let k = 0; k < n; k++) play(name, start + k * step); }
 
