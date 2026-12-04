@@ -410,7 +410,7 @@ body.four .sym.s-c { color: #0b8a3e; } body.four .sym.s-d { color: #1a5fd8; }
 .faces { display: grid; grid-template-columns: repeat(4, auto); gap: 10px; }
 .face { display: grid; justify-items: center; gap: 6px; }
 .face .card { --cw: clamp(52px, 17vw, 84px); }
-.face > span { font-weight: 800; font-size: .85rem; color: #7d5b6e; }
+.face > .fname { font-weight: 800; font-size: .85rem; color: #7d5b6e; }
 .handboard { display: grid; gap: 12px; justify-items: center; }
 .handboard > div { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
 .handboard .card { --cw: clamp(40px, 13vw, 66px); }
@@ -558,7 +558,7 @@ html[data-theme=dark] .feedback.ok { background: #12301f; border-color: #2f8a55;
 html[data-theme=dark] .feedback.bad { background: #3a1a15; border-color: #8a3b2c; }
 html[data-theme=dark] :is(.warn, .hint, .chipbet) { background: #33290f; color: #ffe6a0; }
 html[data-theme=dark] .s-note { background: rgba(255,255,255,.05); color: #d9bccb; border-color: #3b2333; }
-html[data-theme=dark] :is(.lr-txt span, .sname, .face > span, .bpair span) { color: #c4a3b6; }
+html[data-theme=dark] :is(.lr-txt span, .sname, .face > .fname, .bpair span) { color: #c4a3b6; }
 html[data-theme=dark] .lr-star { background: #3a2e10; color: #ffd76a; border-color: #6b5413; }
 html[data-theme=dark] .lrow.done { background: #2a1d17; }
 html[data-theme=dark] .s-title, html[data-theme=dark] .gtitle { color: var(--pink-d); }

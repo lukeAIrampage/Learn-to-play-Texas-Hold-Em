@@ -226,7 +226,7 @@ const App = (function () {
           t: 'Wszystkie są równe', b: 'Żaden kolor nie jest lepszy.<br>Kier <b>nie bije</b> pika 😉' },
         { v: `<div class="fan">${cardList('2s 3h 4c 5d 6s 7h 8c 9d Ts')}</div>`,
           t: 'Karty z liczbami', b: 'Od <b>2</b> do <b>10</b>.<br>Im wyższa liczba, tym mocniejsza karta.' },
-        { v: `<div class="faces">${[['Jh', 'walet'], ['Qc', 'dama'], ['Kd', 'król'], ['As', 'as']].map(([c, n]) => `<div class="face">${C(P.parse(c)[0])}<span>${n}</span></div>`).join('')}</div>`,
+        { v: `<div class="faces">${[['Jh', 'walet'], ['Qc', 'dama'], ['Kd', 'król'], ['As', 'as']].map(([c, n]) => `<div class="face">${C(P.parse(c)[0])}<span class="fname">${n}</span></div>`).join('')}</div>`,
           t: 'Figury', b: 'Najwyższe są figury.<br><b>As</b> jest najwyższy ze wszystkich! 👑' },
         { v: `<div class="fan">${cardList('Ah 2c 3d 4s 5h')}</div>`,
           t: 'Ciekawostka o asie', b: 'W stricie <b>A-2-3-4-5</b><br>as udaje jedynkę 😉' },
