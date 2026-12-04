@@ -46,7 +46,7 @@ const Prize = (function () {
   // zwierzak z puli 100: najpierw te, których jeszcze nie ma w kolekcji
   function pickPet(kind) {
     const have = new Set(Collection.all().map(x => x.id));
-    const pool = PETS.filter(p => p.k === kind);
+    const pool = PETS.filter(p => p.k === kind && !p.old);
     const fresh = pool.filter(p => !have.has(p.id));
     return rnd(fresh.length ? fresh : pool);
   }
@@ -126,8 +126,7 @@ const Prize = (function () {
       return show({ title: k.title, em: k.em, btn: 'Biorę!', sub: `<b>${d.name}</b><br>${d.desc}`, save: { k: 'paczek', f: d.f } }, donutSrc(d));
     }
     const p = pickPet(k.id);
-    const haveDogs = new Set(Collection.all().filter(x => x.k === 'pies').map(x => x.id));
-    const last = p.k === 'pies' && !haveDogs.has(p.id) && haveDogs.size === PETS.filter(x => x.k === 'pies').length - 1 && !hasLiszka();
+    const last = p.k === 'pies' && isLastDog(p.id);
     show({ title: k.title, em: k.em, btn: 'Biorę!', sub: `Ma na imię <b>${p.name.toUpperCase()}</b>`, save: { k: p.k, id: p.id, name: p.name }, fallback: p.web, after: last ? () => finale(false) : null }, p.src);
   }
   // legendarny pączek: najpierw te, których jeszcze nie ma w kolekcji
@@ -136,6 +135,16 @@ const Prize = (function () {
     const d = rnd(LEGENDARY.filter(x => !have.has(x.f)).length ? LEGENDARY.filter(x => !have.has(x.f)) : LEGENDARY);
     show({ kicker: '★ LEGENDARNY ★', title: d.name, em: '<i class="pz"></i>', btn: 'Biorę!', cls: 'legend', snd: 'cash',
       sub: `${reason ? reason + '<br>' : ''}${d.desc}`, save: { k: 'legend', f: d.f } }, donutSrc(d));
+  }
+  // staruszki za dobry pas: należą do 50 piesków, ale wpadają tylko za dobre pasy
+  const dogIds = () => new Set(PETS.filter(x => x.k === 'pies').map(x => x.id));
+  const isLastDog = id => { const all = dogIds(), have = new Set(Collection.all().filter(x => x.k === 'pies' && all.has(x.id)).map(x => x.id)); return !have.has(id) && have.size === all.size - 1 && !hasLiszka(); };
+  function goodFold(saved, who) {
+    const have = new Set(Collection.all().map(x => x.id)), pool = PETS.filter(x => x.old);
+    const fresh = pool.filter(o => !have.has(o.id)), o = rnd(fresh.length ? fresh : pool);
+    show({ kicker: 'DOBRY PAS 👏', title: 'Twój piesek', cls: 'oldie', em: '🐶', btn: 'Hehe, dzięki!',
+      sub: `Ma na imię <b>${o.name.toUpperCase()}</b><br>${who ? `Przegrałabyś z ${who}. ` : ''}Uratowałaś <b>${saved}</b> żetonów!`,
+      save: { k: 'pies', id: o.id, name: o.name }, after: isLastDog(o.id) ? () => finale(false) : null }, o.src);
   }
   function penalty() {
     show({ title: 'Noo Dzidziuś!', sub: 'Przewaliłaś całą kasę.<br>Za karę: <b>pączuszek RÓŻANY!</b>', em: '<i class="pz"></i>', btn: 'Trudno, zjem', cls: 'penalty', snd: 'bad' },
@@ -150,9 +159,9 @@ const Prize = (function () {
     }
     if (item.k === 'gold') return show({ kicker: '★ ZŁOTY PIESEK ★', title: 'Liszka', sub: `Twój najukochańszy piesek<br><small>zdobyta ${fmtDate(item.t)}</small>`, em: '🐶', btn: 'Zamknij', cls: 'legend liszka', snd: 'click' }, LISZKA.src);
     const who = item.k === 'pies' ? 'Twój piesek' : 'Twój kotek';
-    show({ title: `${who}<br><span class="pname">${(item.name || '').toUpperCase()}</span>`, sub: `zdobyty ${fmtDate(item.t)}`, em: item.k === 'pies' ? '🐶' : '🐱', btn: 'Zamknij', snd: 'click', fallback: (PETS.find(p => p.id === item.id) || {}).web }, item.src);
+    show({ title: `${who}<br><span class="pname">${(item.name || '').toUpperCase()}</span>`, sub: `zdobyty ${(PETS.find(p => p.id === item.id) || {}).old ? 'za dobry pas · ' : ''}${fmtDate(item.t)}`, em: item.k === 'pies' ? '🐶' : '🐱', btn: 'Zamknij', snd: 'click', fallback: (PETS.find(p => p.id === item.id) || {}).web }, item.src);
   }
-  return { win, legendary, penalty, close, btn, view, finale, DONUTS, LEGENDARY, donutSrc, PETS, LISZKA };
+  return { win, legendary, penalty, goodFold, close, btn, view, finale, DONUTS, LEGENDARY, donutSrc, PETS, LISZKA };
 })();
 
 /* Kolekcja zdobytych nagród — zapisana w pamięci telefonu (localStorage) */

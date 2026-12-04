@@ -503,14 +503,15 @@ const App = (function () {
     if (f) collFilter = f;
     go(() => {
       const list = Collection.all().slice().reverse();
-      const cnt = k => list.filter(x => x.k === k).length;
+      const petIds = new Set(Prize.PETS.map(p => p.id));
+      const cnt = k => (k === 'pies' || k === 'kot') ? new Set(list.filter(x => x.k === k && petIds.has(x.id)).map(x => x.id)).size : list.filter(x => x.k === k).length;
       const got = k => new Set(list.filter(x => x.k === k).map(x => x.f));
       const donutsGot = got('paczek'), legGot = got('legend');
       const tabs = [['all', 'Wszystko', list.length], ['legend', '★ Legendarne', `${legGot.size}/${Prize.LEGENDARY.length}`], ['pies', 'Pieski', `${cnt('pies')}/50`],
         ['kot', 'Kotki', `${cnt('kot')}/50`], ['paczek', 'Pączki', `${donutsGot.size}/${Prize.DONUTS.length}`]];
       const EMPTY = {
         all: ['Nie masz jeszcze żadnych piesków, kotków ani pączuszków', 'Wygrywaj rozdania przy stole, a tu będą lądować Twoje zdobycze.'],
-        pies: ['Nie masz jeszcze żadnych piesków', 'Każda wygrana przy stole to szansa na nowego pieska.'],
+        pies: ['Nie masz jeszcze żadnych piesków', 'Każda wygrana przy stole to szansa na nowego pieska. Pola z flagą 🏳️ to pieski za dobry pas.'],
         kot: ['Nie masz jeszcze żadnych kotków', 'Każda wygrana przy stole to szansa na nowego kotka.'],
         paczek: ['Nie masz jeszcze żadnych pączuszków', 'Zbierz wszystkie smaki! Pączuszki trafiają się rzadziej niż zwierzaki.'],
         legend: ['Nie masz jeszcze żadnego legendarnego pączka', `Legendarne pączki w panterkę dostaniesz tylko za wielką wygraną (pula od ${600} żetonów) albo gdy ograsz all in co najmniej dwóch rywali naraz.`]
@@ -537,9 +538,10 @@ const App = (function () {
         if (collFilter === 'pies' || collFilter === 'kot') {
           // album: zdobyte zwierzaki + puste miejsca na resztę
           const own = new Map(list.filter(x => x.k === collFilter && x.id).map(x => [x.id, x]));
-          const extra = list.filter(x => x.k === collFilter && !x.id);
+          const extra = list.filter(x => x.k === collFilter && !petIds.has(x.id));
           const cells = Prize.PETS.filter(p => p.k === collFilter).map(p => own.has(p.id)
             ? tile(Object.assign({}, own.get(p.id), { thumb: p.thumb }))
+            : p.old ? `<div class="cg-item locked lpet oldie" title="Za dobry pas"><span>🏳️</span><small>?</small></div>`
             : `<div class="cg-item locked lpet" title="Jeszcze nie zdobyty"><span>${collFilter === 'pies' ? '🐶' : '🐱'}</span><small>?</small></div>`).join('');
           body = goldHTML + (own.size || extra.length ? '' : empty(collFilter)) + `<div class="cg-grid">${extra.map(tile).join('')}${cells}</div>`;
         } else {
