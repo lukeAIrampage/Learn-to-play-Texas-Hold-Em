@@ -52,7 +52,7 @@ const Table = (function () {
         p.chips = START; G.refills = (G.refills || 0) + 1;
         notes.push(p.human ? 'Żetony się skończyły — Kleszcz pożyczył Ci 1000! 🐶💸' : `${p.name} przynosi nowe żetony ${p.av}`);
       }
-      Object.assign(p, { hand: [], bet: 0, total: 0, folded: false, allIn: false, acted: false, last: '', win: false, desc: '' });
+      Object.assign(p, { hand: [], bet: 0, total: 0, folded: false, allIn: false, acted: false, last: '', win: false, desc: '' }); G.result = null;
     });
     G.dealer = next(G.dealer);
     G.deck = P.shuffle(P.newDeck()); G.board = []; G.street = 0; G.reveal = false; G.raises = 0; G.coach = null; G.peeked = false;
@@ -201,8 +201,8 @@ const Table = (function () {
     const amt = pot(); w.chips += amt; w.win = true; resetPot();
     G.phase = 'over';
     Sound.play(w.human ? 'cash' : 'chip');
-    if (w.human) { G.msg = `${App.cheer()} Wszyscy spasowali — zgarniasz ${amt} <i class="coin"></i>`; App.pet(true); setTimeout(confetti, 200); }
-    else G.msg = `${w.name} ${w.av} zgarnia ${amt} — reszta spasowała.`;
+    if (w.human) { G.msg = `<div class="res win">🎉 Wygrywasz! +${amt}</div><div class="res-sub">Wszyscy spasowali</div>`; G.result = 'win'; App.pet(true, true); setTimeout(confetti, 200); }
+    else { G.msg = `<div class="res lose">${w.name} ${w.av} wygrywa</div><div class="res-sub">Reszta spasowała · pula ${amt}</div>`; G.result = 'lose'; }
     render();
   }
 
@@ -219,16 +219,17 @@ const Table = (function () {
       rem.forEach(x => { const t = Math.min(x.amt, m); amount += t; x.amt -= t; });
       pots.push({ amount, elig: live.map(x => x.p) });
     }
-    const lines = []; let humanWon = 0;
+    const lines = []; let humanWon = 0; const winners = new Set();
     pots.forEach(pt => {
+      // pula z jednym uprawnionym to tylko zwrot nadwyżki — nikt jej nie „wygrywa”
+      if (pt.elig.length < 2) { pt.elig[0].chips += pt.amount; return; }
       const top = Math.max(...pt.elig.map(p => p.ev.score));
       const ws = pt.elig.filter(p => p.ev.score === top);
       const share = Math.floor(pt.amount / ws.length); let extra = pt.amount - share * ws.length;
-      ws.forEach(w => { const g = share + (extra-- > 0 ? 1 : 0); w.chips += g; w.win = true; if (w.human) humanWon += g; });
-      if (pt.elig.length < 2) return;
-      if (ws.length > 1) lines.push(`Remis! Podział ${pt.amount}: ${ws.map(w => w.name).join(' i ')} — ${ws[0].desc}`);
-      else if (ws[0].human) lines.push(`🎉 Wygrywasz ${pt.amount}! (${ws[0].desc})`);
-      else lines.push(`${ws[0].name} ${ws[0].av} wygrywa ${pt.amount} — ${ws[0].desc}`);
+      ws.forEach(w => { const g = share + (extra-- > 0 ? 1 : 0); w.chips += g; w.win = true; winners.add(w); if (w.human) humanWon += g; });
+      if (ws.length > 1) lines.push(`Remis! Podział ${pt.amount}: ${ws.map(w => w.human ? 'Ty' : w.name).join(' i ')} (${ws[0].desc})`);
+      else if (ws[0].human) lines.push(`${ws[0].desc} · pula ${pt.amount}`);
+      else lines.push(`${ws[0].name} ${ws[0].av}: ${ws[0].desc} · pula ${pt.amount}`);
     });
     resetPot();
     G.phase = 'over';
@@ -236,9 +237,16 @@ const Table = (function () {
     G.anim = { reveal: true };
     Sound.many('flip', 4, 0.12);
     if (humanWon > 0) Sound.play('cash', 0.6); else Sound.play('chip', 0.5);
-    if (humanWon > 0) { G.msg = `${App.cheer()}<br>${lines.join('<br>')}`; App.pet(true); setTimeout(confetti, 700); }
-    else if (!me.folded) { G.msg = `${lines.join('<br>')}<br>Twój układ: ${me.desc}. Następnym razem, Dzidziunia! 💪`; App.pet(false); }
-    else G.msg = lines.join('<br>');
+    const others = [...winners].filter(w => !w.human).map(w => `${w.name} ${w.av}`);
+    if (humanWon > 0) {
+      const title = others.length ? `Remis! Dzielisz pulę (+${humanWon})` : `Wygrywasz! +${humanWon}`;
+      G.msg = `<div class="res win">🎉 ${title}</div><div class="res-sub">${lines.join('<br>')}</div>`; G.result = 'win';
+      App.pet(true, true); setTimeout(confetti, 700);
+    } else {
+      G.msg = `<div class="res lose">${others.join(' i ')} ${others.length > 1 ? 'wygrywają' : 'wygrywa'}</div><div class="res-sub">${lines.join('<br>')}${me.folded ? '' : `<br>Twój układ: ${me.desc}.${[...winners].some(w => w.desc === me.desc) ? ' Ten sam układ, ale rywal miał wyższą dodatkową kartę (kicker).' : ''} Następnym razem, Dzidziunia! 💪`}</div>`;
+      G.result = 'lose';
+      if (!me.folded) App.pet(false, true);
+    }
     render();
   }
 
@@ -249,9 +257,9 @@ const Table = (function () {
     const p = G.players[i];
     const face = G.reveal && !p.folded;
     const cards = p.hand.map((c, k) => wrapAnim(face ? P.cardHTML(c) : P.cardHTML(null, { back: true }), i, k, face)).join('');
-    const cls = ['opp', G.thinking === i ? 'turn' : '', p.folded ? 'folded' : '', p.win ? 'win' : ''].join(' ');
+    const cls = ['opp', G.thinking === i ? 'turn' : '', p.folded ? 'folded' : '', p.win ? 'win' : '', G.phase === 'over' && !p.win && !p.folded ? 'lost' : ''].join(' ');
     return `<div class="${cls}">
-      <div class="ohead"><span class="av">${p.av}</span><span class="nm">${p.name}</span>${G.thinking === i ? '<span class="think">💭</span>' : ''}</div>
+      ${p.win ? '<span class="wtag">👑 Wygrywa</span>' : ''}<div class="ohead"><span class="av">${p.av}</span><span class="nm">${p.name}</span>${G.thinking === i ? '<span class="think">💭</span>' : ''}</div>
       <div class="cards">${cards}${roleChip(i)}</div>
       <div class="ch"><i class="coin"></i> ${p.chips}</div>
       <div class="last">${G.reveal && !p.folded && p.desc ? `<b>${p.desc}</b>` : (p.last || '&nbsp;')}</div>
@@ -260,13 +268,13 @@ const Table = (function () {
 
   function meHTML() {
     const p = G.players[0];
-    const cls = ['me', G.humanTurn ? 'turn' : '', p.folded ? 'folded' : '', p.win ? 'win' : ''].join(' ');
+    const cls = ['me', G.humanTurn ? 'turn' : '', p.folded ? 'folded' : '', p.win ? 'win' : '', G.phase === 'over' && !p.win && !p.folded ? 'lost' : ''].join(' ');
     return `<div class="${cls}">
       <div class="mycards">${p.hand.map((c, k) => G.peeked || p.folded
         ? `<span class="cw ${G.anim && G.anim.peek ? 'flip-in' : ''}" style="animation-delay:${k * 0.18}s">${P.cardHTML(c)}</span>`
         : `<span class="cw tapme ${G.anim && G.anim.deal ? 'deal-in' : ''}" style="animation-delay:${dealDelay(0, k)}s" onclick="Table.peek()">${P.cardHTML(null, { back: true })}</span>`).join('')}${roleChip(0)}</div>
       <div class="myinfo">
-        <div class="nm">💖 Dzidziunia</div>
+        <div class="nm">💖 Dzidziunia${p.win ? ' <span class="wtag in">👑 Wygrywasz</span>' : ''}</div>
         <div class="ch"><i class="coin"></i> ${p.chips}</div>
         <div class="last">${G.reveal && !p.folded && p.desc ? `<b>${p.desc}</b>` : (p.last || '&nbsp;')}</div>
         <div class="tools"><button class="ico" onclick="Table.reset()" title="Nowa gra">🔄</button></div>
@@ -332,7 +340,7 @@ const Table = (function () {
           return `<span class="cw ${isNew ? 'flip-in' : ''}" style="animation-delay:${isNew ? (i - G.anim.board) * 0.45 : 0}s">${P.cardHTML(G.board[i])}</span>`;
         }).join('')}</div>
         <div class="pot">Pula: <b>${pot()}</b> <i class="coin"></i></div>
-        <div class="msg${G.anim && G.anim.msg ? ' pop' : ''}">${G.msg}</div>
+        <div class="msg${G.anim && G.anim.msg ? ' pop' : ''}${G.phase === 'over' && G.result ? ' res-' + G.result : ''}">${G.msg}</div>
       </div></div>
       ${meHTML()}
       <div class="controls">${controlsHTML()}</div>

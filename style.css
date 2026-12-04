@@ -731,3 +731,16 @@ html[data-theme=dark] .l3-dots span.on { background: var(--pink); }
 .l3-link { background: none; border: 0; font: inherit; font-size: .92rem; font-weight: 700; color: #a3607f; padding: 8px; cursor: pointer; }
 html[data-theme=dark] .l3-qbar { background: #3b2333; }
 .pet { top: auto; bottom: calc(var(--bnav) + env(safe-area-inset-bottom) + 14px); }
+/* ---------- wynik rozdania: kto wygrał ---------- */
+.msg .res { display: inline-block; padding: 7px 16px; border-radius: 999px; font-size: 1.05rem; font-weight: 900; text-shadow: none; margin-bottom: 6px; }
+.msg .res.win { background: linear-gradient(160deg, #ffe08a, #f2b43a); color: #4a2a00; box-shadow: 0 6px 16px -6px rgba(0,0,0,.45); }
+.msg .res.lose { background: rgba(42, 12, 32, .78); color: #fff; box-shadow: 0 6px 16px -6px rgba(0,0,0,.45); }
+.msg .res-sub { font-size: .8rem; font-weight: 800; opacity: .95; }
+.opp, .me { position: relative; }
+.win { box-shadow: 0 0 0 3px #f2b43a, 0 0 20px rgba(242, 180, 58, .8) !important; animation: pop .5s; }
+.lost { opacity: .5; filter: grayscale(.6); transition: opacity .3s, filter .3s; }
+.wtag { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; padding: 2px 8px; border-radius: 999px;
+  background: linear-gradient(160deg, #ffe08a, #f2b43a); color: #4a2a00; font-size: .66rem; font-weight: 900; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+.wtag.in { position: static; transform: none; display: inline-block; margin-left: 6px; vertical-align: 2px; font-size: .7rem; }
+.opp .wtag { top: auto; bottom: -9px; }
+body[data-mode=tablemode] .pet { bottom: auto; top: 38%; }
