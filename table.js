@@ -228,7 +228,9 @@ const Table = (function () {
   }
 
   function winUncontested(w) {
-    const amt = pot(); w.chips += amt; w.win = true; resetPot();
+    // nieopłacona nadwyżka własnego zakładu (np. all in na kogoś z mniejszym stackiem) to zwrot, nie wygrana
+    const total = pot(), excess = Math.max(0, w.total - Math.max(0, ...G.players.filter(o => o !== w).map(o => o.total)));
+    const amt = total - excess; w.chips += total; w.win = true; resetPot();
     G.phase = 'over';
     Sound.play(w.human ? 'cash' : 'chip');
     if (w.human) { G.msg = `<div class="res win">🎉 Wygrywasz! +${amt}</div><div class="res-sub">Wszyscy spasowali</div>`; G.result = 'win'; App.pet(true, true); setTimeout(() => { if (active) confetti(); }, 200); reward(() => amt >= BIG_WIN ? Prize.legendary(`Wielka wygrana: +${amt}!`) : Prize.win(), 1400); }
