@@ -385,17 +385,17 @@ const App = (function () {
         </div>
         <div class="sec-h"><h2>Samouczki</h2><span>${done} z ${LESSONS.length} ukończone</span></div>
         <div class="hprog" role="progressbar" aria-valuemin="0" aria-valuemax="${LESSONS.length}" aria-valuenow="${done}"><span style="width:${Math.round(done / LESSONS.length * 100)}%"></span></div>
-        <div class="tgrid">${LESSONS.map((l, i) => {
+        <div class="lrows">${LESSONS.map((l, i) => {
           const p = prog[l.id];
-          return `<button class="tile${p ? ' done' : ''}" onclick="App.lesson(${i})">
-            <img class="t-ico" src="art/ico-${l.id}.png?v=1796374259" alt="" onerror="this.onerror=null;this.src='icons/${ICO_FALLBACK[l.id]}.svg'">
-            <span class="t-txt"><span class="t-kick">Lekcja ${i + 1}${p ? ` · <em>★ ${p.score}/${p.total}</em>` : ''}</span><b>${l.title}</b><span class="t-sub">${TILE_SUB[l.id] || l.sub}</span></span></button>`;
-        }).join('')}
-          <button class="tile wide" onclick="App.table()">
-            <img class="t-ico" src="art/ico-stol.png?v=1796374259" alt="" onerror="this.onerror=null;this.src='icons/monety.svg'">
-            <span class="t-txt"><span class="t-kick">Gra</span><b>Do stołu</b><span class="t-sub">Bambek, Kleszcz i Suzie już czekają</span></span>
-            <span class="t-go" aria-hidden="true">▶</span></button>
-        </div>
+          return `<button class="lr2${p ? ' done' : ''}" onclick="App.lesson(${i})">
+            <span class="lr2-ico"><img src="art/ico-${l.id}.png?v=1796374259" alt="" onerror="this.onerror=null;this.src='icons/${ICO_FALLBACK[l.id]}.svg'"></span>
+            <span class="lr2-txt"><b>${l.title}</b><span>${TILE_SUB[l.id] || l.sub}</span></span>
+            ${p ? `<span class="lr2-star">★ ${p.score}/${p.total}</span>` : `<span class="lr2-num">${i + 1}</span>`}</button>`;
+        }).join('')}</div>
+        <button class="lr2 play" onclick="App.table()">
+          <span class="lr2-ico"><img src="art/ico-stol.png?v=1796374259" alt="" onerror="this.onerror=null;this.src='icons/monety.svg'"></span>
+          <span class="lr2-txt"><b>Do stołu</b><span>Ekipa już czeka 🐾</span></span>
+          <span class="lr2-go" aria-hidden="true">▶</span></button>
       </section>`;
     });
   }
