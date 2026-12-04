@@ -927,3 +927,5 @@ body[data-mode=tablemode]:not(.teach) main { padding-bottom: calc(var(--bnav) + 
   .table-screen:not(.guide) > .me { height: 126px; }
   .table-screen:not(.guide) > .controls { height: 48px; }
 }
+.table-screen:not(.guide) > .coach.result { border-left-color: var(--pink-d); font-weight: 700; }
+.table-screen:not(.guide) > .coach.result b { color: var(--pink-d); }

@@ -373,6 +373,9 @@ const Table = (function () {
 
   function render() {
     if (!active || !root) return;
+    // po rozdaniu: na stole tylko krótki baner, szczegóły (kto czym wygrał, dobry pas) w ramce trenera — stół się nie rozpycha
+    let msg = G.msg || '', sub = '';
+    if (G.phase === 'over') { const m = msg.match(/<div class="res-sub">([\s\S]*)<\/div>\s*$/); if (m) { sub = m[1]; msg = msg.slice(0, m.index); } }
     root.innerHTML = `
     <div class="table-screen">
       <div class="opps">${[1, 2, 3].map(oppHTML).join('')}</div>
@@ -383,11 +386,11 @@ const Table = (function () {
           return `<span class="cw ${isNew ? 'flip-in' : ''}" style="animation-delay:${isNew ? (i - G.anim.board) * 0.45 : 0}s">${P.cardHTML(G.board[i])}</span>`;
         }).join('')}</div>
         <div class="pot">Pula: <b>${pot()}</b> <i class="coin"></i></div>
-        <div class="msg${G.anim && G.anim.msg ? ' pop' : ''}${G.phase === 'over' && G.result ? ' res-' + G.result : ''}">${G.msg}</div>
+        <div class="msg${G.anim && G.anim.msg ? ' pop' : ''}${G.phase === 'over' && G.result ? ' res-' + G.result : ''}">${msg}</div>
       </div></div>
       ${meHTML()}
       <div class="controls">${controlsHTML()}</div>
-      ${coachHTML()}
+      ${sub ? `<div class="coach result"><div class="tip">${sub}</div></div>` : coachHTML()}
     </div>${sheetHTML()}`;
     G.anim = null;
   }
