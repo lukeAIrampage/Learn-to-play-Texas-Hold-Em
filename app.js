@@ -299,13 +299,13 @@ const App = (function () {
         { v: '<div class="big-emoji">✋</div>', t: 'Czekam', b: 'Gdy <b>nikt nic nie postawił</b>, możesz nic nie dokładać i grać dalej.' },
         { v: '<div class="big-emoji">🤝</div>', t: 'Sprawdzam', b: 'Dokładasz <b>tyle samo</b>, ile postawił ktoś przed Tobą.' },
         { v: '<div class="big-emoji">💪</div>', t: 'Stawiam / podbijam', b: 'Stawiasz <b>więcej</b>.<br>Teraz inni muszą dorównać albo spasować.' },
-        { v: '<div class="big-emoji">🔥</div>', t: 'Va banque', b: '<b>Wszystkie</b> żetony na stół!<br>Tylko z bardzo mocnymi kartami 😉' },
+        { v: '<div class="big-emoji">🔥</div>', t: 'All in', b: '<b>Wszystkie</b> żetony na stół!<br>Tylko z bardzo mocnymi kartami 😉' },
         { v: icon('coin', 's-chip'), t: 'A nominały?', b: 'Tutaj <b>nie liczysz</b> żetonów: wybierasz akcję, a gra <b>sama</b> wystawia odpowiednią kwotę ✨' },
         { v: '<div class="big-emoji">🎲</div>', t: 'Gotowa?', b: 'Teraz na żywo: wylosujesz miejsce przy stole i krok po kroku zobaczysz, <b>kto ile płaci</b>.' }
       ],
       quiz: () => mix([
-        mkQ({ prompt: 'Nikt jeszcze nic nie postawił w tej rundzie, a Ty nie chcesz dokładać. Co klikasz?', right: 'Czekam ✋', wrong: ['Pas 🏳️', 'Va banque 🔥', 'Podbijam 💪'], why: 'Czekanie nic nie kosztuje. Po co pasować za darmo? 😉' }),
-        mkQ({ prompt: 'Kleszcz postawił 100, a Ty masz bardzo słabe karty. Co najrozsądniej zrobić?', right: 'Pas 🏳️', wrong: ['Va banque 🔥', 'Podbić do 300', 'Sprawdzić, bo szkoda'], why: 'Słabe karty + drogo = pas. Oszczędzasz żetony na lepsze rozdanie.' }),
+        mkQ({ prompt: 'Nikt jeszcze nic nie postawił w tej rundzie, a Ty nie chcesz dokładać. Co klikasz?', right: 'Czekam ✋', wrong: ['Pas 🏳️', 'All in 🔥', 'Podbijam 💪'], why: 'Czekanie nic nie kosztuje. Po co pasować za darmo? 😉' }),
+        mkQ({ prompt: 'Kleszcz postawił 100, a Ty masz bardzo słabe karty. Co najrozsądniej zrobić?', right: 'Pas 🏳️', wrong: ['All in 🔥', 'Podbić do 300', 'Sprawdzić, bo szkoda'], why: 'Słabe karty + drogo = pas. Oszczędzasz żetony na lepsze rozdanie.' }),
         mkQ({ prompt: 'Co to jest big blind?', right: 'Obowiązkowa stawka przed rozdaniem', wrong: ['Okulary dealera 😎', 'Najsilniejsza karta', 'Kara za spóźnienie'], why: 'Big blind (20) i small blind (10) to obowiązkowe stawki dwóch osób po lewej od dealera.' }),
         mkQ({ prompt: 'Co znaczy „sprawdzam”?', right: 'Dokładam tyle, ile postawił ktoś inny', wrong: ['Podglądam karty innych 👀', 'Oddaję karty', 'Liczę żetony'], why: 'Sprawdzam = wyrównuję stawkę i gram dalej.' }),
         mkQ({ prompt: 'Co to jest pula?', right: 'Wszystkie żetony postawione w rozdaniu', wrong: ['Moje żetony', 'Karty na stole', 'Miska Kleszcza 🐶'], why: 'Pula to wszystko, co wszyscy postawili. Zwycięzca bierze całość.' }),
@@ -331,7 +331,7 @@ const App = (function () {
       ],
       quiz: () => mix([
         mkQ({ prompt: 'Która ręka startowa jest najsilniejsza?', right: cardsSm('As Ah'), wrong: [cardsSm('7c 2d'), cardsSm('Ks 9d'), cardsSm('Jh 4h')], why: 'Para asów to najlepsza możliwa ręka startowa! 🔥' }),
-        mkQ({ prompt: 'Masz 7♣ i 2♦, a Suzie podbija. Co robisz?', right: 'Pas 🏳️', wrong: ['Va banque 🔥', 'Podbijam jeszcze wyżej'], why: '7-2 to jedna z najsłabszych rąk w pokerze. Pas i czekamy na lepsze.' }),
+        mkQ({ prompt: 'Masz 7♣ i 2♦, a Suzie podbija. Co robisz?', right: 'Pas 🏳️', wrong: ['All in 🔥', 'Podbijam jeszcze wyżej'], why: '7-2 to jedna z najsłabszych rąk w pokerze. Pas i czekamy na lepsze.' }),
         mkQ({ prompt: 'Czy trzeba grać każde rozdanie?', right: 'Nie, pasowanie słabych kart to klucz', wrong: ['Tak, inaczej się nie wygra', 'Tylko gdy jest się dealerem'], why: 'Cierpliwość wygrywa! Grasz dobre karty, słabe oddajesz.' })
       ], times(4, 0).map(genStartHand))
     }

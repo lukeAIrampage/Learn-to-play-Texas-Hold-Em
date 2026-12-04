@@ -114,7 +114,7 @@ const Table = (function () {
     if (type === 'fold') { p.folded = true; p.last = 'Pas 🏳️'; Sound.play('fold'); }
     else if (type === 'call') {
       if (toCall <= 0) p.last = 'Czekam ✋';
-      else { const a = put(p, toCall); Sound.play('chip'); p.last = p.allIn ? `Va banque ${a}! 🔥` : `Sprawdzam ${a}`; }
+      else { const a = put(p, toCall); Sound.play('chip'); p.last = p.allIn ? `All in ${a}! 🔥` : `Sprawdzam ${a}`; }
     } else if (type === 'raise') {
       to = Math.min(to, p.bet + p.chips);
       if (to <= G.currentBet) return doAct(p, 'call');
@@ -122,7 +122,7 @@ const Table = (function () {
       if (size >= G.minRaise) G.minRaise = size;
       G.currentBet = to; put(p, to - p.bet); G.raises++; Sound.play('chip');
       G.players.forEach(o => { if (o !== p && !o.folded && !o.allIn) o.acted = false; });
-      p.last = p.allIn ? `Va banque ${to}! 🔥` : wasBet ? `Stawiam ${to}` : `Podbijam do ${to}`;
+      p.last = p.allIn ? `All in ${to}! 🔥` : wasBet ? `Stawiam ${to}` : `Podbijam do ${to}`;
     }
     p.acted = true;
     G.toAct = next(G.players.indexOf(p));
@@ -287,13 +287,13 @@ const Table = (function () {
     let b = `<button class="btn gray" onclick="Table.human('fold')">Pas<small>🏳️</small></button>`;
     b += toCall <= 0
       ? `<button class="btn" onclick="Table.human('call')">Czekam<small>✋</small></button>`
-      : `<button class="btn" onclick="Table.human('call')">Sprawdzam<small>${Math.min(toCall, me.chips)}${toCall >= me.chips ? ' · va banque' : ''}</small></button>`;
+      : `<button class="btn" onclick="Table.human('call')">Sprawdzam<small>${Math.min(toCall, me.chips)}${toCall >= me.chips ? ' · all in' : ''}</small></button>`;
     if (me.chips > toCall) {
       const minTo = G.currentBet + Math.max(G.minRaise, BB);
       [minTo].filter(t => t < maxTo).forEach(t => {
         b += `<button class="btn ghost" onclick="Table.human('raise',${t})">${G.currentBet === 0 ? 'Stawiam' : 'Podbijam'}<small>${G.currentBet === 0 ? '' : 'do '}${t}</small></button>`;
       });
-      b += `<button class="btn fire" onclick="Table.human('raise',${maxTo})">Va banque<small>🔥 ${maxTo}</small></button>`;
+      b += `<button class="btn fire" onclick="Table.human('raise',${maxTo})">All in<small>🔥 ${maxTo}</small></button>`;
     }
     return b;
   }
