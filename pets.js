@@ -75,7 +75,7 @@ const PETS = [
   { id: 'c22', k: 'kot', name: 'Orzeszek', src: 'art/pets/c22.jpg', thumb: 'art/pets/c22-t.jpg', web: 'https://cataas.com/cat/7Je2qG8OgfOuW5wI' },
   { id: 'c23', k: 'kot', name: 'Majonez', src: 'art/pets/c23.jpg', thumb: 'art/pets/c23-t.jpg', web: 'https://cataas.com/cat/6dRQqgKW6QfQ8qE0' },
   { id: 'c24', k: 'kot', name: 'Bzyk', src: 'art/pets/c24.jpg', thumb: 'art/pets/c24-t.jpg', web: 'https://cataas.com/cat/933d5a2a-109e-48f9-880d-826c99e3e3a2' },
-  { id: 'c25', k: 'kot', name: 'Jogi', src: 'art/pets/c25.jpg', thumb: 'art/pets/c25-t.jpg', web: 'https://cataas.com/cat/28ZtVybuyptnWzTM' },
+  { id: 'c25', k: 'kot', name: 'Jogi', src: 'art/pets/c25.jpg', thumb: 'art/pets/c25-t.jpg', web: 'https://cataas.com/cat/7zbLgQ7kbUAM4xxB' },
   { id: 'c26', k: 'kot', name: 'Nutka', src: 'art/pets/c26.jpg', thumb: 'art/pets/c26-t.jpg', web: 'https://cataas.com/cat/3bc3fba5-34be-454c-9171-aac373154d32' },
   { id: 'c27', k: 'kot', name: 'Herbatnik', src: 'art/pets/c27.jpg', thumb: 'art/pets/c27-t.jpg', web: 'https://cataas.com/cat/A8f9fzuNUo7m54Jn' },
   { id: 'c28', k: 'kot', name: 'Ziutek', src: 'art/pets/c28.jpg', thumb: 'art/pets/c28-t.jpg', web: 'https://cataas.com/cat/93kOMxx7Vy0zGAem' },
