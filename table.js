@@ -5,9 +5,9 @@ const Table = (function () {
   const SB = 10, BB = 20, START = 1000;
   const SEATS = [
     { name: 'Dzidziunia', av: '💖', human: true },
-    { name: 'Bambek', ins: 'Bambkiem', av: '😼', aggr: 0.2, loose: 0.02 },
-    { name: 'Kleszcz', ins: 'Kleszczem', av: '🐶', aggr: 0.3, loose: 0.15 },
-    { name: 'Suzie', ins: 'Suzie', av: '🐩', aggr: 0.55, loose: 0.05 }
+    { name: 'Bambek', ins: 'Bambkiem', av: '😼', aggr: 0.2, loose: 0.02, ego: 0.06 },
+    { name: 'Kleszcz', ins: 'Kleszczem', av: '🐶', aggr: 0.3, loose: 0.15, ego: 0.16 },
+    { name: 'Suzie', ins: 'Suzie', av: '🐩', aggr: 0.55, loose: 0.05, ego: 0.1 }
   ];
   let G = null, root = null, active = false, timer = null, pending = null, walkTimer = null;
   const next = i => (i + 1) % 4;
@@ -59,6 +59,10 @@ const Table = (function () {
         notes.push(p.human ? 'Żetony się skończyły — Kleszcz pożyczył Ci 1000! 🐶💸' : `${p.name} przynosi nowe żetony ${p.av}`);
       }
       Object.assign(p, { hand: [], bet: 0, total: 0, folded: false, allIn: false, acted: false, last: '', win: false, desc: '' }); G.result = null;
+    });
+    G.players.forEach(p => {
+      if (!p.human && p.start !== undefined && p.start - p.chips >= 300) p.tilt = 3; else if (p.tilt) p.tilt--;
+      p.start = p.chips;
     });
     G.dealer = next(G.dealer);
     G.myFold = null;
@@ -160,6 +164,8 @@ const Table = (function () {
     const odds = toCall / (pt + toCall);
     if (canRaise && toCall < p.chips * 0.35 && e > (big ? 0.68 : fair * 1.7) && r < 0.35 + p.aggr) return doAct(p, 'raise', raiseTo());
     if (e + p.loose * (big ? 0.5 : 1) >= odds * (big ? 1 : 0.8)) return doAct(p, 'call');
+    // ambicja i nerwy: czasem bot „nie da się wystraszyć” i sprawdza wielki zakład (po dużej stracie częściej)
+    if (big && Math.random() < (p.ego || 0) + (p.tilt ? 0.2 : 0)) return doAct(p, 'call');
     if (toCall <= BB && r < 0.25) return doAct(p, 'call');
     return doAct(p, 'fold');
   }
