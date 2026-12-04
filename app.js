@@ -385,6 +385,17 @@ const App = (function () {
   const TILE_SUB = { karty: 'Talia, kolory i figury', uklady: 'Co bije co', rozdanie: 'Partia krok po kroku', zaklady: 'Żetony, blindy i pula', start: 'Z czym grać, co pasować', blef: 'Poker face i czytanie' };
   // Dzień dobry od 3:00, dobry wieczór od 18:00
   function greet(d = new Date()) { const h = d.getHours(); return h >= 3 && h < 18 ? 'Dzień dobry' : 'Dobry wieczór'; }
+  // stary adres: karta „Przeprowadzka” zabiera kolekcję i postępy na bluffnpurr.netlify.app
+  const NEW_HOME = 'https://bluffnpurr.netlify.app/';
+  function moveLink() {
+    const d = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.indexOf('dzidzia') === 0) d[k] = localStorage.getItem(k); }
+    return NEW_HOME + '#przenies=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(d)))));
+  }
+  function moveCard() {
+    if (window.__moved) return `<div class="move-card done"><b>Przeprowadzka udana! 🏠</b><span>Cała kolekcja i postępy są już tutaj. Dodaj tę stronę do ekranu głównego, a starą ikonkę możesz usunąć.</span></div>`;
+    if (location.hostname !== 'texasdzidziuni.netlify.app') return '';
+    return `<a class="move-card" href="#" onclick="this.href=App.moveLink()"><b>Przeprowadzka! 🏠</b><span>Apka ma nowy adres. Stuknij tutaj, a zabierzesz ze sobą całą kolekcję i postępy.</span></a>`;
+  }
   function home() {
     go(() => {
       const prog = store.get();
@@ -393,6 +404,7 @@ const App = (function () {
         <div class="h2-top">
           <div><div class="h2-hi">${greet()}, Dzidziunia! 💖</div><div class="h2-sub">Bluff n' Purr · nauka pokera</div></div>
         </div>
+        ${moveCard()}
         <div class="sec-h"><h2>Samouczki</h2><span>${done} z ${LESSONS.length} ukończone</span></div>
         <div class="hprog" role="progressbar" aria-valuemin="0" aria-valuemax="${LESSONS.length}" aria-valuenow="${done}"><span style="width:${Math.round(done / LESSONS.length * 100)}%"></span></div>
         <div class="lrows">${LESSONS.map((l, i) => {
@@ -582,7 +594,7 @@ const App = (function () {
   function table() { go(() => { $app().innerHTML = ''; }, 'tablemode'); Table.init($app()); }
 
   return {
-    home, lesson, quiz, answer, nextQ, table, teach, pet, settings, closeSettings, cancelSettings, applyPrefs, go, cheat, closeCheat, toggleSound, collection,
+    home, lesson, quiz, answer, nextQ, table, teach, moveLink, pet, settings, closeSettings, cancelSettings, applyPrefs, go, cheat, closeCheat, toggleSound, collection,
     setBack: id => { prefs.set('back', id); settings(); },
     setFour: v => { prefs.set('four', v); settings(); },
     setTheme: v => { prefs.set('theme', v); settings(); },
