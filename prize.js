@@ -1,7 +1,19 @@
 /* Nagrody po wygranej i kara za przegranie całej kasy */
 const Prize = (function () {
   // pączuszki: lokalne zdjęcia w art/paczki (p1.jpg … pN.jpg)
-  const DONUTS = 11;
+  const DONUTS = [
+    'z różą, w cukrze pudrze',
+    'z powidłami, w lukrze ze skórką pomarańczową',
+    'z budyniem, w cukrze pudrze',
+    'z wiśnią, w różowym lukrze',
+    'z adwokatem',
+    'z maliną, w różowym lukrze z posypką',
+    'z kajmakiem, w GEPARDOWYM lukrze',
+    'czekoladowy z kremem czekoladowym',
+    'pistacjowy',
+    'z powidłami śliwkowymi, w cukrze pudrze',
+    'toffi z kajmakiem'
+  ];
   const KINDS = [
     { id: 'pies', w: 4, title: 'Wygrywasz pieska!', em: '🐶' },
     { id: 'kot', w: 4, title: 'Wygrywasz kotka!', em: '🐱' },
@@ -25,7 +37,7 @@ const Prize = (function () {
     throw new Error('brak');
   }
   const catUrl = () => `https://cataas.com/cat?width=640&_=${Date.now()}`;
-  const donutUrl = () => `art/paczki/p${1 + Math.floor(Math.random() * DONUTS)}.jpg`;
+
 
   // najpierw wczytujemy zdjęcie, a dopiero potem pokazujemy okienko (bez mignięcia ikonki)
   let token = 0;
@@ -38,13 +50,11 @@ const Prize = (function () {
       const { title, sub, em, btn, cls } = opts;
       const m = document.createElement('div');
       m.id = 'prize'; m.className = 'prize-modal ' + (cls || '');
-      m.innerHTML = `<div class="prize-card">
-        <div class="prize-title">${title}</div>
-        <div class="prize-img">${img ? '' : `<span class="prize-em">${em}</span>`}</div>
-        ${sub ? `<div class="prize-sub">${sub}</div>` : ''}
-        <button class="prize-btn" onclick="Prize.close()"><span class="heart">💖</span>${btn}</button>
-      </div>`;
-      if (img) m.querySelector('.prize-img').appendChild(img);
+      m.innerHTML = `<div class="prize-img">${img ? '' : `<span class="prize-em">${em}</span>`}</div>
+        <div class="prize-top"><div class="prize-title">${title}</div></div>
+        <div class="prize-bottom">${sub ? `<div class="prize-sub">${sub}</div>` : ''}
+          <button class="prize-btn" onclick="Prize.close()"><span class="heart">💖</span>${btn}</button></div>`;
+      if (img) { const bg = img.cloneNode(); bg.className = 'bg'; img.className = 'fg'; const box = m.querySelector('.prize-img'); box.appendChild(bg); box.appendChild(img); }
       document.body.appendChild(m);
       requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add('in')));
       if (typeof Sound !== 'undefined') Sound.play(opts.snd || 'ok');
@@ -62,11 +72,13 @@ const Prize = (function () {
 
   function win() {
     const k = pickKind(); lastKind = k.id;
-    const src = k.id === 'pies' ? dogUrl() : k.id === 'kot' ? catUrl() : donutUrl();
-    show({ title: k.title, em: k.em, btn: 'Biorę!', sub: '' }, src);
+    let src, sub = '';
+    if (k.id === 'paczek') { const n = Math.floor(Math.random() * DONUTS.length); src = `art/paczki/p${n + 1}.jpg`; sub = `Pączek ${DONUTS[n]} 🍩`; }
+    else src = k.id === 'pies' ? dogUrl() : catUrl();
+    show({ title: k.title, em: k.em, btn: 'Biorę!', sub }, src);
   }
   function penalty() {
-    show({ title: 'Noo Dzidziuś! 🙈', sub: 'Przewaliłaś całą kasę.<br>Za karę: <b>pączuszek RÓŻANY!</b> 🌹', em: '🍩', btn: 'Trudno, zjem', cls: 'penalty', snd: 'bad' }, `art/paczki/rozany${Math.random() < .5 ? '' : '-2'}.jpg`);
+    show({ title: 'Noo Dzidziuś! 🙈', sub: 'Przewaliłaś całą kasę.<br>Za karę: <b>pączuszek RÓŻANY!</b>', em: '🍩', btn: 'Trudno, zjem', cls: 'penalty', snd: 'bad' }, `art/paczki/rozany${Math.random() < .5 ? '' : '-2'}.jpg`);
   }
   return { win, penalty, close };
 })();
