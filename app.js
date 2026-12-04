@@ -371,6 +371,7 @@ const App = (function () {
   /* ---------- ekrany ---------- */
   function go(fn, mode = '', keep = false) { if (typeof Table !== 'undefined') Table.leave(); $app().className = mode; document.body.dataset.mode = mode; const y = window.scrollY; fn(); window.scrollTo(0, keep ? y : 0); }
 
+  const TILE_SUB = { karty: 'Talia, kolory i figury', uklady: 'Co bije co', rozdanie: 'Partia krok po kroku', zaklady: 'Żetony, blindy i pula', start: 'Z czym grać, co pasować', blef: 'Poker face i czytanie' };
   // Dzień dobry od 3:00, dobry wieczór od 18:00
   function greet(d = new Date()) { const h = d.getHours(); return h >= 3 && h < 18 ? 'Dzień dobry' : 'Dobry wieczór'; }
   function home() {
@@ -384,12 +385,17 @@ const App = (function () {
         </div>
         <div class="sec-h"><h2>Samouczki</h2><span>${done} z ${LESSONS.length} ukończone</span></div>
         <div class="hprog" role="progressbar" aria-valuemin="0" aria-valuemax="${LESSONS.length}" aria-valuenow="${done}"><span style="width:${Math.round(done / LESSONS.length * 100)}%"></span></div>
-        <div class="hrail">${LESSONS.map((l, i) => {
+        <div class="tgrid">${LESSONS.map((l, i) => {
           const p = prog[l.id];
-          return `<button class="rcard${p ? ' done' : ''}" style="background-image:url(art/${l.id}.jpg?v=1796371388)" onclick="App.lesson(${i})">
-            <span class="rc-lbl"><b>${l.title}</b><span>${p ? `★ ${p.score}/${p.total}` : i + 1}</span></span></button>`;
-        }).join('')}</div>
-        <button class="leo-btn" onclick="App.table()"><span class="leo-in"><span><b>Do stołu</b><small>Zagraj z Bambkiem, Kleszczem i Suzie</small></span><span class="leo-go">▶</span></span></button>
+          return `<button class="tile${p ? ' done' : ''}" onclick="App.lesson(${i})">
+            <span class="t-img" style="background-image:url(art/${l.id}.jpg?v=1796371826)"></span>
+            <span class="t-txt"><span class="t-kick">Lekcja ${i + 1}${p ? ` · <em>★ ${p.score}/${p.total}</em>` : ''}</span><b>${l.title}</b><span class="t-sub">${TILE_SUB[l.id] || l.sub}</span></span></button>`;
+        }).join('')}
+          <button class="tile wide" onclick="App.table()">
+            <span class="t-img" style="background-image:url(art/stol.jpg?v=1796371826)"></span>
+            <span class="t-txt"><span class="t-kick">Gra</span><b>Do stołu</b><span class="t-sub">Bambek, Kleszcz i Suzie już czekają</span></span>
+            <span class="t-go" aria-hidden="true">▶</span></button>
+        </div>
       </section>`;
     });
   }
@@ -404,7 +410,7 @@ const App = (function () {
       $app().innerHTML = `<div class="lesson2${les.classic ? ' classic' : ''}">
         <div class="ghead"><button class="backbtn" onclick="App.home()">← Lekcje</button><span class="gstep">${slide + 1}/${n}</span></div>
         <div class="gtitle">${les.icon ? `<img class="ichip big" src="icons/${les.icon}.svg" alt="">` : les.em} ${les.title}</div>
-        <div class="lcardx" key="${slide}">${slide === 0 ? `<div class="l-art" style="background-image:url(art/${les.id}.jpg?v=1796371388)"></div>` : ''}${slideHTML(les.slides[slide])}</div>
+        <div class="lcardx" key="${slide}">${slide === 0 ? `<div class="l-art" style="background-image:url(art/${les.id}.jpg?v=1796371826)"></div>` : ''}${slideHTML(les.slides[slide])}</div>
         <div class="dots">${les.slides.map((_, k) => `<span class="${k === slide ? 'on' : ''}"></span>`).join('')}</div>
         <div class="nav2">
           ${slide > 0 ? `<button class="btn ghost" onclick="App.lesson(${i},${slide - 1})">←</button>` : ''}
@@ -490,8 +496,8 @@ const App = (function () {
 function splash() {
   const el = document.createElement('div');
   el.id = 'splash';
-  el.innerHTML = `<div class="sp-bg" style="background-image:url(splash.jpg?v=1796371388)"></div>
-    <img class="sp-art" src="splash.jpg?v=1796371388" alt="Bluff n' Purr">
+  el.innerHTML = `<div class="sp-bg" style="background-image:url(splash.jpg?v=1796371826)"></div>
+    <img class="sp-art" src="splash.jpg?v=1796371826" alt="Bluff n' Purr">
     <button class="sp-tap" type="button">START</button>`;
   document.body.appendChild(el);
   let done = false;
