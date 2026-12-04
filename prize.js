@@ -37,19 +37,25 @@ const Prize = (function () {
   let lastKind = '';
   const rnd = a => a[Math.floor(Math.random() * a.length)];
 
+  // czego jeszcze brakuje w kolekcji (gdy wszystko zebrane, popup się już nie pokazuje)
+  const owned = () => { const l = Collection.all(); return { ids: new Set(l.map(x => x.id)), fs: new Set(l.filter(x => x.k === 'paczek' || x.k === 'legend').map(x => x.k + x.f)) }; };
+  function missing(kind) {
+    const o = owned();
+    if (kind === 'paczek') return DONUTS.filter(d => !o.fs.has('paczek' + d.f));
+    if (kind === 'legend') return LEGENDARY.filter(d => !o.fs.has('legend' + d.f));
+    if (kind === 'stary') return PETS.filter(p => p.old && !o.ids.has(p.id));
+    return PETS.filter(p => p.k === kind && !p.old && !o.ids.has(p.id));
+  }
   function pickKind() {
-    const pool = KINDS.filter(k => k.id !== lastKind || Math.random() < .25);
-    let r = Math.random() * pool.reduce((s, k) => s + k.w, 0);
-    for (const k of pool) { if ((r -= k.w) < 0) return k; }
-    return pool[0];
+    const open = KINDS.filter(k => missing(k.id).length);
+    if (!open.length) return null;
+    const pool = open.filter(k => k.id !== lastKind || Math.random() < .25);
+    const use = pool.length ? pool : open;
+    let r = Math.random() * use.reduce((s, k) => s + k.w, 0);
+    for (const k of use) { if ((r -= k.w) < 0) return k; }
+    return use[0];
   }
-  // zwierzak z puli 100: najpierw te, których jeszcze nie ma w kolekcji
-  function pickPet(kind) {
-    const have = new Set(Collection.all().map(x => x.id));
-    const pool = PETS.filter(p => p.k === kind && !p.old);
-    const fresh = pool.filter(p => !have.has(p.id));
-    return rnd(fresh.length ? fresh : pool);
-  }
+  const pickPet = kind => rnd(missing(kind));
   const fmtDate = t => new Date(t).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
   const donutSrc = d => `art/paczki/${d.f}.jpg`;
   const findDonut = f => DONUTS.find(d => d.f === f) || LEGENDARY.find(d => d.f === f);
@@ -120,9 +126,9 @@ const Prize = (function () {
   }
 
   function win() {
-    const k = pickKind(); lastKind = k.id;
+    const k = pickKind(); if (!k) return; lastKind = k.id;
     if (k.id === 'paczek') {
-      const d = rnd(DONUTS);
+      const d = rnd(missing('paczek'));
       return show({ title: k.title, em: k.em, btn: 'Biorę!', sub: `<b>${d.name}</b><br>${d.desc}`, save: { k: 'paczek', f: d.f } }, donutSrc(d));
     }
     const p = pickPet(k.id);
@@ -131,8 +137,9 @@ const Prize = (function () {
   }
   // legendarny pączek: najpierw te, których jeszcze nie ma w kolekcji
   function legendary(reason) {
-    const have = new Set(Collection.all().filter(x => x.k === 'legend').map(x => x.f));
-    const d = rnd(LEGENDARY.filter(x => !have.has(x.f)).length ? LEGENDARY.filter(x => !have.has(x.f)) : LEGENDARY);
+    const left = missing('legend');
+    if (!left.length) return win(); // wszystkie legendarne już są: zwykła nagroda (o ile coś jeszcze brakuje)
+    const d = rnd(left);
     show({ kicker: '★ LEGENDARNY ★', title: d.name, em: '<i class="pz"></i>', btn: 'Biorę!', cls: 'legend', snd: 'cash',
       sub: `${reason ? reason + '<br>' : ''}${d.desc}`, save: { k: 'legend', f: d.f } }, donutSrc(d));
   }
@@ -140,8 +147,9 @@ const Prize = (function () {
   const dogIds = () => new Set(PETS.filter(x => x.k === 'pies').map(x => x.id));
   const isLastDog = id => { const all = dogIds(), have = new Set(Collection.all().filter(x => x.k === 'pies' && all.has(x.id)).map(x => x.id)); return !have.has(id) && have.size === all.size - 1 && !hasLiszka(); };
   function goodFold(saved, who) {
-    const have = new Set(Collection.all().map(x => x.id)), pool = PETS.filter(x => x.old);
-    const fresh = pool.filter(o => !have.has(o.id)), o = rnd(fresh.length ? fresh : pool);
+    const left = missing('stary');
+    if (!left.length) return;
+    const o = rnd(left);
     show({ kicker: 'DOBRY PAS 👏', title: 'Twój piesek', cls: 'oldie', em: '🐶', btn: 'Hehe, dzięki!',
       sub: `Ma na imię <b>${o.name.toUpperCase()}</b><br>${who ? `Przegrałabyś z ${who}. ` : ''}Uratowałaś <b>${saved}</b> żetonów!`,
       save: { k: 'pies', id: o.id, name: o.name }, after: isLastDog(o.id) ? () => finale(false) : null }, o.src);
