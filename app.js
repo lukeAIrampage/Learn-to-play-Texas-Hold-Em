@@ -494,25 +494,34 @@ const App = (function () {
     go(() => {
       const list = Collection.all().slice().reverse();
       const cnt = k => list.filter(x => x.k === k).length;
-      const donutsGot = new Set(list.filter(x => x.k === 'paczek').map(x => x.n));
-      const tabs = [['all', 'Wszystko', list.length], ['pies', 'Pieski', cnt('pies')], ['kot', 'Kotki', cnt('kot')], ['paczek', 'Pączki', `${donutsGot.size}/${Prize.DONUTS.length}`]];
-      const shown = collFilter === 'all' ? list : list.filter(x => x.k === collFilter);
-      let grid;
-      if (collFilter === 'paczek') {
-        grid = Prize.DONUTS.map((name, i) => {
-          const it = list.find(x => x.k === 'paczek' && x.n === i + 1);
-          return it ? `<button class="cg-item" onclick='Prize.view(${JSON.stringify(it)})'><img src="${it.src}" alt="" loading="lazy"></button>`
-            : `<div class="cg-item locked" title="Jeszcze nie zdobyty"><span>🍩</span><small>?</small></div>`;
-        }).join('');
-      } else if (!shown.length) {
-        grid = `<div class="cg-empty"><div class="cg-empty-em">💖</div><b>Jeszcze pusto</b><span>Wygrywaj rozdania przy stole, a tu będą lądować zdobyte pieski, kotki i pączuszki.</span><button class="l3-btn main" onclick="App.table()">Do stołu</button></div>`;
-      } else {
-        grid = shown.map(it => `<button class="cg-item" onclick='Prize.view(${JSON.stringify(it)})'><img src="${it.src}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${({ pies: '🐶', kot: '🐱', paczek: '🍩' })[it.k]}'}))"></button>`).join('');
+      const got = k => new Set(list.filter(x => x.k === k).map(x => x.f));
+      const donutsGot = got('paczek'), legGot = got('legend');
+      const tabs = [['all', 'Wszystko', list.length], ['legend', '★ Legendarne', `${legGot.size}/${Prize.LEGENDARY.length}`], ['pies', 'Pieski', cnt('pies')],
+        ['kot', 'Kotki', cnt('kot')], ['paczek', 'Pączki', `${donutsGot.size}/${Prize.DONUTS.length}`]];
+      const EMPTY = {
+        all: ['Nie masz jeszcze żadnych piesków, kotków ani pączuszków', 'Wygrywaj rozdania przy stole, a tu będą lądować Twoje zdobycze.'],
+        pies: ['Nie masz jeszcze żadnych piesków', 'Każda wygrana przy stole to szansa na nowego pieska.'],
+        kot: ['Nie masz jeszcze żadnych kotków', 'Każda wygrana przy stole to szansa na nowego kotka.'],
+        paczek: ['Nie masz jeszcze żadnych pączuszków', 'Zbierz wszystkie smaki! Pączuszki trafiają się rzadziej niż zwierzaki.'],
+        legend: ['Nie masz jeszcze żadnego legendarnego pączka', `Legendarne pączki w panterkę dostaniesz tylko za wielką wygraną (pula od ${600} żetonów) albo gdy ograsz all in co najmniej dwóch rywali naraz.`]
+      };
+      const empty = (id, withBtn) => `<div class="cg-empty${id === 'legend' ? ' gold' : ''}"><b>${EMPTY[id][0]}</b><span>${EMPTY[id][1]}</span>${withBtn ? '<button class="l3-btn main" onclick="App.table()">Do stołu</button>' : ''}</div>`;
+      const tile = it => `<button class="cg-item${it.k === 'legend' ? ' legend' : ''}" onclick='Prize.view(${JSON.stringify(it)})'><img src="${it.src}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${({ pies: '🐶', kot: '🐱', paczek: '', legend: '' })[it.k]}'}))">${it.name ? `<em>${it.name}</em>` : ''}</button>`;
+      const album = (arr, k, cls) => arr.map(d => {
+        const it = list.find(x => x.k === k && x.f === d.f);
+        return it ? tile(it) : `<div class="cg-item locked ${cls}" title="Jeszcze nie zdobyty"><span><i class="pz"></i></span><small>?</small></div>`;
+      }).join('');
+      let body;
+      if (collFilter === 'paczek') body = (donutsGot.size ? '' : empty('paczek')) + `<div class="cg-grid">${album(Prize.DONUTS, 'paczek', '')}</div>`;
+      else if (collFilter === 'legend') body = (legGot.size ? '' : empty('legend')) + `<div class="cg-grid legend-grid">${album(Prize.LEGENDARY, 'legend', 'gold')}</div>`;
+      else {
+        const shown = collFilter === 'all' ? list : list.filter(x => x.k === collFilter);
+        body = shown.length ? `<div class="cg-grid">${shown.map(tile).join('')}</div>` : empty(collFilter, true);
       }
       $app().innerHTML = `<section class="home2 coll">
         <div class="h2-top"><div><div class="h2-hi">Kolekcja 💖</div><div class="h2-sub">Twoje zdobycze z wygranych rozdań</div></div></div>
-        <div class="cg-tabs">${tabs.map(([id, name, n]) => `<button class="${collFilter === id ? 'on' : ''}" onclick="App.collection('${id}')">${name}<span>${n}</span></button>`).join('')}</div>
-        <div class="cg-grid${collFilter === 'paczek' || shown.length ? '' : ' empty'}">${grid}</div>
+        <div class="cg-tabs">${tabs.map(([id, name, n]) => `<button class="${collFilter === id ? 'on' : ''}${id === 'legend' ? ' lg' : ''}" onclick="App.collection('${id}')">${name}<span>${n}</span></button>`).join('')}</div>
+        ${body}
       </section>`;
     }, 'kolekcja');
   }
