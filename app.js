@@ -385,6 +385,17 @@ const App = (function () {
   const TILE_SUB = { karty: 'Talia, kolory i figury', uklady: 'Co bije co', rozdanie: 'Partia krok po kroku', zaklady: 'Żetony, blindy i pula', start: 'Z czym grać, co pasować', blef: 'Poker face i czytanie' };
   // Dzień dobry od 3:00, dobry wieczór od 18:00
   function greet(d = new Date()) { const h = d.getHours(); return h >= 3 && h < 18 ? 'Dzień dobry' : 'Dobry wieczór'; }
+  // stary adres: karta „Przeprowadzka” zabiera kolekcję i postępy na bluffnpurr.netlify.app
+  const NEW_HOME = 'https://bluffnpurr.netlify.app/';
+  function moveLink() {
+    const d = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.indexOf('dzidzia') === 0) d[k] = localStorage.getItem(k); }
+    return NEW_HOME + '#przenies=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(d)))));
+  }
+  function moveCard() {
+    if (window.__moved) return `<div class="move-card done"><b>Przeprowadzka udana! 🏠</b><span>Cała kolekcja i postępy są już tutaj. Dodaj tę stronę do ekranu głównego, a starą ikonkę możesz usunąć.</span></div>`;
+    if (location.hostname !== 'texasdzidziuni.netlify.app') return '';
+    return `<a class="move-card" href="#" onclick="this.href=App.moveLink()"><b>Przeprowadzka! 🏠</b><span>Apka ma nowy adres. Stuknij tutaj, a zabierzesz ze sobą całą kolekcję i postępy.</span></a>`;
+  }
   function home() {
     go(() => {
       const prog = store.get();
@@ -393,6 +404,7 @@ const App = (function () {
         <div class="h2-top">
           <div><div class="h2-hi">${greet()}, Dzidziunia! 💖</div><div class="h2-sub">Bluff n' Purr · nauka pokera</div></div>
         </div>
+        ${moveCard()}
         <div class="sec-h"><h2>Samouczki</h2><span>${done} z ${LESSONS.length} ukończone</span></div>
         <div class="hprog" role="progressbar" aria-valuemin="0" aria-valuemax="${LESSONS.length}" aria-valuenow="${done}"><span style="width:${Math.round(done / LESSONS.length * 100)}%"></span></div>
         <div class="lrows">${LESSONS.map((l, i) => {
@@ -503,14 +515,15 @@ const App = (function () {
     if (f) collFilter = f;
     go(() => {
       const list = Collection.all().slice().reverse();
-      const cnt = k => list.filter(x => x.k === k).length;
+      const petIds = new Set(Prize.PETS.map(p => p.id));
+      const cnt = k => (k === 'pies' || k === 'kot') ? new Set(list.filter(x => x.k === k && petIds.has(x.id)).map(x => x.id)).size : list.filter(x => x.k === k).length;
       const got = k => new Set(list.filter(x => x.k === k).map(x => x.f));
       const donutsGot = got('paczek'), legGot = got('legend');
       const tabs = [['all', 'Wszystko', list.length], ['legend', '★ Legendarne', `${legGot.size}/${Prize.LEGENDARY.length}`], ['pies', 'Pieski', `${cnt('pies')}/50`],
         ['kot', 'Kotki', `${cnt('kot')}/50`], ['paczek', 'Pączki', `${donutsGot.size}/${Prize.DONUTS.length}`]];
       const EMPTY = {
         all: ['Nie masz jeszcze żadnych piesków, kotków ani pączuszków', 'Wygrywaj rozdania przy stole, a tu będą lądować Twoje zdobycze.'],
-        pies: ['Nie masz jeszcze żadnych piesków', 'Każda wygrana przy stole to szansa na nowego pieska.'],
+        pies: ['Nie masz jeszcze żadnych piesków', 'Każda wygrana przy stole to szansa na nowego pieska. Pola z flagą 🏳️ to pieski za dobry pas.'],
         kot: ['Nie masz jeszcze żadnych kotków', 'Każda wygrana przy stole to szansa na nowego kotka.'],
         paczek: ['Nie masz jeszcze żadnych pączuszków', 'Zbierz wszystkie smaki! Pączuszki trafiają się rzadziej niż zwierzaki.'],
         legend: ['Nie masz jeszcze żadnego legendarnego pączka', `Legendarne pączki w panterkę dostaniesz tylko za wielką wygraną (pula od ${600} żetonów) albo gdy ograsz all in co najmniej dwóch rywali naraz.`]
@@ -537,9 +550,10 @@ const App = (function () {
         if (collFilter === 'pies' || collFilter === 'kot') {
           // album: zdobyte zwierzaki + puste miejsca na resztę
           const own = new Map(list.filter(x => x.k === collFilter && x.id).map(x => [x.id, x]));
-          const extra = list.filter(x => x.k === collFilter && !x.id);
+          const extra = list.filter(x => x.k === collFilter && !petIds.has(x.id));
           const cells = Prize.PETS.filter(p => p.k === collFilter).map(p => own.has(p.id)
             ? tile(Object.assign({}, own.get(p.id), { thumb: p.thumb }))
+            : p.old ? `<div class="cg-item locked lpet oldie" title="Za dobry pas"><span>🏳️</span><small>?</small></div>`
             : `<div class="cg-item locked lpet" title="Jeszcze nie zdobyty"><span>${collFilter === 'pies' ? '🐶' : '🐱'}</span><small>?</small></div>`).join('');
           body = goldHTML + (own.size || extra.length ? '' : empty(collFilter)) + `<div class="cg-grid">${extra.map(tile).join('')}${cells}</div>`;
         } else {
@@ -580,7 +594,7 @@ const App = (function () {
   function table() { go(() => { $app().innerHTML = ''; }, 'tablemode'); Table.init($app()); }
 
   return {
-    home, lesson, quiz, answer, nextQ, table, teach, pet, settings, closeSettings, cancelSettings, applyPrefs, go, cheat, closeCheat, toggleSound, collection,
+    home, lesson, quiz, answer, nextQ, table, teach, moveLink, pet, settings, closeSettings, cancelSettings, applyPrefs, go, cheat, closeCheat, toggleSound, collection,
     setBack: id => { prefs.set('back', id); settings(); },
     setFour: v => { prefs.set('four', v); settings(); },
     setTheme: v => { prefs.set('theme', v); settings(); },

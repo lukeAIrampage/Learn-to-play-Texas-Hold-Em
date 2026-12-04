@@ -5,9 +5,9 @@ const Table = (function () {
   const SB = 10, BB = 20, START = 1000;
   const SEATS = [
     { name: 'Dzidziunia', av: '💖', human: true },
-    { name: 'Bambek', av: '😼', aggr: 0.2, loose: 0.02 },
-    { name: 'Kleszcz', av: '🐶', aggr: 0.3, loose: 0.15 },
-    { name: 'Suzie', av: '🐩', aggr: 0.55, loose: 0.05 }
+    { name: 'Bambek', ins: 'Bambkiem', av: '😼', aggr: 0.2, loose: 0.02, ego: 0.06 },
+    { name: 'Kleszcz', ins: 'Kleszczem', av: '🐶', aggr: 0.3, loose: 0.15, ego: 0.16 },
+    { name: 'Suzie', ins: 'Suzie', av: '🐩', aggr: 0.55, loose: 0.05, ego: 0.1 }
   ];
   let G = null, root = null, active = false, timer = null, pending = null, walkTimer = null;
   const next = i => (i + 1) % 4;
@@ -60,7 +60,12 @@ const Table = (function () {
       }
       Object.assign(p, { hand: [], bet: 0, total: 0, folded: false, allIn: false, acted: false, last: '', win: false, desc: '' }); G.result = null;
     });
+    G.players.forEach(p => {
+      if (!p.human && p.start !== undefined && p.start - p.chips >= 300) p.tilt = 3; else if (p.tilt) p.tilt--;
+      p.start = p.chips;
+    });
     G.dealer = next(G.dealer);
+    G.myFold = null;
     G.deck = P.shuffle(P.newDeck()); G.board = []; G.street = 0; G.reveal = false; G.raises = 0; G.coach = null; G.peeked = false;
     const sb = next(G.dealer), bb = next(sb);
     put(G.players[sb], SB); G.players[sb].last = `Small blind ${SB}`;
@@ -117,7 +122,7 @@ const Table = (function () {
 
   function doAct(p, type, to) {
     const toCall = G.currentBet - p.bet;
-    if (type === 'fold') { p.folded = true; p.last = 'Pas 🏳️'; Sound.play('fold'); }
+    if (type === 'fold') { p.folded = true; p.last = 'Pas 🏳️'; Sound.play('fold'); if (p.human && toCall > 0) G.myFold = { toCall: Math.min(toCall, p.chips), street: G.street }; }
     else if (type === 'call') {
       if (toCall <= 0) p.last = 'Czekam ✋';
       else { const a = put(p, toCall); Sound.play('chip'); p.last = p.allIn ? `All in ${a}! 🔥` : `Sprawdzam ${a}`; }
@@ -142,19 +147,26 @@ const Table = (function () {
   }
 
   function botAct(p) {
-    const opp = G.players.filter(o => o !== p && !o.folded).length;
-    const e = P.equity(p.hand, G.board, opp, 220);
+    const others = G.players.filter(o => o !== p && !o.folded), opp = others.length;
     const toCall = G.currentBet - p.bet, pt = pot(), fair = 1 / (opp + 1), r = Math.random();
     const raiseTo = () => G.currentBet + Math.max(G.minRaise, r10(pt * 0.6));
-    const canRaise = G.raises < 3 && p.chips > toCall;
-    if (canRaise && e > fair * 1.7 && r < 0.35 + p.aggr) return doAct(p, 'raise', raiseTo());
+    // podbijanie ma sens tylko, gdy ktoś jeszcze może odpowiedzieć (nie przebijamy cudzego all in)
+    const canRaise = G.raises < 3 && p.chips > toCall && others.some(o => !o.allIn);
     if (toCall <= 0) {
-      if (canRaise && r < p.aggr * 0.2) return doAct(p, 'raise', raiseTo());
+      const e = P.equity(p.hand, G.board, opp, 220);
+      if (canRaise && ((e > fair * 1.7 && r < 0.35 + p.aggr) || r < p.aggr * 0.2)) return doAct(p, 'raise', raiseTo());
       return doAct(p, 'call');
     }
+    // duży zakład = sygnał siły: bot myśli o jednym rywalu (tym, kto postawił) i zakłada, że ma on coś lepszego niż losowe karty
+    const before = Math.max(BB, pt - toCall), bf = Math.min(1.5, toCall / before);
+    const big = toCall > Math.max(3 * BB, before * 0.5);
+    const e = P.equity(p.hand, G.board, big ? 1 : opp, 220) - (big ? 0.12 * bf : 0);
     const odds = toCall / (pt + toCall);
-    if (e * 1.25 + p.loose >= odds) return doAct(p, 'call');
-    if (toCall <= BB && Math.random() < 0.25) return doAct(p, 'call');
+    if (canRaise && toCall < p.chips * 0.35 && e > (big ? 0.68 : fair * 1.7) && r < 0.35 + p.aggr) return doAct(p, 'raise', raiseTo());
+    if (e + p.loose * (big ? 0.5 : 1) >= odds * (big ? 1 : 0.8)) return doAct(p, 'call');
+    // ambicja i nerwy: czasem bot „nie da się wystraszyć” i sprawdza wielki zakład (po dużej stracie częściej)
+    if (big && Math.random() < (p.ego || 0) + (p.tilt ? 0.2 : 0)) return doAct(p, 'call');
+    if (toCall <= BB && r < 0.25) return doAct(p, 'call');
     return doAct(p, 'fold');
   }
 
@@ -203,12 +215,30 @@ const Table = (function () {
     return v[0] >= 3 ? 3 : v[0] === 2 && v[1] === 2 ? 2 : v[0] === 2 ? 1 : 0;
   }
 
+  // dobry pas: dokładamy resztę stołu z talii i sprawdzamy, czy Dzidzia by przegrała
+  function foldCheck(winners) {
+    const f = G.myFold, me = G.players[0];
+    if (!f || !winners.length || winners.some(w => w.human)) return null;
+    if (f.street === 0 && f.toCall < 2 * BB) return null; // zwykły pas śmieci przed flopem to nie wyczyn
+    const deck = G.deck.slice(), board = G.board.slice();
+    while (board.length < 5) { if (board.length === 0 || board.length >= 3) deck.pop(); const n = board.length === 0 ? 3 : 1; for (let i = 0; i < n; i++) board.push(deck.pop()); }
+    const mine = P.best(me.hand.concat(board)).score;
+    const best = winners.map(w => ({ w, s: P.best(w.hand.concat(board)).score })).sort((x, y) => y.s - x.s)[0];
+    return best.s > mine ? { saved: f.toCall, who: `${best.w.ins || best.w.name} ${best.w.av}` } : null;
+  }
+
   function winUncontested(w) {
-    const amt = pot(); w.chips += amt; w.win = true; resetPot();
+    // nieopłacona nadwyżka własnego zakładu (np. all in na kogoś z mniejszym stackiem) to zwrot, nie wygrana
+    const total = pot(), excess = Math.max(0, w.total - Math.max(0, ...G.players.filter(o => o !== w).map(o => o.total)));
+    const amt = total - excess; w.chips += total; w.win = true; resetPot();
     G.phase = 'over';
     Sound.play(w.human ? 'cash' : 'chip');
     if (w.human) { G.msg = `<div class="res win">🎉 Wygrywasz! +${amt}</div><div class="res-sub">Wszyscy spasowali</div>`; G.result = 'win'; App.pet(true, true); setTimeout(() => { if (active) confetti(); }, 200); reward(() => amt >= BIG_WIN ? Prize.legendary(`Wielka wygrana: +${amt}!`) : Prize.win(), 1400); }
-    else { G.msg = `<div class="res lose">${w.name} ${w.av} wygrywa</div><div class="res-sub">Reszta spasowała · pula ${amt}</div>`; G.result = 'lose'; if (G.players[0].chips <= 0) reward(() => Prize.penalty(), 1400); }
+    else {
+      const gf = foldCheck([w]);
+      G.msg = `<div class="res lose">${w.name} ${w.av} wygrywa</div><div class="res-sub">Reszta spasowała · pula ${amt}${gf ? `<br><b>Dobry pas!</b> Przegrałabyś z ${gf.who} 👏` : ''}</div>`; G.result = 'lose';
+      if (G.players[0].chips <= 0) reward(() => Prize.penalty(), 1400); else if (gf) reward(() => Prize.goodFold(gf.saved, gf.who), 1400);
+    }
     render();
   }
 
@@ -256,7 +286,9 @@ const Table = (function () {
       G.msg = `<div class="res lose">${others.join(' i ')} ${others.length > 1 ? 'wygrywają' : 'wygrywa'}</div><div class="res-sub">${lines.join('<br>')}${me.folded ? '' : `<br>Twój układ: ${me.desc}.${[...winners].some(w => w.desc === me.desc) ? ' Ten sam układ, ale rywal miał wyższą dodatkową kartę (kicker).' : ''} Następnym razem, Dzidziunia! 💪`}</div>`;
       G.result = 'lose';
       if (!me.folded) App.pet(false, true);
-      if (me.chips <= 0) reward(() => Prize.penalty(), 1700);
+      const gf = me.folded ? foldCheck([...winners]) : null;
+      if (gf) G.msg = G.msg.replace('</div><div class="res-sub">', `</div><div class="res-sub"><b>Dobry pas!</b> Przegrałabyś z ${gf.who} 👏<br>`);
+      if (me.chips <= 0) reward(() => Prize.penalty(), 1700); else if (gf) reward(() => Prize.goodFold(gf.saved, gf.who), 1700);
     }
     render();
   }
