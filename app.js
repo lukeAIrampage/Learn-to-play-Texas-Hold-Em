@@ -79,14 +79,20 @@ const App = (function () {
       <div class="lbl">Postępy</div>
       <button class="dk reset" onclick="App.resetProgress()"><span class="rs-ico">🧹</span><span><b>Wyzeruj postępy</b><br><span class="small">Gwiazdki z lekcji i obejrzane rozdania. Wygląd kart zostaje.</span></span></button>
       <button class="dk reset" onclick="App.resetCollection()"><span class="rs-ico">🗑️</span><span><b>Wyzeruj kolekcję</b><br><span class="small">Usuwa wszystkie zdobyte pieski, kotki i pączki (także legendarne). Postępy w lekcjach zostają.</span></span></button>
-      <button class="btn" onclick="App.closeSettings()">Gotowe ✨</button></div>`;
+      <div class="set-nav"><button class="l3-btn ghost" onclick="App.cancelSettings()">Anuluj</button><button class="l3-btn main" onclick="App.closeSettings()">Gotowe</button></div></div>`;
   }
+  let prefsSnap = null;
   function settings() {
     let m = document.getElementById('settings');
-    if (!m) { m = document.createElement('div'); m.id = 'settings'; m.className = 'modal'; m.onclick = closeSettings; document.body.appendChild(m); }
+    if (!m) { prefsSnap = JSON.stringify(prefs.get()); m = document.createElement('div'); m.id = 'settings'; m.className = 'modal'; m.onclick = closeSettings; document.body.appendChild(m); }
     m.innerHTML = settingsHTML();
   }
-  function closeSettings() { const m = document.getElementById('settings'); if (m) m.remove(); }
+  function closeSettings() { const m = document.getElementById('settings'); if (m) m.remove(); prefsSnap = null; }
+  // Anuluj: przywraca ustawienia sprzed otwarcia okna
+  function cancelSettings() {
+    if (prefsSnap) { try { localStorage.setItem('dzidzia-prefs', prefsSnap); } catch (e) { } applyPrefs(); if (typeof syncSound === 'function') syncSound(); }
+    closeSettings();
+  }
 
   /* ---------- pomocnicze do slajdów ---------- */
   const cardList = str => P.parse(str).map(c => C(c)).join('');
@@ -548,7 +554,7 @@ const App = (function () {
   function table() { go(() => { $app().innerHTML = ''; }, 'tablemode'); Table.init($app()); }
 
   return {
-    home, lesson, quiz, answer, nextQ, table, pet, settings, closeSettings, applyPrefs, go, cheat, closeCheat, toggleSound, collection,
+    home, lesson, quiz, answer, nextQ, table, pet, settings, closeSettings, cancelSettings, applyPrefs, go, cheat, closeCheat, toggleSound, collection,
     setBack: id => { prefs.set('back', id); settings(); },
     setFour: v => { prefs.set('four', v); settings(); },
     setTheme: v => { prefs.set('theme', v); settings(); },
